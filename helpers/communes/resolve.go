@@ -88,10 +88,9 @@ func (t *Table) ResolveINSEE(city, zip string) (string, bool) {
 		return "", false
 	}
 	name := normalizeCityName(city)
-	t.byNameDeptOnce.Do(t.buildByNameDept)
 	var matched string
 	for _, d := range t.CityDepts(city) {
-		for _, code := range t.byNameDept[nameDeptKey(name, d)] {
+		for _, code := range t.inseesOf(name, d) {
 			if ok, _ := t.ZipMatchesINSEE(code, zip); !ok {
 				continue
 			}

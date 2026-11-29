@@ -227,10 +227,13 @@ func TestParseInseeCPCSV_Errors(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse mini: %v", err)
 	}
-	if cp, ok := store.primary["00001"]; !ok || cp != "18100" {
+	if cp, ok := store.primary("00001"); !ok || cp != "18100" {
 		t.Errorf("00001 = (%q,%v), want (18100,true)", cp, ok)
 	}
-	if alts := store.alts["00002"]; len(alts) != 2 || alts[0] != "75002" || alts[1] != "75003" {
-		t.Errorf("00002 alts = %v, want [75002 75003]", alts)
+	if alts, ok := store.alts("00002"); !ok || alts != "75002|75003" {
+		t.Errorf("00002 alts = %q, want 75002|75003", alts)
+	}
+	if _, ok := store.alts("00001"); ok {
+		t.Error("00001 has no alternate postcode")
 	}
 }

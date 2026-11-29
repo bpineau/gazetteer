@@ -7,10 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"slices"
-	"sort"
 	"strings"
 	"sync"
+
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
 //go:embed data/insee_cp.csv
@@ -26,8 +26,26 @@ func InseeCPCSVBytes() []byte { return inseeCPCSV }
 // main Table loader because most consumers of `communes` never reach for
 // postal codes.
 type cpStore struct {
-	primary map[string]string   // insee -> single primary CP
-	alts    map[string][]string // insee -> sorted alternate CPs (excl. primary)
+	// rows is keyed by INSEE; a table rather than maps keeps the 35 000
+	// entries in well under a megabyte.
+	rows *fixtab.Rows[cpRow]
+}
+
+// cpRow is one INSEE code's postcodes: the primary one, and the sorted
+// alternates (primary excluded) joined by "|", empty when there is none.
+type cpRow struct {
+	CP   string
+	Alts string
+}
+
+func (s *cpStore) primary(insee string) (string, bool) {
+	r, ok := s.rows.Lookup(insee)
+	return r.CP, ok
+}
+
+func (s *cpStore) alts(insee string) (string, bool) {
+	r, ok := s.rows.Lookup(insee)
+	return r.Alts, ok && r.Alts != ""
 }
 
 var (
@@ -57,10 +75,8 @@ func parseInseeCPCSV(r io.Reader) (*cpStore, error) {
 	if len(first) < 2 || first[0] != "insee" || first[1] != "cp" {
 		return nil, fmt.Errorf("communes: unexpected insee_cp header %v", first)
 	}
-	out := &cpStore{
-		primary: make(map[string]string, 35000),
-		alts:    make(map[string][]string),
-	}
+	rows := make(map[string]cpRow, 35000)
+	width := 0
 	for {
 		rec, err := cr.Read()
 		if errors.Is(err, io.EOF) {
@@ -77,16 +93,21 @@ func parseInseeCPCSV(r io.Reader) (*cpStore, error) {
 		if insee == "" || cp == "" {
 			continue
 		}
-		out.primary[insee] = cp
+		row := cpRow{CP: cp}
 		if len(rec) >= 3 && rec[2] != "" {
-			alts := strings.Split(rec[2], "|")
-			out.alts[insee] = alts
+			row.Alts = rec[2]
 		}
+		rows[insee] = row
+		width = max(width, len(insee))
 	}
-	if len(out.primary) == 0 {
+	if len(rows) == 0 {
 		return nil, fmt.Errorf("communes: empty insee_cp CSV")
 	}
-	return out, nil
+	t, err := fixtab.NewRows(width, "", rows)
+	if err != nil {
+		return nil, fmt.Errorf("communes: index insee_cp: %w", err)
+	}
+	return &cpStore{rows: t}, nil
 }
 
 // ZipForINSEE returns the primary 5-digit French postal code for an
@@ -106,11 +127,11 @@ func (t *Table) ZipForINSEE(insee string) (cp string, ambiguous bool, ok bool) {
 	if err != nil || store == nil {
 		return "", false, false
 	}
-	cp, ok = store.primary[insee]
+	cp, ok = store.primary(insee)
 	if !ok {
 		return "", false, false
 	}
-	_, ambiguous = store.alts[insee]
+	_, ambiguous = store.alts(insee)
 	return cp, ambiguous, true
 }
 
@@ -126,13 +147,11 @@ func (t *Table) AltZipsForINSEE(insee string) []string {
 	if err != nil || store == nil {
 		return nil
 	}
-	alts, ok := store.alts[insee]
+	alts, ok := store.alts(insee)
 	if !ok {
 		return nil
 	}
-	dup := make([]string, len(alts))
-	copy(dup, alts)
-	return dup
+	return strings.Split(alts, "|")
 }
 
 // ZipMatchesINSEE reports whether zip is one of the postal codes that
@@ -164,14 +183,20 @@ func (t *Table) ZipMatchesINSEE(insee, zip string) (match, known bool) {
 	}
 	insee = FoldArrondissement(strings.TrimSpace(insee))
 	zip = strings.TrimSpace(zip)
-	primary, ok := store.primary[insee]
+	primary, ok := store.primary(insee)
 	if !ok {
 		return false, false
 	}
 	if primary == zip {
 		return true, true
 	}
-	return slices.Contains(store.alts[insee], zip), true
+	alts, _ := store.alts(insee)
+	for alt := range strings.SplitSeq(alts, "|") {
+		if alt == zip {
+			return true, true
+		}
+	}
+	return false, true
 }
 
 // CityZip returns the unambiguous 5-digit postal code for a (city name,
@@ -205,10 +230,8 @@ func (t *Table) CityZip(name, dept string) (string, bool) {
 	if key == "" || dept == "" {
 		return "", false
 	}
-	t.byNameDeptOnce.Do(t.buildByNameDept)
-	dKey := nameDeptKey(key, dept)
-	insees, ok := t.byNameDept[dKey]
-	if !ok || len(insees) == 0 {
+	insees := t.inseesOf(key, dept)
+	if len(insees) == 0 {
 		return "", false
 	}
 	if len(insees) > 1 {
@@ -243,53 +266,12 @@ func (t *Table) INSEEByCityDept(name, dept string) (string, bool) {
 	if key == "" || dept == "" {
 		return "", false
 	}
-	t.byNameDeptOnce.Do(t.buildByNameDept)
-	insees, ok := t.byNameDept[nameDeptKey(key, dept)]
-	if !ok || len(insees) == 0 {
+	insees := t.inseesOf(key, dept)
+	if len(insees) == 0 {
 		return "", false
 	}
 	if len(insees) > 1 {
 		return "", false
 	}
 	return insees[0], true
-}
-
-// nameDeptKey is the composite key used by the byNameDept index.
-// Separator is "\x00" to guarantee no collision with normalized names
-// (which only carry alphanumerics).
-func nameDeptKey(normName, dept string) string {
-	return normName + "\x00" + dept
-}
-
-// buildByNameDept populates t.byNameDept under the protection of
-// byNameDeptOnce. Each key is (normalized name + dept) and the value is
-// the sorted list of INSEE codes that share that pair. Most pairs map
-// to a single INSEE; cases with >1 are surfaced via the len()>1 guard
-// in CityZip.
-func (t *Table) buildByNameDept() {
-	idx := make(map[string]map[string]struct{}, len(t.rows))
-	for i := range t.rows {
-		c := &t.rows[i]
-		k := normalizeCityName(c.Name)
-		if k == "" || c.Dept == "" {
-			continue
-		}
-		dk := nameDeptKey(k, c.Dept)
-		set, ok := idx[dk]
-		if !ok {
-			set = make(map[string]struct{}, 1)
-			idx[dk] = set
-		}
-		set[c.INSEE] = struct{}{}
-	}
-	out := make(map[string][]string, len(idx))
-	for k, set := range idx {
-		lst := make([]string, 0, len(set))
-		for ins := range set {
-			lst = append(lst, ins)
-		}
-		sort.Strings(lst)
-		out[k] = lst
-	}
-	t.byNameDept = out
 }

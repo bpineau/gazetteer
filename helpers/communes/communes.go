@@ -10,7 +10,9 @@
 package communes
 
 import (
+	"cmp"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -45,44 +47,49 @@ type Communes interface {
 }
 
 // Table is a slice-backed Communes implementation. Cheap to construct
-// (~35 000 rows in ~1.5 MB), cheap to query (linear scans for
+// (~35 000 rows in about 4 MiB), cheap to query (linear scans for
 // Neighbors/SameDepartment, indexed for Lookup).
 type Table struct {
-	rows  []Commune
-	byID  map[string]int      // INSEE -> rows index
-	byDpt map[string][]string // dept code -> sorted list of INSEE codes
+	rows []Commune
+	// byID and byDpt hold row numbers sorted by INSEE, and by (département,
+	// INSEE): binary searches over them replace maps whose entries weighed
+	// ten times more. byID keeps the last row of a repeated INSEE code.
+	byID  []int32
+	byDpt []int32
 
-	// byNameNormOnce guards lazy construction of byNameNorm. The
-	// city-name index is only needed by callers that do reverse
-	// city → dept lookups; keeping it lazy avoids a ~35 000-entry map
-	// for the 99 % of users who never reach for it.
-	byNameNormOnce sync.Once
-	byNameNorm     map[string][]string // normalized name -> sorted unique dept codes
-
-	// byNameDeptOnce guards lazy construction of byNameDept. The
-	// (name, dept) index is only needed by callers that do reverse
-	// city + dept → INSEE lookups (used by CityZip for the licitor
-	// city→zip fallback). Built on first use of CityZip.
-	byNameDeptOnce sync.Once
-	byNameDept     map[string][]string // (normName + "\x00" + dept) -> sorted INSEE list
+	// namesOnce guards the lazy construction of names, the index of the
+	// reverse lookups by name (CityDepts, INSEEByCityDept, CityZip,
+	// ResolveINSEE). Most callers never reach for it.
+	namesOnce sync.Once
+	names     nameIndex
 }
 
 // NewTable builds a Table from a slice. The slice is copied; callers may
 // mutate their original after the call. Departments are pre-indexed.
 func NewTable(rows []Commune) *Table {
 	t := &Table{
-		rows:  make([]Commune, len(rows)),
-		byID:  make(map[string]int, len(rows)),
-		byDpt: make(map[string][]string),
+		rows: make([]Commune, len(rows)),
 	}
 	copy(t.rows, rows)
-	for i, c := range t.rows {
-		t.byID[c.INSEE] = i
-		t.byDpt[c.Dept] = append(t.byDpt[c.Dept], c.INSEE)
+	all := make([]int32, len(rows))
+	for i := range all {
+		all[i] = int32(i)
 	}
-	for d := range t.byDpt {
-		sort.Strings(t.byDpt[d])
+	byID := slices.Clone(all)
+	slices.SortStableFunc(byID, func(a, b int32) int { return strings.Compare(t.rows[a].INSEE, t.rows[b].INSEE) })
+	for _, r := range byID {
+		if n := len(t.byID); n > 0 && t.rows[t.byID[n-1]].INSEE == t.rows[r].INSEE {
+			t.byID[n-1] = r // the last row wins
+			continue
+		}
+		t.byID = append(t.byID, r)
 	}
+	t.byID = slices.Clip(t.byID)
+	t.byDpt = all
+	slices.SortStableFunc(t.byDpt, func(a, b int32) int {
+		ra, rb := &t.rows[a], &t.rows[b]
+		return cmp.Or(strings.Compare(ra.Dept, rb.Dept), strings.Compare(ra.INSEE, rb.INSEE))
+	})
 	return t
 }
 
@@ -91,11 +98,11 @@ func (t *Table) Lookup(insee string) (Commune, bool) {
 	if t == nil {
 		return Commune{}, false
 	}
-	i, ok := t.byID[insee]
+	i, ok := slices.BinarySearchFunc(t.byID, insee, func(r int32, k string) int { return strings.Compare(t.rows[r].INSEE, k) })
 	if !ok {
 		return Commune{}, false
 	}
-	return t.rows[i], true
+	return t.rows[t.byID[i]], true
 }
 
 // kmPerDegreeLat is one degree of latitude in kilometres on the sphere
@@ -183,41 +190,7 @@ func (t *Table) CityDepts(name string) []string {
 	if key == "" {
 		return nil
 	}
-	t.byNameNormOnce.Do(func() {
-		// Build name -> set(dept) on first use.
-		idx := make(map[string]map[string]struct{}, len(t.rows))
-		for i := range t.rows {
-			c := &t.rows[i]
-			k := normalizeCityName(c.Name)
-			if k == "" {
-				continue
-			}
-			set, ok := idx[k]
-			if !ok {
-				set = make(map[string]struct{}, 1)
-				idx[k] = set
-			}
-			set[c.Dept] = struct{}{}
-		}
-		out := make(map[string][]string, len(idx))
-		for k, set := range idx {
-			lst := make([]string, 0, len(set))
-			for d := range set {
-				lst = append(lst, d)
-			}
-			sort.Strings(lst)
-			out[k] = lst
-		}
-		t.byNameNorm = out
-	})
-	depts, ok := t.byNameNorm[key]
-	if !ok {
-		return nil
-	}
-	// Defensive copy to keep the cached slice immutable.
-	dup := make([]string, len(depts))
-	copy(dup, depts)
-	return dup
+	return t.deptsOf(key)
 }
 
 // normalizeCityName produces a stable lookup key for CityDepts. Folds
@@ -279,8 +252,14 @@ func (t *Table) SameDepartment(insee string) []string {
 	if !ok {
 		return nil
 	}
-	out := make([]string, len(t.byDpt[c.Dept]))
-	copy(out, t.byDpt[c.Dept])
+	lo, _ := slices.BinarySearchFunc(t.byDpt, c.Dept, func(r int32, d string) int { return strings.Compare(t.rows[r].Dept, d) })
+	var out []string
+	for _, r := range t.byDpt[lo:] {
+		if t.rows[r].Dept != c.Dept {
+			break
+		}
+		out = append(out, t.rows[r].INSEE)
+	}
 	return out
 }
 
