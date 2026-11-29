@@ -32,7 +32,7 @@ func TestGrilles_MeubleCellsPairOneToOne(t *testing.T) {
 		ZoneSourceParis:            idx.byArrondissement,
 		ZoneSourcePlaineCommune:    idx.byPlaineCommuneZone,
 		ZoneSourceEstEnsemble:      idx.byEstEnsembleZone,
-		ZoneSourceLyonVilleurbanne: idx.byLyonIRIS,
+		ZoneSourceLyonVilleurbanne: idx.lyon.get().byIRIS,
 	}
 	type cellKey struct {
 		zone      string

@@ -150,12 +150,10 @@ type Index struct {
 	// byEstEnsembleZone groups Est Ensemble entries by zone string.
 	byEstEnsembleZone map[string][]Entry
 
-	// byLyonIRIS groups Lyon / Villeurbanne entries by IRIS code.
-	byLyonIRIS map[string][]Entry
-
-	// byLyonInsee groups Lyon / Villeurbanne entries by commune INSEE
-	// (used when the auction lacks an IRIS code).
-	byLyonInsee map[string][]Entry
+	// lyon holds the Lyon / Villeurbanne entries, read on the first Lyon
+	// lookup: three quarters of the source's data, which an address outside
+	// the Métropole never needs.
+	lyon lazyLyon
 
 	// zones holds the embedded zonage geometry for the Seine-Saint-Denis EPTs
 	// (Plaine Commune, Est Ensemble), as a geoindex whose payload is the zone
@@ -252,7 +250,7 @@ func (idx *Index) LookupLyonIRIS(iris string) []Entry {
 	if idx == nil {
 		return nil
 	}
-	return idx.byLyonIRIS[iris]
+	return idx.lyon.get().byIRIS[iris]
 }
 
 // LookupLyonInsee returns every cell published for any IRIS inside the
@@ -262,7 +260,7 @@ func (idx *Index) LookupLyonInsee(insee string) []Entry {
 	if idx == nil {
 		return nil
 	}
-	return idx.byLyonInsee[insee]
+	return idx.lyon.get().byInsee[insee]
 }
 
 // CountParis / CountPlaineCommune / CountLyon expose row counts for
@@ -296,7 +294,7 @@ func (idx *Index) CountLyon() int {
 		return 0
 	}
 	n := 0
-	for _, v := range idx.byLyonIRIS {
+	for _, v := range idx.lyon.get().byIRIS {
 		n += len(v)
 	}
 	return n
@@ -485,8 +483,7 @@ func parseAll(dir string) (*Index, error) {
 		byArrondissement:    map[string][]Entry{},
 		byPlaineCommuneZone: map[string][]Entry{},
 		byEstEnsembleZone:   map[string][]Entry{},
-		byLyonIRIS:          map[string][]Entry{},
-		byLyonInsee:         map[string][]Entry{},
+		lyon:                lazyLyon{dir: dir},
 		inseeEPT:            map[string]string{},
 		inseeCommune:        map[string]string{},
 		inseeZones:          map[string][]string{},
@@ -525,43 +522,6 @@ func parseAll(dir string) (*Index, error) {
 	// Plaine Commune.
 	if err := loadEPTBareme(setPlaineCommune, dir, "plaine commune", ZoneSourcePlaineCommune, idx.byPlaineCommuneZone); err != nil {
 		return nil, err
-	}
-
-	// Lyon / Villeurbanne.
-	raw, err = readSet(setLyon, dir)
-	if err != nil {
-		return nil, fmt.Errorf("encadrement: read lyon: %w", err)
-	}
-	var lyon []lyonRow
-	if err := unmarshalRows(raw, &lyon); err != nil {
-		return nil, fmt.Errorf("encadrement: parse lyon: %w", err)
-	}
-	for _, r := range lyon {
-		var mn, mx float64
-		if r.MinEURPerM2 != nil {
-			mn = *r.MinEURPerM2
-		}
-		if r.MaxEURPerM2 != nil {
-			mx = *r.MaxEURPerM2
-		}
-		e := Entry{
-			ZoneSource:            ZoneSourceLyonVilleurbanne,
-			ZoneID:                r.IRIS,
-			Commune:               r.Commune,
-			Piece:                 r.Piece,
-			PieceOpenEnded:        r.PieceOpenEnded,
-			Epoque:                r.Epoque,
-			Meuble:                r.Meuble,
-			LoyerRefEURPerM2HC:    r.RefEURPerM2,
-			LoyerRefMinEURPerM2HC: mn,
-			LoyerRefMaxEURPerM2HC: mx,
-		}
-		if r.IRIS != "" {
-			idx.byLyonIRIS[r.IRIS] = append(idx.byLyonIRIS[r.IRIS], e)
-		}
-		if r.Insee != "" {
-			idx.byLyonInsee[r.Insee] = append(idx.byLyonInsee[r.Insee], e)
-		}
 	}
 
 	// Est Ensemble (same processed barème schema as Plaine Commune).
@@ -678,4 +638,61 @@ func parisArrondissement(code int) string {
 		return ""
 	}
 	return s[3:5]
+}
+
+// lazyLyon reads the Lyon / Villeurbanne entries on first use.
+type lazyLyon struct {
+	dir  string
+	once sync.Once
+	// byIRIS groups the entries by IRIS code, byInsee by commune INSEE
+	// (used when the auction lacks an IRIS code).
+	byIRIS, byInsee map[string][]Entry
+	err             error
+}
+
+// get returns the Lyon / Villeurbanne entries, reading them on first call. An
+// artifact that does not parse leaves both maps empty and its error in err.
+func (l *lazyLyon) get() *lazyLyon {
+	l.once.Do(func() { l.byIRIS, l.byInsee, l.err = parseLyon(l.dir) })
+	return l
+}
+
+func parseLyon(dir string) (byIRIS, byInsee map[string][]Entry, err error) {
+	byIRIS, byInsee = map[string][]Entry{}, map[string][]Entry{}
+	raw, err := readSet(setLyon, dir)
+	if err != nil {
+		return byIRIS, byInsee, fmt.Errorf("encadrement: read lyon: %w", err)
+	}
+	var lyon []lyonRow
+	if err := unmarshalRows(raw, &lyon); err != nil {
+		return byIRIS, byInsee, fmt.Errorf("encadrement: parse lyon: %w", err)
+	}
+	for _, r := range lyon {
+		var mn, mx float64
+		if r.MinEURPerM2 != nil {
+			mn = *r.MinEURPerM2
+		}
+		if r.MaxEURPerM2 != nil {
+			mx = *r.MaxEURPerM2
+		}
+		e := Entry{
+			ZoneSource:            ZoneSourceLyonVilleurbanne,
+			ZoneID:                r.IRIS,
+			Commune:               r.Commune,
+			Piece:                 r.Piece,
+			PieceOpenEnded:        r.PieceOpenEnded,
+			Epoque:                r.Epoque,
+			Meuble:                r.Meuble,
+			LoyerRefEURPerM2HC:    r.RefEURPerM2,
+			LoyerRefMinEURPerM2HC: mn,
+			LoyerRefMaxEURPerM2HC: mx,
+		}
+		if r.IRIS != "" {
+			byIRIS[r.IRIS] = append(byIRIS[r.IRIS], e)
+		}
+		if r.Insee != "" {
+			byInsee[r.Insee] = append(byInsee[r.Insee], e)
+		}
+	}
+	return byIRIS, byInsee, nil
 }
