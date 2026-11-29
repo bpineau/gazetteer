@@ -73,6 +73,37 @@ func TestArchivePreservesOrderAndScope(t *testing.T) {
 	}
 }
 
+func TestSourceCommuneCacheBudget(t *testing.T) {
+	data, _ := archiveFixture(t)
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, set.Processed.Name), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Allow the larger of the two communes alone. Alternating communes
+	// must evict the previous one while preserving the query results.
+	ref, err := openScope(dir, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	budget := int64(ref.archive.files["93001"].UncompressedSize64) + 2*entrySize
+	src := NewSource(Options{DataDir: dir, CommuneCacheBytes: budget})
+	for _, code := range []string{"93001", "31001", "93001"} {
+		idx, rows, err := src.candidates(code)
+		if err != nil || rows != 3 || idx.Count() != ref.archive.Counts[code] {
+			t.Fatalf("candidate set for %s: rows %d, err %v", code, rows, err)
+		}
+		a := src.local.s.archive
+		if len(a.cached) != 1 || a.cached[code] == nil || a.weight > budget {
+			t.Fatalf("cache after %s: %d communes, weight %d", code, len(a.cached), a.weight)
+		}
+	}
+	tiny := NewSource(Options{DataDir: dir, CommuneCacheBytes: 1})
+	idx, _, err := tiny.candidates("93001")
+	if err != nil || idx.Count() != 2 || tiny.local.s.archive.weight != 0 {
+		t.Fatalf("oversized commune: rows %d, err %v", idx.Count(), err)
+	}
+}
+
 func TestDamagedCommuneIsIsolated(t *testing.T) {
 	data, _ := archiveFixture(t)
 	a, err := openArchive(bytes.NewReader(data), int64(len(data)))

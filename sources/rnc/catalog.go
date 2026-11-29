@@ -133,7 +133,12 @@ type scopeCache struct {
 	err  error
 }
 
-func (c *scopeCache) load(dir string, depts []string) (*scope, error) {
-	c.once.Do(func() { c.s, c.err = openScope(dir, depts) })
+func (c *scopeCache) load(opts Options) (*scope, error) {
+	c.once.Do(func() {
+		c.s, c.err = openScope(opts.DataDir, opts.Depts)
+		if c.err == nil && c.s.archive != nil && opts.CommuneCacheBytes > 0 {
+			c.s.archive = c.s.archive.withCacheBudget(opts.CommuneCacheBytes)
+		}
+	})
 	return c.s, c.err
 }

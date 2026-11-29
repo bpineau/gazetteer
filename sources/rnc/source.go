@@ -25,12 +25,16 @@ type Options struct {
 	// Depts restricts matches by INSEE prefix. Empty covers all departments.
 	// An address outside the scope yields an empty result.
 	Depts []string
+	// CommuneCacheBytes sets a private decoded-commune cache budget for
+	// this Source when positive. The default shares a 64 MiB cache for
+	// the embedded archive. Reuse the Source to benefit from its cache.
+	CommuneCacheBytes int64
 }
 
 // Source implements gazetteer.Source for the RNC copropriété context.
 type Source struct {
-	opts     Options
-	filtered scopeCache
+	opts  Options
+	local scopeCache
 }
 
 // NewSource builds an rnc Source. Zero-valued Options is fine.
@@ -41,10 +45,10 @@ func (s *Source) candidates(insee string) (*Index, int, error) {
 		return s.opts.Index, s.opts.Index.Count(), nil
 	}
 	cache := &nationalScope
-	if len(s.opts.Depts) > 0 {
-		cache = &s.filtered
+	if len(s.opts.Depts) > 0 || s.opts.CommuneCacheBytes > 0 {
+		cache = &s.local
 	}
-	scope, err := cache.load(s.opts.DataDir, s.opts.Depts)
+	scope, err := cache.load(s.opts)
 	if err != nil {
 		return nil, 0, err
 	}

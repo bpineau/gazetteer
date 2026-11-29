@@ -66,6 +66,7 @@ type archive struct {
 	cached  map[string]*list.Element
 	pending map[string]*decoding
 	weight  int64
+	budget  int64
 }
 
 // decoding is a commune being decoded outside the lock. Concurrent callers
@@ -84,7 +85,7 @@ type cachedCommune struct {
 
 // Charge the backing array plus the full JSON size as an allowance for
 // decoded strings and slices. This is a cache budget, not a process limit.
-const communeCacheBudget = 64 << 20
+const defaultCommuneCacheBytes = 64 << 20
 
 var entrySize = int64(reflect.TypeFor[Entry]().Size())
 
@@ -93,7 +94,7 @@ func openArchive(r io.ReaderAt, size int64) (*archive, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &archive{files: make(map[string]*zip.File, len(z.File)), cached: make(map[string]*list.Element), pending: make(map[string]*decoding)}
+	a := &archive{files: make(map[string]*zip.File, len(z.File))}
 	for _, f := range z.File {
 		if a.files[f.Name] != nil {
 			return nil, fmt.Errorf("duplicate RNC member %q", f.Name)
@@ -129,7 +130,16 @@ func openArchive(r io.ReaderAt, size int64) (*archive, error) {
 	if total <= 0 || total != a.RowCount || len(a.files) != len(a.Counts) {
 		return nil, errors.New("inconsistent RNC manifest counts")
 	}
-	return a, nil
+	return a.withCacheBudget(defaultCommuneCacheBytes), nil
+}
+
+// withCacheBudget shares the immutable directory and compressed members.
+// Each returned archive retains its own set of decoded communes.
+func (a *archive) withCacheBudget(budget int64) *archive {
+	return &archive{
+		manifest: a.manifest, files: a.files, budget: budget,
+		cached: make(map[string]*list.Element), pending: make(map[string]*decoding),
+	}
 }
 
 func (a *archive) visit(code string, visit func(archiveRow) error) error {
@@ -209,14 +219,14 @@ func (a *archive) decode(code string) (*Index, error) {
 }
 
 // store caches a decoded commune, evicting the least recently used ones to
-// stay within communeCacheBudget. A commune larger than the whole budget is
+// stay within the configured budget. A commune larger than the whole budget is
 // served but not kept. The caller holds a.mu.
 func (a *archive) store(code string, idx *Index) {
 	weight := int64(a.files[code].UncompressedSize64) + int64(len(idx.Copros))*entrySize
-	if weight > communeCacheBudget {
+	if weight > a.budget {
 		return
 	}
-	for a.weight+weight > communeCacheBudget {
+	for a.weight+weight > a.budget {
 		victim := a.recent.Remove(a.recent.Back()).(cachedCommune)
 		delete(a.cached, victim.code)
 		a.weight -= victim.weight

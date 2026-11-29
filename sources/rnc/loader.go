@@ -92,7 +92,7 @@ var fullErr error
 // Address queries only decode the commune containing their candidates.
 func Load(dir string) (*Index, error) {
 	fullOnce.Do(func() {
-		s, err := nationalScope.load(dir, nil)
+		s, err := nationalScope.load(Options{DataDir: dir})
 		if err != nil {
 			fullErr = err
 			return
