@@ -58,6 +58,12 @@ refresh it idempotently (`Refresh`, sha256-pinned,
 manifest-tracked). Out-of-tree plugin sources participate in
 `gazetteer refresh` identically to in-tree ones.
 
+Once decoded, a per-commune dataset of small maps (indicator rates, facility
+counts) is cheaper to hold as a [`helpers/columnar`](../helpers/columnar)
+`Table`: one copy of each key, one slice of cells, and a fresh map rebuilt per
+`Lookup`. delinquance, bpe and cartofriches decode their JSON this way, at a
+third to half of the memory of a map per commune.
+
 ## Core seams (package `gazetteer`)
 
 Useful even if you never build a Dossier:

@@ -120,7 +120,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return errors.New("cartofriches: transform produced no sites")
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:           metaSource,
 			RowCountCommunes: len(communes),

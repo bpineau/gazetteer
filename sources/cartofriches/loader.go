@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/columnar"
 )
 
 //go:embed data/cartofriches_communes.json.gz
@@ -41,10 +42,48 @@ type Meta struct {
 	Note             string `json:"note"`
 }
 
-// Index is the per-INSEE lookup index.
-type Index struct {
+// file is the processed artifact: one entry per commune.
+type file struct {
 	Meta     Meta             `json:"meta"`
 	Communes map[string]Entry `json:"communes"`
+}
+
+// Index is the per-INSEE lookup index. The type and status breakdowns sit in
+// tables rather than two maps per commune, which would weigh several times
+// more.
+type Index struct {
+	Meta Meta
+
+	byType, byStatus *columnar.Table[string, int]
+	// rows is indexed by the row number of byType. byStatus holds the same
+	// communes, so its row numbers are the same.
+	rows []row
+}
+
+type row struct {
+	label            string
+	sites, surfaceM2 int
+}
+
+// NewIndex builds an Index from per-commune entries, for instance to inject a
+// stub through Options.Index. The entries are copied.
+func NewIndex(meta Meta, communes map[string]Entry) *Index {
+	types := make(map[string]map[string]int, len(communes))
+	statuses := make(map[string]map[string]int, len(communes))
+	for insee, e := range communes {
+		types[insee], statuses[insee] = e.ByType, e.ByStatus
+	}
+	idx := &Index{
+		Meta:     meta,
+		byType:   columnar.New(types),
+		byStatus: columnar.New(statuses),
+		rows:     make([]row, len(communes)),
+	}
+	for insee, e := range communes {
+		r, _ := idx.byType.Row(insee)
+		idx.rows[r] = row{label: e.Label, sites: e.SiteCount, surfaceM2: e.TotalSurfaceM2}
+	}
+	return idx
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -61,10 +100,15 @@ func Load(dir string) (*Index, error) {
 
 // parseIndex decodes the gzipped-JSON extract into an Index.
 func parseIndex(r io.Reader) (*Index, error) {
-	return dataset.ReadGzJSON[Index](r, Name)
+	f, err := dataset.ReadGzJSON[file](r, Name)
+	if err != nil {
+		return nil, err
+	}
+	return NewIndex(f.Meta, f.Communes), nil
 }
 
-// Lookup returns the aggregate entry for the given INSEE. `ok` is
+// Lookup returns the aggregate entry for the given INSEE, with breakdown
+// maps the caller owns (nil when empty, as in the artifact). `ok` is
 // false when the commune hosts no Cartofriches-referenced site.
 func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if idx == nil {
@@ -74,8 +118,25 @@ func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if insee == "" {
 		return Entry{}, false
 	}
-	e, ok := idx.Communes[insee]
-	return e, ok
+	r, ok := idx.byType.Row(insee)
+	if !ok {
+		return Entry{}, false
+	}
+	x := idx.rows[r]
+	return Entry{
+		Label:          x.label,
+		SiteCount:      x.sites,
+		ByType:         nilIfEmpty(idx.byType.At(r)),
+		ByStatus:       nilIfEmpty(idx.byStatus.At(r)),
+		TotalSurfaceM2: x.surfaceM2,
+	}, true
+}
+
+func nilIfEmpty(m map[string]int) map[string]int {
+	if len(m) == 0 {
+		return nil
+	}
+	return m
 }
 
 // Count returns the number of communes hosting at least one site.
@@ -83,5 +144,5 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.Communes)
+	return idx.byType.Len()
 }

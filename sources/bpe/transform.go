@@ -168,8 +168,8 @@ func dataMember(zr *zip.Reader) (*zip.File, int, error) {
 }
 
 // buildIndex parses the (already-decompressed) BPE data CSV of the given
-// vintage year and aggregates it into the curated per-commune Index.
-func buildIndex(r io.Reader, year int) (*Index, error) {
+// vintage year and aggregates it into the curated per-commune artifact.
+func buildIndex(r io.Reader, year int) (*file, error) {
 	cr := csv.NewReader(dataset.BOMReader(r))
 	cr.Comma = ';'
 	cr.FieldsPerRecord = -1
@@ -224,7 +224,7 @@ func buildIndex(r io.Reader, year int) (*Index, error) {
 		return nil, errors.New("bpe: transform produced no communes")
 	}
 
-	return &Index{
+	return &file{
 		Meta: Meta{
 			Source:           fmt.Sprintf(metaSourceFormat, year),
 			ReferenceDate:    fmt.Sprintf(referenceDateFormat, year),

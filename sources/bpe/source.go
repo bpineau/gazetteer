@@ -107,8 +107,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		}, nil
 	}
 
-	// Defensive copy to avoid aliasing the embedded singleton on the
-	// wire Result.
+	// Only positive counts reach the Result.
 	out := make(map[Bucket]int, len(counts))
 	total := 0
 	for k, v := range counts {

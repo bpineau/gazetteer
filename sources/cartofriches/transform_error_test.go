@@ -174,7 +174,7 @@ func TestTransform_UnescapesUpstreamQuotes(t *testing.T) {
 
 func TestValidate_Failures(t *testing.T) {
 	t.Parallel()
-	gz := func(idx Index) []byte {
+	gz := func(idx file) []byte {
 		t.Helper()
 		var buf bytes.Buffer
 		if err := dataset.WriteGzJSON(&buf, idx); err != nil {
@@ -188,10 +188,10 @@ func TestValidate_Failures(t *testing.T) {
 		wantErr string
 	}{
 		{"not gzip at all", []byte("plain text, not an artifact"), "cartofriches"},
-		{"no communes", gz(Index{Meta: Meta{RowCountSites: 12}}), "no communes"},
+		{"no communes", gz(file{Meta: Meta{RowCountSites: 12}}), "no communes"},
 		{
 			name:    "communes but no sites",
-			body:    gz(Index{Communes: map[string]Entry{"59350": {SiteCount: 1}}}),
+			body:    gz(file{Communes: map[string]Entry{"59350": {SiteCount: 1}}}),
 			wantErr: "no sites",
 		},
 	}
@@ -206,7 +206,7 @@ func TestValidate_Failures(t *testing.T) {
 	}
 
 	// The happy path, for symmetry: a plausible artifact validates.
-	ok := gz(Index{
+	ok := gz(file{
 		Meta:     Meta{RowCountCommunes: 1, RowCountSites: 2},
 		Communes: map[string]Entry{"59350": {SiteCount: 2}},
 	})
@@ -217,7 +217,7 @@ func TestValidate_Failures(t *testing.T) {
 
 func TestIndex_LookupGuards(t *testing.T) {
 	t.Parallel()
-	idx := &Index{Communes: map[string]Entry{"59350": {SiteCount: 4}}}
+	idx := NewIndex(Meta{}, map[string]Entry{"59350": {SiteCount: 4}})
 	cases := []struct {
 		name  string
 		idx   *Index
@@ -258,10 +258,15 @@ func TestResult_IsEmptyNil(t *testing.T) {
 	}
 }
 
-func TestCopyIntMap_Nil(t *testing.T) {
+func TestLookup_EmptyBreakdownsAreNil(t *testing.T) {
 	t.Parallel()
-	if got := copyIntMap(nil); got != nil {
-		t.Errorf("copyIntMap(nil) = %v, want nil (so omitempty still fires)", got)
+	idx := NewIndex(Meta{}, map[string]Entry{"59350": {SiteCount: 1, ByType: map[string]int{"autre": 1}}})
+	e, ok := idx.Lookup("59350")
+	if !ok || e.ByType["autre"] != 1 {
+		t.Fatalf("Lookup = %+v, %v", e, ok)
+	}
+	if e.ByStatus != nil {
+		t.Errorf("ByStatus = %v, want nil (so omitempty still fires)", e.ByStatus)
 	}
 }
 
@@ -289,22 +294,19 @@ func TestSource_Accessors(t *testing.T) {
 // forces on us).
 func TestQueryResult_EvidenceAndUnits(t *testing.T) {
 	t.Parallel()
-	idx := &Index{
-		Meta: Meta{RowCountSites: 41_234},
-		Communes: map[string]Entry{
-			"75056": {
-				Label:          "Paris",
-				SiteCount:      7,
-				ByType:         map[string]int{"friche industrielle": 5, "friche d'habitat": 2},
-				ByStatus:       map[string]int{"friche avec projet": 7},
-				TotalSurfaceM2: 132_500,
-			},
-			"13055": {Label: "Marseille", SiteCount: 3},
-			// A commune present in the index but with no site at all: the
-			// Source must treat it exactly like a miss.
-			"01001": {Label: "Vide", SiteCount: 0},
+	idx := NewIndex(Meta{RowCountSites: 41_234}, map[string]Entry{
+		"75056": {
+			Label:          "Paris",
+			SiteCount:      7,
+			ByType:         map[string]int{"friche industrielle": 5, "friche d'habitat": 2},
+			ByStatus:       map[string]int{"friche avec projet": 7},
+			TotalSurfaceM2: 132_500,
 		},
-	}
+		"13055": {Label: "Marseille", SiteCount: 3},
+		// A commune present in the index but with no site at all: the
+		// Source must treat it exactly like a miss.
+		"01001": {Label: "Vide", SiteCount: 0},
+	})
 	src := NewSource(Options{Index: idx})
 
 	t.Run("populated", func(t *testing.T) {

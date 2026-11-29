@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/columnar"
 )
 
 //go:embed data/bpe_communes.json.gz
@@ -34,10 +35,24 @@ type Meta struct {
 	Note             string         `json:"note,omitempty"`
 }
 
-// Index is the per-INSEE lookup index.
-type Index struct {
+// file is the processed artifact: one bucket-count map per commune.
+type file struct {
 	Meta     Meta                      `json:"meta"`
 	Communes map[string]map[Bucket]int `json:"communes"`
+}
+
+// Index is the per-INSEE lookup index. Its counts sit in one table rather
+// than a map per commune, which would weigh several times more.
+type Index struct {
+	Meta Meta
+
+	counts *columnar.Table[Bucket, int]
+}
+
+// NewIndex builds an Index from per-commune bucket counts, for instance to
+// inject a stub through Options.Index. The counts are copied.
+func NewIndex(meta Meta, communes map[string]map[Bucket]int) *Index {
+	return &Index{Meta: meta, counts: columnar.New(communes)}
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -54,10 +69,15 @@ func Load(dir string) (*Index, error) {
 
 // parseIndex decodes the gzipped JSON extract into an Index.
 func parseIndex(r io.Reader) (*Index, error) {
-	return dataset.ReadGzJSON[Index](r, Name)
+	f, err := dataset.ReadGzJSON[file](r, Name)
+	if err != nil {
+		return nil, err
+	}
+	return NewIndex(f.Meta, f.Communes), nil
 }
 
-// Lookup returns the per-bucket counts map for the given INSEE.
+// Lookup returns the per-bucket counts map for the given INSEE, a new map
+// the caller owns.
 // `ok` is false when the commune is absent from the embedded subset
 // (the commune has zero facilities in the curated buckets).
 func (idx *Index) Lookup(insee string) (map[Bucket]int, bool) {
@@ -68,8 +88,7 @@ func (idx *Index) Lookup(insee string) (map[Bucket]int, bool) {
 	if insee == "" {
 		return nil, false
 	}
-	c, ok := idx.Communes[insee]
-	return c, ok
+	return idx.counts.Lookup(insee)
 }
 
 // Count returns the number of communes in the embedded subset.
@@ -77,5 +96,5 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.Communes)
+	return idx.counts.Len()
 }

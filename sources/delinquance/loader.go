@@ -3,9 +3,11 @@ package delinquance
 import (
 	"embed"
 	"io"
+
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/columnar"
 )
 
 //go:embed data/delinquance_communes.json.gz
@@ -44,10 +46,35 @@ type Meta struct {
 	Note             string   `json:"note"`
 }
 
-// Index is the per-INSEE lookup index.
-type Index struct {
+// file is the processed artifact: one rate map per commune.
+type file struct {
 	Meta     Meta             `json:"meta"`
 	Communes map[string]Entry `json:"communes"`
+}
+
+// Index is the per-INSEE lookup index. Its rates sit in one table rather than
+// a map per commune, which would weigh several times more.
+type Index struct {
+	Meta Meta
+
+	rates *columnar.Table[string, float64]
+	// population is indexed by the row number of rates.
+	population []int
+}
+
+// NewIndex builds an Index from per-commune entries, for instance to inject a
+// stub through Options.Index. The entries are copied.
+func NewIndex(meta Meta, communes map[string]Entry) *Index {
+	rates := make(map[string]map[string]float64, len(communes))
+	for insee, e := range communes {
+		rates[insee] = e.Rates
+	}
+	idx := &Index{Meta: meta, rates: columnar.New(rates), population: make([]int, len(communes))}
+	for insee, e := range communes {
+		r, _ := idx.rates.Row(insee)
+		idx.population[r] = e.Population
+	}
+	return idx
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -64,12 +91,16 @@ func Load(dir string) (*Index, error) {
 
 // parseIndex decodes the gzipped JSON extract into an Index.
 func parseIndex(r io.Reader) (*Index, error) {
-	return dataset.ReadGzJSON[Index](r, Name)
+	f, err := dataset.ReadGzJSON[file](r, Name)
+	if err != nil {
+		return nil, err
+	}
+	return NewIndex(f.Meta, f.Communes), nil
 }
 
-// Lookup returns the entry for the given INSEE. `ok` is false when
-// the commune is absent (rare — typically the smallest communes with
-// every indicator masked by the secret-statistique rule).
+// Lookup returns the entry for the given INSEE, with a Rates map the caller
+// owns. `ok` is false when the commune is absent (rare: typically the smallest
+// communes, with every indicator masked by the secret-statistique rule).
 func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if idx == nil {
 		return Entry{}, false
@@ -78,8 +109,11 @@ func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if insee == "" {
 		return Entry{}, false
 	}
-	e, ok := idx.Communes[insee]
-	return e, ok
+	r, ok := idx.rates.Row(insee)
+	if !ok {
+		return Entry{}, false
+	}
+	return Entry{Population: idx.population[r], Rates: idx.rates.At(r)}, true
 }
 
 // Level returns the social-distress RiskFlag for the given INSEE. It
@@ -106,5 +140,5 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.Communes)
+	return idx.rates.Len()
 }

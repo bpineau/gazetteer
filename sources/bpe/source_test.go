@@ -116,24 +116,21 @@ func TestQuery_InsufficientInputs(t *testing.T) {
 // fixture so unit logic does not drift with future data refreshes.
 func TestQuery_InjectedIndex(t *testing.T) {
 	t.Parallel()
-	idx := &Index{
-		Meta: Meta{
-			Source:           "test",
-			ReferenceDate:    "2024-01-01",
-			RowCountCommunes: 2,
+	idx := NewIndex(Meta{
+		Source:           "test",
+		ReferenceDate:    "2024-01-01",
+		RowCountCommunes: 2,
+	}, map[string]map[Bucket]int{
+		"10001": {
+			BucketBoulangerie:        3,
+			BucketPharmacie:          2,
+			BucketMedecinGeneraliste: 5,
 		},
-		Communes: map[string]map[Bucket]int{
-			"10001": {
-				BucketBoulangerie:        3,
-				BucketPharmacie:          2,
-				BucketMedecinGeneraliste: 5,
-			},
-			"10002": {
-				// All zero - should fold to IsEmpty.
-				BucketBoulangerie: 0,
-			},
+		"10002": {
+			// All zero - should fold to IsEmpty.
+			BucketBoulangerie: 0,
 		},
-	}
+	})
 	res, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{INSEE: "10001"})
 	if err != nil {
 		t.Fatalf("Query: %v", err)

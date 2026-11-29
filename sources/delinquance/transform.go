@@ -143,7 +143,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	}
 
 	year := strconv.Itoa(targetYear)
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:   metaSource,
 			DataYear: targetYear,
