@@ -12,8 +12,9 @@ import (
 
 // Rows is a Table whose columns are the fields of a flat struct type T, one
 // column per exported field, named after it. Fields may be of any integer
-// kind, float64, string or bool, or of a named type over one of those. A
-// lookup fills a T from its row without allocating; its strings share the
+// kind, float64, string or bool, or of a named type over one of those; a
+// string field tagged `fixtab:"blob"` is stored as a Blob, for values over
+// 64 KiB. A lookup fills a T from its row without allocating; its strings share the
 // table's memory.
 //
 //	type Entry struct {
@@ -34,6 +35,7 @@ type field struct {
 	kind reflect.Kind
 	off  uintptr
 	col  int
+	blob bool // a string field tagged `fixtab:"blob"`, stored as a Blob
 }
 
 // fieldsOf lists the columns of T, or fails when T is not a flat struct.
@@ -55,7 +57,7 @@ func fieldsOf[T any]() ([]field, error) {
 		default:
 			return nil, fmt.Errorf("fixtab: field %s.%s of kind %s is not supported", typ, sf.Name, k)
 		}
-		fs = append(fs, field{name: sf.Name, kind: k, off: sf.Offset})
+		fs = append(fs, field{name: sf.Name, kind: k, off: sf.Offset, blob: sf.Tag.Get("fixtab") == "blob"})
 	}
 	return fs, nil
 }
@@ -65,6 +67,9 @@ func (f field) column() Column {
 	case reflect.Float64:
 		return Column{Name: f.name, Kind: Float}
 	case reflect.String:
+		if f.blob {
+			return Column{Name: f.name, Kind: Blob}
+		}
 		return Column{Name: f.name, Kind: String}
 	default:
 		return Column{Name: f.name, Kind: Int}
@@ -273,4 +278,12 @@ func NewIndex[T any](keyWidth int, meta any, rows map[string]T) (*Rows[T], error
 		return nil, err
 	}
 	return OpenRows[T](buf.String())
+}
+
+// Prefix returns the rows [lo, hi) whose key starts with prefix, in key order.
+func (r *Rows[T]) Prefix(prefix string) (lo, hi int) {
+	if r == nil {
+		return 0, 0
+	}
+	return r.t.Prefix(prefix)
 }

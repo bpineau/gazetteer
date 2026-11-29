@@ -549,7 +549,7 @@ IRIS.
   `PovertyRatePct` (taux de pauvreté au seuil de 60 %, **%**), `Gini` (income
   Gini index, **0..1** — a "socially mixed" signal even when the median looks
   comfortable), `Flag` and `Confidence`.
-- **Backend**: gzipped JSON embedded under `data/` (~14 490 IRIS, ~133 KB).
+- **Backend**: a table embedded under `data/` and read in place (~14 490 IRIS).
 - **Appraisal**: `appraisal/zonescore`'s solvabilité axis prefers this
   IRIS-level reading over the commune-level `filosofi`.
 
@@ -566,7 +566,7 @@ single dense commune.
   IRIS below 50 dwellings are dropped (suppression-prone / statistically thin).
 - **Result**: `RenterSharePct`, `SocialHousingSharePct`, `VacancyRatePct`,
   dwelling count.
-- **Backend**: gzipped JSON embedded under `data/` (~5 100 IDF IRIS, ~66 KB).
+- **Backend**: a table embedded under `data/` and read in place (~5 100 IDF IRIS).
 - **Appraisal**: `appraisal/zonescore`'s tension axis prefers this IRIS-level
   vacancy + rental-market depth over the commune-level `vacance`.
 

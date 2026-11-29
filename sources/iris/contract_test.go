@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
 	"github.com/bpineau/gazetteer/gazetteer"
-	"github.com/bpineau/gazetteer/helpers/safejson"
 )
 
 // TestSourceContract pins the uniform per-source surface: Name /
@@ -36,16 +36,11 @@ func TestSourceContract(t *testing.T) {
 	}
 }
 
-// gzJSON compresses a JSON-marshalable value the way a built artifact
-// is stored.
-func gzJSON(t *testing.T, v any) []byte {
+// table encodes p the way a built artifact is stored.
+func table(t *testing.T, p processed) []byte {
 	t.Helper()
 	var buf bytes.Buffer
-	gz := gzip.NewWriter(&buf)
-	if _, err := gz.Write(safejson.MustMarshal(v)); err != nil {
-		t.Fatal(err)
-	}
-	if err := gz.Close(); err != nil {
+	if err := encodeTable(&buf, p); err != nil {
 		t.Fatal(err)
 	}
 	return buf.Bytes()
@@ -70,23 +65,23 @@ func TestValidate(t *testing.T) {
 
 	// Parses, but implausibly small.
 	small := processed{Iris: []irisRow{{Code: "751010101", Polygons: [][][][2]float64{{{{2, 48}, {3, 48}, {3, 49}}}}}}}
-	if err := validate(bytes.NewReader(gzJSON(t, small))); err == nil || !strings.Contains(err.Error(), "4000") {
+	if err := validate(bytes.NewReader(table(t, small))); err == nil || !strings.Contains(err.Error(), "4000") {
 		t.Errorf("small artifact must fail the plausibility gate, got %v", err)
 	}
 
 	// A row without geometry must fail even at plausible cardinality.
 	rows := make([]irisRow, 4001)
 	for i := range rows {
-		rows[i] = irisRow{Code: "751010101", Polygons: [][][][2]float64{{{{2, 48}, {3, 48}, {3, 49}}}}}
+		rows[i] = irisRow{Code: fmt.Sprintf("75%07d", i), Polygons: [][][][2]float64{{{{2, 48}, {3, 48}, {3, 49}}}}}
 	}
-	rows[7] = irisRow{Code: "751010102"} // no polygons
-	if err := validate(bytes.NewReader(gzJSON(t, processed{Iris: rows}))); err == nil {
+	rows[7] = irisRow{Code: rows[7].Code} // no polygons
+	if err := validate(bytes.NewReader(table(t, processed{Iris: rows}))); err == nil {
 		t.Error("a geometry-less row must fail validation")
 	}
 
 	// A fully plausible artifact passes.
-	rows[7] = rows[0]
-	if err := validate(bytes.NewReader(gzJSON(t, processed{Iris: rows}))); err != nil {
+	rows[7].Polygons = rows[0].Polygons
+	if err := validate(bytes.NewReader(table(t, processed{Iris: rows}))); err != nil {
 		t.Errorf("plausible artifact must validate, got %v", err)
 	}
 }

@@ -13,6 +13,6 @@
 // the point-noir flag and a tier. Coverage is Île-de-France only; a point
 // outside the grid yields StatusOKEmpty.
 //
-// The Source is fully offline: a gzipped grid snapshot ships under `data/`,
+// The Source is fully offline: a grid snapshot ships under `data/` as a table read in place,
 // refreshable from the region's Opendatasoft portal.
 package nuisances

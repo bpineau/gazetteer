@@ -1,7 +1,6 @@
 package iris
 
 import (
-	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -25,8 +24,7 @@ const (
 	rawURL  = "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/iris/exports/geojson"
 )
 
-// transform compacts the IRIS contours GeoJSON into the gzipped embedded
-// artifact: one row per IRIS with its identity and rounded boundary geometry,
+// transform compacts the IRIS contours GeoJSON into the embedded table: one row per IRIS with its identity and rounded boundary geometry,
 // every other property dropped.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawName)
@@ -73,27 +71,22 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	// Deterministic order for byte-stable output.
 	sort.Slice(out, func(i, j int) bool { return out[i].Code < out[j].Code })
 
-	return dataset.WriteGzJSON(dst, processed{Iris: out})
+	return encodeTable(dst, processed{Iris: out})
 }
 
-// validate gates a freshly-built artifact: it must gunzip, parse, and carry a
+// validate gates a freshly-built artifact: it must open, and carry a
 // plausible number of IRIS with geometry.
 func validate(r io.Reader) error {
-	gz, err := gzip.NewReader(r)
+	idx, err := parseIndex(r)
 	if err != nil {
-		return fmt.Errorf("iris: validate gunzip: %w", err)
+		return fmt.Errorf("iris: validate: %w", err)
 	}
-	defer func() { _ = gz.Close() }()
-	var p processed
-	if err := json.NewDecoder(gz).Decode(&p); err != nil {
-		return fmt.Errorf("iris: validate decode: %w", err)
+	if n := idx.Count(); n < 4000 {
+		return fmt.Errorf("iris: only %d IRIS, want ≥ 4000", n)
 	}
-	if len(p.Iris) < 4000 {
-		return fmt.Errorf("iris: only %d IRIS, want ≥ 4000", len(p.Iris))
-	}
-	for _, r := range p.Iris {
-		if r.Code == "" || len(r.Polygons) == 0 {
-			return fmt.Errorf("iris: %q has no geometry", r.Code)
+	for code, c := range idx.cells.All() {
+		if len(geoindex.Encoded(c.G).MultiPolygon()) == 0 {
+			return fmt.Errorf("iris: %q has no geometry", code)
 		}
 	}
 	return nil

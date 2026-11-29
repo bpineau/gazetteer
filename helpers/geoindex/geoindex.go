@@ -157,7 +157,23 @@ type Feature[T any] struct {
 	Payload T
 
 	mp   geopoly.MultiPolygon
+	enc  Encoded // the geometry when mp is nil, decoded on demand
 	bbox geopoly.BBox
+}
+
+// NewEncodedFeature builds a Feature on an encoded geometry and its bounding
+// box (the Bound of the decoded geometry). The geometry is decoded only when
+// a point falls in the box, so a set of features read in place costs no heap
+// for its vertices.
+func NewEncodedFeature[T any](payload T, g Encoded, bbox geopoly.BBox) Feature[T] {
+	return Feature[T]{Payload: payload, enc: g, bbox: bbox}
+}
+
+func (f *Feature[T]) geometry() geopoly.MultiPolygon {
+	if f.mp != nil {
+		return f.mp
+	}
+	return f.enc.MultiPolygon()
 }
 
 // NewFeature builds a Feature, precomputing its bounding box via
@@ -212,7 +228,7 @@ func (idx *Index[T]) ResolveWhere(lat, lon float64, keep func(T) bool) (T, bool)
 		if keep != nil && !keep(f.Payload) {
 			continue
 		}
-		if f.bbox.Contains(p) && f.mp.Covers(p) {
+		if f.bbox.Contains(p) && f.geometry().Covers(p) {
 			return f.Payload, true
 		}
 	}
@@ -265,7 +281,7 @@ func (idx *Index[T]) Nearest(lat, lon, maxMeters float64) (T, float64, bool) {
 			lon < b.MinLon-dLon || lon > b.MaxLon+dLon {
 			continue
 		}
-		if d := f.mp.BoundaryDistanceM(lat, lon); d < bestDist {
+		if d := f.geometry().BoundaryDistanceM(lat, lon); d < bestDist {
 			bestDist = d
 			best = f.Payload
 			found = true

@@ -11,9 +11,10 @@
 //
 // Resolution is point-in-polygon over the embedded IRIS contours (helpers/geopoly,
 // with a bounding-box pre-filter). Scope (v1): Île-de-France (~5 300 IRIS),
-// which keeps the gzipped contours embeddable; a point outside it yields
+// which keeps the contours embeddable; a point outside it yields
 // StatusOKEmpty / ResolveIRIS ok=false.
 //
-// The Source is fully offline: a gzipped compact contour snapshot ships under
-// `data/`, refreshable from the region's Opendatasoft portal.
+// The Source is fully offline: the contours ship under `data/` as a table read
+// in place (helpers/fixtab, geometries as geoindex.Encoded), refreshable from
+// the region's Opendatasoft portal.
 package iris

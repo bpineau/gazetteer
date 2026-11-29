@@ -1,23 +1,28 @@
 package nuisances
 
 import (
-	"embed"
+	"bytes"
+	_ "embed"
+	"fmt"
 	"io"
 	"math"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 	"github.com/bpineau/gazetteer/helpers/geodist"
 )
 
-//go:embed data/nuisances.json.gz
-var embedFS embed.FS
+//go:embed data/nuisances.fxt
+var embedded string
+
+const processedName = "nuisances.fxt"
 
 // set binds the embedded grid snapshot to its Opendatasoft upstream.
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "nuisances.json.gz"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawName, URL: rawURL}},
 	Transform: transform,
 	Validate:  validate,
@@ -52,8 +57,49 @@ func keyFor(lat, lon float64) bucketKey {
 
 // Index is the spatial lookup built from the grid.
 type Index struct {
-	buckets map[bucketKey][]cell
-	n       int
+	// rows are keyed by bucketPrefix and the cell's rank in its bucket, so
+	// the cells of a bucket are contiguous and in their artifact order.
+	rows *fixtab.Rows[cell]
+}
+
+// bucketPrefix is the key prefix of the cells of bucket k: its two
+// coordinates, offset to stay positive, on six digits each.
+func bucketPrefix(k bucketKey) string {
+	return fmt.Sprintf("%06d%06d", k.a+500_000, k.b+500_000)
+}
+
+// encodeTable writes p as the artifact table.
+func encodeTable(w io.Writer, p processed) error {
+	rank := map[bucketKey]int{}
+	rows := make(map[string]cell, len(p.Cells))
+	for _, c := range p.Cells {
+		k := keyFor(c.Lat, c.Lon)
+		rows[fmt.Sprintf("%s%06d", bucketPrefix(k), rank[k])] = c
+		rank[k]++
+	}
+	return fixtab.EncodeRows(w, 18, "", rows)
+}
+
+// newIndex builds an Index from cells, for tests.
+func newIndex(cells []cell) *Index {
+	var buf bytes.Buffer
+	if err := encodeTable(&buf, processed{Cells: cells}); err != nil {
+		panic(err)
+	}
+	idx, err := parseTable(buf.String())
+	if err != nil {
+		panic(err)
+	}
+	return idx
+}
+
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	rows, err := fixtab.OpenRows[cell](data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	return &Index{rows: rows}, nil
 }
 
 // Count reports the number of cells in the grid.
@@ -61,7 +107,7 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return idx.n
+	return idx.rows.Len()
 }
 
 // nearest returns the grid cell whose centre is closest to (lat, lon) within
@@ -78,7 +124,9 @@ func (idx *Index) nearest(lat, lon, maxM float64) (cell, float64, bool) {
 	found := false
 	for da := -1; da <= 1; da++ {
 		for db := -1; db <= 1; db++ {
-			for _, c := range idx.buckets[bucketKey{k.a + da, k.b + db}] {
+			lo, hi := idx.rows.Prefix(bucketPrefix(bucketKey{k.a + da, k.b + db}))
+			for i := lo; i < hi; i++ {
+				c := idx.rows.At(i)
 				d := geodist.MetersBetween(lat, lon, c.Lat, c.Lon)
 				if d < best {
 					best, bestCell, found = d, c, true
@@ -98,20 +146,14 @@ var lazyIndex dataset.Lazy[Index]
 // datadir) with a fallback to the embedded snapshot, parsed on first call. A
 // missing (non-embedded) artifact yields an empty index rather than an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the gzipped JSON artifact and buckets the cells for
-// constant-time neighbourhood lookups.
+// parseIndex opens an artifact read from r, for Validate and tests.
 func parseIndex(r io.Reader) (*Index, error) {
-	p, err := dataset.ReadGzJSON[processed](r, Name)
+	b, err := io.ReadAll(r)
 	if err != nil {
 		return nil, err
 	}
-	idx := &Index{buckets: make(map[bucketKey][]cell), n: len(p.Cells)}
-	for _, c := range p.Cells {
-		k := keyFor(c.Lat, c.Lon)
-		idx.buckets[k] = append(idx.buckets[k], c)
-	}
-	return idx, nil
+	return parseTable(string(b))
 }

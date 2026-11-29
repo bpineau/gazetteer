@@ -1,10 +1,8 @@
 package nuisances
 
 import (
-	"compress/gzip"
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -25,7 +23,7 @@ const (
 		"exports/csv?select=geo_point_2d,nb_nuis_po,pne"
 )
 
-// transform rebuilds the gzipped grid snapshot from the Opendatasoft CSV export.
+// transform rebuilds the grid table from the Opendatasoft CSV export.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawName)
 	if err != nil {
@@ -85,7 +83,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return cells[i].Lon < cells[j].Lon
 	})
 
-	return dataset.WriteGzJSON(dst, processed{Cells: cells})
+	return encodeTable(dst, processed{Cells: cells})
 }
 
 // parseLatLon parses an Opendatasoft geo_point_2d field ("48.6084, 3.0169" =
@@ -114,17 +112,12 @@ func at(rec []string, i int) string {
 // validate gates a freshly-built artifact: it must gunzip, parse, and carry a
 // plausible number of grid cells.
 func validate(r io.Reader) error {
-	gz, err := gzip.NewReader(r)
+	idx, err := parseIndex(r)
 	if err != nil {
-		return fmt.Errorf("nuisances: validate gunzip: %w", err)
+		return fmt.Errorf("nuisances: validate: %w", err)
 	}
-	defer func() { _ = gz.Close() }()
-	var p processed
-	if err := json.NewDecoder(gz).Decode(&p); err != nil {
-		return fmt.Errorf("nuisances: validate decode: %w", err)
-	}
-	if len(p.Cells) < 40000 {
-		return fmt.Errorf("nuisances: only %d cells, want ≥ 40000", len(p.Cells))
+	if n := idx.Count(); n < 40000 {
+		return fmt.Errorf("nuisances: only %d cells, want ≥ 40000", n)
 	}
 	return nil
 }

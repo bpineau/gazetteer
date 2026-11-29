@@ -2,9 +2,7 @@ package nuisances
 
 import (
 	"bytes"
-	"compress/gzip"
 	"context"
-	"encoding/json"
 	"io"
 	"os"
 	"testing"
@@ -20,19 +18,17 @@ func TestTransform_Golden(t *testing.T) {
 	if err := transform(context.Background(), fileRawSet{"testdata/nuisances_sample.csv"}, &out); err != nil {
 		t.Fatalf("transform: %v", err)
 	}
-	gz, err := gzip.NewReader(bytes.NewReader(out.Bytes()))
+	idx, err := parseIndex(bytes.NewReader(out.Bytes()))
 	if err != nil {
-		t.Fatalf("gunzip: %v", err)
+		t.Fatalf("parse: %v", err)
 	}
-	var p processed
-	if err := json.NewDecoder(gz).Decode(&p); err != nil {
-		t.Fatalf("decode: %v", err)
+	if idx.Count() != 3 {
+		t.Fatalf("cells = %d, want 3", idx.Count())
 	}
-	if len(p.Cells) != 3 {
-		t.Fatalf("cells = %d, want 3", len(p.Cells))
+	c, _, ok := idx.nearest(48.8566, 2.3522, 1)
+	if !ok {
+		t.Fatal("cell 48.8566/2.3522 missing")
 	}
-	// Cells are sorted by (lat, lon); 48.8566 is first.
-	c := p.Cells[0]
 	if c.Lat != 48.8566 || c.Lon != 2.3522 || c.Nuis != 3 || !c.PNE {
 		t.Errorf("cell[0] = %+v, want 48.8566/2.3522/3/pne=true", c)
 	}

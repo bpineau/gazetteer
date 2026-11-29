@@ -3,6 +3,7 @@ package fixtab
 import (
 	"bytes"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -142,5 +143,42 @@ func TestShortKeysArePadded(t *testing.T) {
 		if _, ok := tab.Row(miss); ok {
 			t.Errorf("Row(%q) found", miss)
 		}
+	}
+}
+
+func TestBlobAndPrefix(t *testing.T) {
+	t.Parallel()
+	big := strings.Repeat("x", 70_000)
+	tab := encode(t, []Column{{"g", Blob}}, map[string][]Value{
+		"10a01": {S(big)}, "10a02": {S("small")}, "10b01": {{}}, "11a01": {S("")},
+	})
+	r, _ := tab.Row("10a01")
+	if v, ok := tab.String(r, 0); !ok || v != big {
+		t.Errorf("big blob = %d bytes, %v", len(v), ok)
+	}
+	for prefix, want := range map[string][2]int{"10a": {0, 2}, "10": {0, 3}, "10b": {2, 3}, "11": {3, 4}, "12": {4, 4}, "": {0, 4}} {
+		if lo, hi := tab.Prefix(prefix); lo != want[0] || hi != want[1] {
+			t.Errorf("Prefix(%q) = [%d, %d), want [%d, %d)", prefix, lo, hi, want[0], want[1])
+		}
+	}
+	var buf bytes.Buffer
+	if err := Encode(&buf, 5, "", []Column{{"s", String}}, map[string][]Value{"10a01": {S(big)}}); err == nil {
+		t.Error("a String cell over 64 KiB was accepted")
+	}
+}
+
+func TestRowsBlobTag(t *testing.T) {
+	t.Parallel()
+	type geo struct {
+		Name string
+		G    string `fixtab:"blob"`
+	}
+	big := strings.Repeat("y", 100_000)
+	rows, err := NewRows(5, "", map[string]geo{"75056": {"Paris", big}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g, ok := rows.Lookup("75056"); !ok || g.G != big || g.Name != "Paris" {
+		t.Errorf("Lookup = %q, %d bytes, %v", g.Name, len(g.G), ok)
 	}
 }

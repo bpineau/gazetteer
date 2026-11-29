@@ -1,29 +1,34 @@
 package iris
 
 import (
-	"embed"
+	_ "embed"
+	"fmt"
 	"io"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 	"github.com/bpineau/gazetteer/helpers/geoindex"
+	"github.com/bpineau/gazetteer/helpers/geopoly"
 )
 
-//go:embed data/iris.json.gz
-var embedFS embed.FS
+//go:embed data/iris.fxt
+var embedded string
+
+const processedName = "iris.fxt"
 
 // set binds the embedded contours to their Opendatasoft upstream.
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "iris.json.gz"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawName, URL: rawURL}},
 	Transform: transform,
 	Validate:  validate,
 }
 
-// irisRow is one IRIS in the compact embedded artifact: its identity and
-// boundary geometry ([polygon][ring][vertex][lon,lat]).
+// irisRow is one IRIS as the transform builds it: its identity and boundary
+// geometry ([polygon][ring][vertex][lon,lat]).
 type irisRow struct {
 	Code     string           `json:"code"`
 	Nom      string           `json:"nom"`
@@ -31,6 +36,7 @@ type irisRow struct {
 	Polygons geoindex.Compact `json:"g"`
 }
 
+// processed is what the transform encodes as the artifact table.
 type processed struct {
 	Iris []irisRow `json:"iris"`
 }
@@ -40,19 +46,28 @@ type irisID struct {
 	code, nom, typ string
 }
 
-// Index is the in-memory IRIS contour index: a geoindex of IRIS polygons for
-// point-in-polygon, plus a code→identity map for direct lookups.
+// irisCell is a row of the artifact table, keyed by IRIS code: the identity,
+// the encoded geometry and its bounding box (geopoly.MultiPolygon.Bound).
+type irisCell struct {
+	Nom, Typ                       string
+	G                              string `fixtab:"blob"`
+	MinLon, MinLat, MaxLon, MaxLat float64
+}
+
+// Index is the IRIS contour index: a geoindex of IRIS polygons for
+// point-in-polygon, read in place from the embedded table (helpers/fixtab),
+// plus lookups by code on that table.
 type Index struct {
-	geo    *geoindex.Index[irisID]
-	byCode map[string]irisID
+	geo   *geoindex.Index[irisID]
+	cells *fixtab.Rows[irisCell]
 }
 
 // resolve returns the IRIS whose polygon contains (lat, lon). ok is false when
 // the point is outside the covered perimeter.
 //
-// Features are stored in code-sorted order (see parse), so the first covering
+// Features are stored in code-sorted order (the table's), so the first covering
 // polygon wins deterministically when a point lands on a boundary shared by two
-// IRIS — a negligible case given coordinates are real geocodes and boundaries
+// IRIS: a negligible case given coordinates are real geocodes and boundaries
 // are rounded to ~1 m. The bbox pre-filter keeps the O(n) scan cheap (one call
 // per normalized address).
 func (idx *Index) resolve(lat, lon float64) (code, nom, typ string, ok bool) {
@@ -72,8 +87,8 @@ func (idx *Index) lookupCode(code string) (nom, typ string, ok bool) {
 	if idx == nil {
 		return "", "", false
 	}
-	a, ok := idx.byCode[code]
-	return a.nom, a.typ, ok
+	c, ok := idx.cells.Lookup(code)
+	return c.Nom, c.Typ, ok
 }
 
 // Count reports the number of IRIS in the perimeter.
@@ -87,30 +102,53 @@ func (idx *Index) Count() int {
 var lazyIndex dataset.Lazy[Index]
 
 // Load returns the singleton contour index, resolving the artifact from dir (the
-// datadir) with a fallback to the embedded snapshot, parsed on first call. The
+// datadir) with a fallback to the embedded snapshot, opened on first call. The
 // dir from the first call wins for the process lifetime. A missing
 // (non-embedded) artifact yields an empty index rather than an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the gzipped JSON artifact and builds the contour index.
+// parseTable opens the artifact in place and builds the features on it.
+func parseTable(data string) (*Index, error) {
+	cells, err := fixtab.OpenRows[irisCell](data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	feats := make([]geoindex.Feature[irisID], 0, cells.Len())
+	for code, c := range cells.All() {
+		g := geoindex.Encoded(c.G)
+		if err := g.Check(); err != nil {
+			return nil, fmt.Errorf("%s: %s: %w", Name, code, err)
+		}
+		bbox := geopoly.BBox{MinLon: c.MinLon, MinLat: c.MinLat, MaxLon: c.MaxLon, MaxLat: c.MaxLat}
+		feats = append(feats, geoindex.NewEncodedFeature(irisID{code: code, nom: c.Nom, typ: c.Typ}, g, bbox))
+	}
+	return &Index{geo: geoindex.New(feats), cells: cells}, nil
+}
+
+// parseIndex opens an artifact read from r, for Validate and tests.
 func parseIndex(r io.Reader) (*Index, error) {
-	p, err := dataset.ReadGzJSON[processed](r, Name)
+	b, err := io.ReadAll(r)
 	if err != nil {
 		return nil, err
 	}
-	// The artifact is code-sorted (see transform); building features in order
-	// keeps them sorted, which resolve relies on for deterministic first-cover
-	// tie-breaks. IRIS codes are unique upstream, so byCode and the geoindex
-	// agree.
-	idx := &Index{byCode: make(map[string]irisID, len(p.Iris))}
-	feats := make([]geoindex.Feature[irisID], 0, len(p.Iris))
+	return parseTable(string(b))
+}
+
+// encodeTable writes p as the artifact table. A repeated code is an error.
+func encodeTable(w io.Writer, p processed) error {
+	cells := make(map[string]irisCell, len(p.Iris))
 	for _, r := range p.Iris {
-		id := irisID{code: r.Code, nom: r.Nom, typ: r.Typ}
-		feats = append(feats, geoindex.NewFeature(id, r.Polygons.MultiPolygon()))
-		idx.byCode[r.Code] = id
+		if _, dup := cells[r.Code]; dup {
+			return fmt.Errorf("%s: IRIS %s listed twice", Name, r.Code)
+		}
+		mp := r.Polygons.MultiPolygon()
+		b := mp.Bound()
+		cells[r.Code] = irisCell{
+			Nom: r.Nom, Typ: r.Typ, G: string(geoindex.Encode(mp)),
+			MinLon: b.MinLon, MinLat: b.MinLat, MaxLon: b.MaxLon, MaxLat: b.MaxLat,
+		}
 	}
-	idx.geo = geoindex.New(feats)
-	return idx, nil
+	return fixtab.EncodeRows(w, 9, "", cells)
 }

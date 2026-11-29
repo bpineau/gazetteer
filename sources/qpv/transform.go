@@ -3,7 +3,6 @@ package qpv
 import (
 	"archive/zip"
 	"bytes"
-	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,13 +13,13 @@ import (
 
 	"github.com/bpineau/gazetteer/dataset"
 	"github.com/bpineau/gazetteer/helpers/communes"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 	"github.com/bpineau/gazetteer/helpers/geoindex"
 	"github.com/bpineau/gazetteer/helpers/geopoly"
 )
 
 // coordDecimals rounds contour coordinates to ~11 m — well within QPV boundary
-// fidelity (city-block scale), and enough to keep the embedded artifact under
-// ~1.5 MB gzipped.
+// fidelity (city-block scale), and enough to keep the embedded artifact compact.
 const coordDecimals = 4
 
 // rawName is the datadir filename for the upstream raw input — the ANCT QPV
@@ -80,8 +79,8 @@ type feature struct {
 
 // transform rebuilds the processed qpv artifact from the upstream contours ZIP.
 // It opens the ZIP, picks the WGS84 GeoJSON member, extracts per-QPV {code,
-// label, commune INSEEs, multipolygon}, rounds coordinates, and emits a compact
-// gzipped JSON artifact (nested float arrays, not raw GeoJSON).
+// label, commune INSEEs, multipolygon}, rounds coordinates, and emits the
+// embedded table (encoded geometries, not raw GeoJSON).
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawName)
 	if err != nil {
@@ -158,7 +157,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		},
 		QPVs: out,
 	}
-	return dataset.WriteGzJSON(dst, p)
+	return encodeTable(dst, p)
 }
 
 // arrondissement is one Paris / Lyon / Marseille arrondissement contour.
@@ -309,25 +308,24 @@ func splitINSEE(s string) []string {
 	return out
 }
 
-// validate gates a freshly-built artifact: it must gunzip, parse, and carry a
-// plausible number of QPVs each with a code and geometry.
+// validate gates a freshly-built artifact: it must open and carry QPVs, each
+// with a geometry.
 func validate(r io.Reader) error {
-	gz, err := gzip.NewReader(r)
+	b, err := io.ReadAll(r)
 	if err != nil {
-		return fmt.Errorf("qpv: validate gunzip: %w", err)
+		return err
 	}
-	defer func() { _ = gz.Close() }()
-
-	var p processed
-	if err := json.NewDecoder(gz).Decode(&p); err != nil {
-		return fmt.Errorf("qpv: validate decode: %w", err)
+	cells, err := fixtab.OpenRows[qpvCell](string(b))
+	if err != nil {
+		return fmt.Errorf("qpv: validate: %w", err)
 	}
-	if len(p.QPVs) == 0 {
+	if cells.Len() == 0 {
 		return errors.New("qpv: validated artifact has no QPV polygons")
 	}
-	for i := range p.QPVs {
-		if p.QPVs[i].Code == "" || len(p.QPVs[i].Polygons) == 0 {
-			return fmt.Errorf("qpv: polygon %d has no code/geometry", i)
+	for code, c := range cells.All() {
+		g := geoindex.Encoded(c.G)
+		if g.Check() != nil || len(g.MultiPolygon()) == 0 {
+			return fmt.Errorf("qpv: polygon %s has no geometry", code)
 		}
 	}
 	return nil

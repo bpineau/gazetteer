@@ -26,8 +26,9 @@
 //     Paris 18e hosts its own; the parent code answers for the whole city.
 //
 // The Source is fully offline: the QPV 2024 contour polygons (ANCT,
-// data.gouv.fr, WGS84 GeoJSON, métropole + outre-mer) ship embedded and
-// gzipped under `data/`.
+// data.gouv.fr, WGS84 GeoJSON, métropole + outre-mer) ship embedded under
+// `data/`, as a table read in place (helpers/fixtab, geometries as
+// geoindex.Encoded).
 //
 // Required Listing inputs:
 //

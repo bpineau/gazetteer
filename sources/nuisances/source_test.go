@@ -45,10 +45,7 @@ func TestQuery_Paris(t *testing.T) {
 // real "no nuisance" reading), not treated as empty.
 func TestQuery_CalmCellNotEmpty(t *testing.T) {
 	t.Parallel()
-	idx := &Index{buckets: map[bucketKey][]cell{}}
-	c := cell{Lat: 48.5, Lon: 2.5, Nuis: 0}
-	idx.buckets[keyFor(c.Lat, c.Lon)] = []cell{c}
-	idx.n = 1
+	idx := newIndex([]cell{{Lat: 48.5, Lon: 2.5, Nuis: 0}})
 	res, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{Lat: new(48.5), Lon: new(2.5)})
 	if err != nil {
 		t.Fatalf("Query: %v", err)
@@ -67,7 +64,7 @@ func TestQuery_CalmCellNotEmpty(t *testing.T) {
 func TestQuery_BucketBoundary(t *testing.T) {
 	t.Parallel()
 	c := cell{Lat: 48.7995, Lon: 2.5, Nuis: 2} // bucket 4879 (48.79..48.80)
-	idx := &Index{buckets: map[bucketKey][]cell{keyFor(c.Lat, c.Lon): {c}}, n: 1}
+	idx := newIndex([]cell{c})
 
 	// ~111 m north, across the 48.80 bucket boundary (query bucket 4880) → hit.
 	hit, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{Lat: new(48.8005), Lon: new(2.5)})

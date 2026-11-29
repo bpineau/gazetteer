@@ -38,6 +38,7 @@ import (
 	"io"
 	"math"
 	"slices"
+	"sort"
 	"strings"
 	"unsafe"
 )
@@ -49,7 +50,10 @@ type Kind uint8
 const (
 	Int Kind = iota + 1
 	Float
+	// String holds strings of up to 65 535 bytes.
 	String
+	// Blob holds byte strings of up to 4 GiB, such as an encoded geometry.
+	Blob
 )
 
 func (k Kind) width() int {
@@ -58,6 +62,8 @@ func (k Kind) width() int {
 		return 8
 	case String:
 		return 6
+	case Blob:
+		return 8
 	}
 	return 0
 }
@@ -143,9 +149,9 @@ func Encode(w io.Writer, keyWidth int, meta string, cols []Column, rows map[stri
 				b.Write(binary.LittleEndian.AppendUint64(nil, uint64(v.i)))
 			case Float:
 				b.Write(binary.LittleEndian.AppendUint64(nil, math.Float64bits(v.f)))
-			case String:
-				if len(v.s) > math.MaxUint16 {
-					return fmt.Errorf("fixtab: string of %d bytes in column %q", len(v.s), c.Name)
+			case String, Blob:
+				if c.Kind == String && len(v.s) > math.MaxUint16 || len(v.s) > math.MaxUint32 {
+					return fmt.Errorf("fixtab: %d bytes in column %q", len(v.s), c.Name)
 				}
 				off, seen := offsets[v.s]
 				if !seen {
@@ -157,7 +163,11 @@ func Encode(w io.Writer, keyWidth int, meta string, cols []Column, rows map[stri
 					pool.WriteString(v.s)
 				}
 				b.Write(binary.LittleEndian.AppendUint32(nil, off))
-				b.Write(binary.LittleEndian.AppendUint16(nil, uint16(len(v.s))))
+				if c.Kind == String {
+					b.Write(binary.LittleEndian.AppendUint16(nil, uint16(len(v.s))))
+				} else {
+					b.Write(binary.LittleEndian.AppendUint32(nil, uint32(len(v.s))))
+				}
 			}
 		}
 	}
@@ -247,7 +257,7 @@ func Open(data string) (*Table, error) {
 	}
 	t.pool = data[p:]
 	for i, c := range t.cols {
-		if c.kind != String {
+		if c.kind != String && c.kind != Blob {
 			continue
 		}
 		for r := range t.rows {
@@ -326,6 +336,17 @@ func (t *Table) Row(key string) (int, bool) {
 	return 0, false
 }
 
+// Prefix returns the rows [lo, hi) whose key starts with prefix, in key order.
+func (t *Table) Prefix(prefix string) (lo, hi int) {
+	if t == nil || len(prefix) > t.keyW {
+		return 0, 0
+	}
+	head := func(i int) string { return t.keys[i*t.keyW : i*t.keyW+len(prefix)] }
+	lo = sort.Search(t.rows, func(i int) bool { return head(i) >= prefix })
+	hi = lo + sort.Search(t.rows-lo, func(i int) bool { return head(lo+i) != prefix })
+	return lo, hi
+}
+
 // compareKey compares a stored key with key padded by NUL bytes to the same
 // width, without building the padded key.
 func compareKey(stored, key string) int {
@@ -362,8 +383,8 @@ func (t *Table) Float(r, col int) (float64, bool) {
 	return math.Float64frombits(binary.LittleEndian.Uint64(bytesOf(t.cols[col].cells[r*8:]))), true
 }
 
-// String returns the String cell (r, col). The string shares the table's
-// memory.
+// String returns the String or Blob cell (r, col). The string shares the
+// table's memory.
 func (t *Table) String(r, col int) (string, bool) {
 	if !t.Has(r, col) {
 		return "", false
@@ -373,6 +394,10 @@ func (t *Table) String(r, col int) (string, bool) {
 }
 
 func (t *Table) span(col, r int) (off, n int) {
+	if t.cols[col].kind == Blob {
+		b := bytesOf(t.cols[col].cells[r*8 : r*8+8])
+		return int(binary.LittleEndian.Uint32(b)), int(binary.LittleEndian.Uint32(b[4:]))
+	}
 	b := bytesOf(t.cols[col].cells[r*6 : r*6+6])
 	return int(binary.LittleEndian.Uint32(b)), int(binary.LittleEndian.Uint16(b[4:]))
 }

@@ -1,28 +1,33 @@
 package qpv
 
 import (
-	"embed"
+	"cmp"
+	_ "embed"
+	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
 	"github.com/bpineau/gazetteer/helpers/communes"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 	"github.com/bpineau/gazetteer/helpers/geoindex"
 	"github.com/bpineau/gazetteer/helpers/geopoly"
 )
 
-//go:embed data/qpv.json.gz
-var embedFS embed.FS
+//go:embed data/qpv.fxt
+var embedded string
+
+const processedName = "qpv.fxt"
 
 // set binds the embedded contours to the datadir/refresh pipeline. Refresh
 // downloads the upstream ANCT QPV 2024 contours ZIP and the PLM
-// arrondissement contours, and rebuilds the compact gzipped artifact via
-// transform.
+// arrondissement contours, and rebuilds the table via transform.
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "qpv.json.gz"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawName, URL: rawURL}, {Name: rawArrName, URL: rawArrURL}},
 	Transform: transform,
 	Validate:  validate,
@@ -46,7 +51,7 @@ type Meta struct {
 	Note        string `json:"note"`
 }
 
-// processed is the on-disk JSON shape of the gzipped artifact.
+// processed is what the transform builds, before encodeTable writes it.
 type processed struct {
 	Meta Meta     `json:"meta"`
 	QPVs []qpvRow `json:"qpvs"`
@@ -213,21 +218,78 @@ var lazyIndex dataset.Lazy[Index]
 // The dir from the first call wins for the process lifetime. A missing
 // (non-embedded) artifact yields an empty index rather than an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the gzipped JSON artifact into an Index, building both the
-// polygon list (point-in-polygon) and the commune→QPVs map (fallback).
+// parseIndex opens an artifact read from r, for Validate and tests.
 func parseIndex(r io.Reader) (*Index, error) {
-	p, err := dataset.ReadGzJSON[processed](r, Name)
+	b, err := io.ReadAll(r)
 	if err != nil {
 		return nil, err
 	}
-	idx := &Index{Meta: p.Meta, byCommune: map[string]Entry{}, plmResolved: map[string]bool{}}
-	gfeats := make([]geoindex.Feature[QPV], 0, len(p.QPVs))
-	for _, r := range p.QPVs {
-		gfeats = append(gfeats, geoindex.NewFeature(QPV{Code: r.Code, Label: r.Label}, r.Polygons.MultiPolygon()))
-		idx.addCommunes(r.INSEE, r.Code, r.Label)
+	return parseTable(string(b))
+}
+
+// qpvCell is a row of the artifact table, keyed by QPV code: the label, the
+// hosting INSEE codes joined by commas, the encoded geometry, its bounding
+// box (geopoly.MultiPolygon.Bound), and the QPV's rank in the transform's
+// list, which orders both the features and each commune's QPVs.
+type qpvCell struct {
+	Label, INSEE                   string
+	G                              string `fixtab:"blob"`
+	MinLon, MinLat, MaxLon, MaxLat float64
+	Order                          int
+}
+
+// encodeTable writes p as the artifact table, its Meta as metadata. A
+// repeated code is an error.
+func encodeTable(w io.Writer, p processed) error {
+	cells := make(map[string]qpvCell, len(p.QPVs))
+	width := 1
+	for i, r := range p.QPVs {
+		if _, dup := cells[r.Code]; dup {
+			return fmt.Errorf("%s: QPV %s listed twice", Name, r.Code)
+		}
+		mp := r.Polygons.MultiPolygon()
+		b := mp.Bound()
+		cells[r.Code] = qpvCell{
+			Label: r.Label, INSEE: strings.Join(r.INSEE, ","), G: string(geoindex.Encode(mp)),
+			MinLon: b.MinLon, MinLat: b.MinLat, MaxLon: b.MaxLon, MaxLat: b.MaxLat, Order: i,
+		}
+		width = max(width, len(r.Code))
+	}
+	return fixtab.EncodeIndex(w, width, p.Meta, cells)
+}
+
+// parseTable opens the artifact in place: the features read their geometry
+// from it, and the commune index is rebuilt from its INSEE lists.
+func parseTable(data string) (*Index, error) {
+	idx := &Index{byCommune: map[string]Entry{}, plmResolved: map[string]bool{}}
+	cells, err := fixtab.OpenIndex[qpvCell](data, &idx.Meta)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	type row struct {
+		code string
+		c    qpvCell
+	}
+	rows := make([]row, 0, cells.Len())
+	for code, c := range cells.All() {
+		if err := geoindex.Encoded(c.G).Check(); err != nil {
+			return nil, fmt.Errorf("%s: %s: %w", Name, code, err)
+		}
+		rows = append(rows, row{code, c})
+	}
+	slices.SortFunc(rows, func(a, b row) int { return cmp.Compare(a.c.Order, b.c.Order) })
+	gfeats := make([]geoindex.Feature[QPV], 0, len(rows))
+	for _, r := range rows {
+		bbox := geopoly.BBox{MinLon: r.c.MinLon, MinLat: r.c.MinLat, MaxLon: r.c.MaxLon, MaxLat: r.c.MaxLat}
+		gfeats = append(gfeats, geoindex.NewEncodedFeature(QPV{Code: r.code, Label: r.c.Label}, geoindex.Encoded(r.c.G), bbox))
+		var insees []string
+		if r.c.INSEE != "" {
+			insees = strings.Split(r.c.INSEE, ",")
+		}
+		idx.addCommunes(insees, r.code, r.c.Label)
 	}
 	idx.geo = geoindex.New(gfeats)
 	return idx, nil

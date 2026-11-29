@@ -53,6 +53,11 @@ The artifact is produced by the Source's `Transform` like any other, so
 exact bits of every float and tells an absent cell from a zero; the Source's
 `MarshalJSON` still renders its index in the former JSON shape.
 
+Polygon sources (iris, qpv) store each geometry as a `geoindex.Encoded` Blob
+cell with its bounding box: a feature decodes its vertices only for a point
+inside that box. nuisances keys its grid cells by bucket and rank, so a
+bucket is a key prefix (`Table.Prefix`).
+
 ## Refreshing
 
 ```
