@@ -172,7 +172,8 @@ building-footprint analysis (count + total emprise + ratio).
 ## `sources/carteloyers`
 
 Reference rents from the national rent observatory (ANIL / DHUP carte
-des loyers).
+des loyers). The in-memory index shares department and prediction labels
+across rows and retains the original precision of all three rents.
 
 - **Needs**: INSEE + property type + rooms (used to pick a typology
   bucket: House, Apt 1-2 pieces, Apt 3+, generic Apt).

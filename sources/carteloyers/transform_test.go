@@ -39,7 +39,7 @@ func TestTransform_Golden(t *testing.T) {
 	if len(rows) != 2 {
 		t.Fatalf("rows = %d, want 2", len(rows))
 	}
-	r, ok := rows["95063"]
+	r, ok := rows.lookup("95063")
 	if !ok {
 		t.Fatal("95063 missing")
 	}

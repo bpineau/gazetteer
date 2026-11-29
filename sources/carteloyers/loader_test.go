@@ -47,7 +47,7 @@ func TestParseCSV_Negative(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parseCSV: %v", err)
 	}
-	r, ok := m["75056"]
+	r, ok := m.lookup("75056")
 	if !ok || r.LoyerMedCC != 12.5 || r.LoyerLowerCC != 10.0 || r.LoyerUpperCC != 15.0 || r.NbObsCommune != 100 || r.Department != "75" {
 		t.Fatalf("bad Row: %+v (ok=%v)", r, ok)
 	}

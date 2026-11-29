@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"unique"
 
 	"github.com/bpineau/gazetteer/dataset"
 	"github.com/bpineau/gazetteer/helpers/frnorm"
@@ -59,9 +60,40 @@ type Row struct {
 	NbObsCommune int     // nombre d'observations sur la commune
 }
 
+// All rows of a department usually share just two prediction labels.
+// Interning this pair also detaches the strings from the CSV reader's record.
+type labels struct {
+	department, prediction string
+}
+
+type observation struct {
+	labels               unique.Handle[labels]
+	median, lower, upper float64
+	count                int
+}
+
+type observations map[string]observation
+
+func (rows observations) lookup(code string) (Row, bool) {
+	r, ok := rows[code]
+	if !ok {
+		return Row{}, false
+	}
+	l := r.labels.Value()
+	return Row{
+		InseeCode:    code,
+		Department:   l.department,
+		PredType:     l.prediction,
+		LoyerMedCC:   r.median,
+		LoyerLowerCC: r.lower,
+		LoyerUpperCC: r.upper,
+		NbObsCommune: r.count,
+	}, true
+}
+
 // Index holds the lookup index for every typology.
 type Index struct {
-	byTypology map[Typology]map[string]Row
+	byTypology map[Typology]observations
 }
 
 var (
@@ -96,12 +128,7 @@ func (idx *Index) Lookup(insee string, typ Typology) (Row, bool) {
 	if insee == "" {
 		return Row{}, false
 	}
-	per, ok := idx.byTypology[typ]
-	if !ok {
-		return Row{}, false
-	}
-	r, ok := per[insee]
-	return r, ok
+	return idx.byTypology[typ].lookup(insee)
 }
 
 // Count returns the number of observations parsed for the given
@@ -115,7 +142,7 @@ func (idx *Index) Count(typ Typology) int {
 
 func parseAll(dir string) (*Index, error) {
 	idx := &Index{
-		byTypology: map[Typology]map[string]Row{},
+		byTypology: map[Typology]observations{},
 	}
 	for _, f := range fileSets {
 		rows, err := loadTypology(f.set, dir)
@@ -129,10 +156,10 @@ func parseAll(dir string) (*Index, error) {
 
 // loadTypology resolves and parses one typology CSV. A missing
 // (non-embedded) file yields an empty table rather than an error.
-func loadTypology(s dataset.Set, dir string) (map[string]Row, error) {
+func loadTypology(s dataset.Set, dir string) (observations, error) {
 	rc, err := s.Open(dir)
 	if errors.Is(err, dataset.ErrUnavailable) {
-		return map[string]Row{}, nil
+		return observations{}, nil
 	}
 	if err != nil {
 		return nil, err
@@ -146,9 +173,10 @@ func loadTypology(s dataset.Set, dir string) (map[string]Row, error) {
 	return parseCSV(zr)
 }
 
-func parseCSV(src io.Reader) (map[string]Row, error) {
+func parseCSV(src io.Reader) (observations, error) {
 	r := csv.NewReader(src)
 	r.Comma = ';'
+	r.ReuseRecord = true
 	// header
 	header, err := r.Read()
 	if err != nil {
@@ -164,7 +192,7 @@ func parseCSV(src io.Reader) (map[string]Row, error) {
 			return nil, fmt.Errorf("missing column %q in header %v", name, header)
 		}
 	}
-	out := make(map[string]Row, 35_000)
+	out := make(observations, 35_000)
 	for {
 		rec, err := r.Read()
 		if err == io.EOF {
@@ -187,14 +215,17 @@ func parseCSV(src io.Reader) (map[string]Row, error) {
 			continue
 		}
 		nb, _ := strconv.Atoi(strings.TrimSpace(rec[col["nbobs_com"]]))
-		out[insee] = Row{
-			InseeCode:    insee,
-			Department:   strings.TrimSpace(rec[col["DEP"]]),
-			LoyerMedCC:   med,
-			LoyerLowerCC: lo,
-			LoyerUpperCC: hi,
-			PredType:     strings.TrimSpace(rec[col["TYPPRED"]]),
-			NbObsCommune: nb,
+		// csv.Reader stores the fields of a record in one backing string.
+		// Only the commune code and the shared labels outlive this iteration.
+		out[strings.Clone(insee)] = observation{
+			labels: unique.Make(labels{
+				department: strings.TrimSpace(rec[col["DEP"]]),
+				prediction: strings.TrimSpace(rec[col["TYPPRED"]]),
+			}),
+			median: med,
+			lower:  lo,
+			upper:  hi,
+			count:  nb,
 		}
 	}
 	return out, nil
