@@ -58,11 +58,14 @@ refresh it idempotently (`Refresh`, sha256-pinned,
 manifest-tracked). Out-of-tree plugin sources participate in
 `gazetteer refresh` identically to in-tree ones.
 
-Once decoded, a per-commune dataset of small maps (indicator rates, facility
-counts) is cheaper to hold as a [`helpers/columnar`](../helpers/columnar)
-`Table`: one copy of each key, one slice of cells, and a fresh map rebuilt per
-`Lookup`. delinquance, bpe and cartofriches decode their JSON this way, at a
-third to half of the memory of a map per commune.
+A per-code dataset (one row per commune or IRIS) is best shipped as a
+[`helpers/fixtab`](../helpers/fixtab) table: sorted fixed-width keys,
+fixed-width columns with presence bits, a string pool. Embedded with
+`go:embed` into a `string` and handed over by `dataset.InPlace` and
+`Lazy.LoadString`, it is read where it lies: no decoding at load, no heap, and
+the pages are shared by every process running the binary. `fixtab.Rows[T]`
+maps a flat struct to the columns; most tabular sources ship this way (see
+[datasets.md](datasets.md#embedded-tables-read-in-place)).
 
 ## Core seams (package `gazetteer`)
 

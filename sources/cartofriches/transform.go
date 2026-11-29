@@ -141,7 +141,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		idx.Communes[insee] = *e
 	}
 
-	return dataset.WriteGzJSON(dst, idx)
+	return encodeTable(dst, idx)
 }
 
 // unescapeQuotes rewrites the upstream's backslash-escaped quotes (`\"`,

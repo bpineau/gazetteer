@@ -196,7 +196,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	idx.Meta.RowCountCommunes = len(idx.Communes)
 	idx.Meta.Indicators = sortedKeys(handles)
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
+	if err := encodeTable(dst, idx); err != nil {
 		return fmt.Errorf("delinquance: encode: %w", err)
 	}
 	return nil

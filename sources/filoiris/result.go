@@ -7,7 +7,7 @@
 // single commune spans a 2x spread in median income across its IRIS.
 //
 // The Source is fully offline: the IRIS Filosofi table ships embedded
-// (gzipped JSON) under `data/`. It only answers for listings whose
+// (a table) under `data/`. It only answers for listings whose
 // Listing.IRIS is populated (cf. the `iris` source / the BAN
 // normalizer's IRIS resolver) and that fall in an IRIS INSEE publishes
 // (communes ≥ 5000 inhabitants, secret statistique permitting).

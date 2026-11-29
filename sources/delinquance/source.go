@@ -59,7 +59,7 @@ type Options struct {
 }
 
 // Source implements gazetteer.Source for the per-commune SSMSI crime
-// indicators using an embedded gzipped JSON. Use NewSource to
+// indicators using an embedded table. Use NewSource to
 // construct.
 type Source struct {
 	opts Options

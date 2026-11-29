@@ -90,3 +90,22 @@ func (l *Lazy[T]) Load(set Set, dir string, parse func(io.Reader) (*T, error)) (
 	})
 	return l.v, l.err
 }
+
+// LoadString is Load for a Source that reads its artifact in place: parse
+// receives the whole artifact from Set.ReadString, which hands out an
+// InPlace embedded copy without copying it.
+func (l *Lazy[T]) LoadString(set Set, dir string, parse func(string) (*T, error)) (*T, error) {
+	l.once.Do(func() {
+		data, err := set.ReadString(dir)
+		if errors.Is(err, ErrUnavailable) {
+			l.v = new(T)
+			return
+		}
+		if err != nil {
+			l.err = fmt.Errorf("%s: open dataset: %w", set.Source, err)
+			return
+		}
+		l.v, l.err = parse(data)
+	})
+	return l.v, l.err
+}

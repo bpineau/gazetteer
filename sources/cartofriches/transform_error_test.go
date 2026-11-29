@@ -177,8 +177,8 @@ func TestValidate_Failures(t *testing.T) {
 	gz := func(idx file) []byte {
 		t.Helper()
 		var buf bytes.Buffer
-		if err := dataset.WriteGzJSON(&buf, idx); err != nil {
-			t.Fatalf("WriteGzJSON: %v", err)
+		if err := encodeTable(&buf, idx); err != nil {
+			t.Fatalf("encodeTable: %v", err)
 		}
 		return buf.Bytes()
 	}
@@ -187,7 +187,7 @@ func TestValidate_Failures(t *testing.T) {
 		body    []byte
 		wantErr string
 	}{
-		{"not gzip at all", []byte("plain text, not an artifact"), "cartofriches"},
+		{"not a table at all", []byte("plain text, not an artifact"), "cartofriches"},
 		{"no communes", gz(file{Meta: Meta{RowCountSites: 12}}), "no communes"},
 		{
 			name:    "communes but no sites",

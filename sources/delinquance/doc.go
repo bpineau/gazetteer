@@ -13,7 +13,7 @@
 // flag.
 //
 // The Source is fully offline: the SSMSI extract ships embedded as a
-// gzipped JSON under `data/`.
+// table under `data/`, read in place (helpers/fixtab).
 //
 // Required Listing inputs:
 //

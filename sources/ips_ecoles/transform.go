@@ -47,7 +47,7 @@ const (
 // a non-significant "NS" IPS are skipped), the per-school IPS is bucketed by
 // the commune's 5-digit INSEE. Each commune's entry then carries the
 // UNWEIGHTED median, min and max over its schools and the school count. The
-// result is written as GZIPPED JSON (the embedded artifact is .json.gz).
+// result is the table the loader reads in place (helpers/fixtab).
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawCSVName)
 	if err != nil {
@@ -112,7 +112,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("ips_ecoles: transform produced no communes (no %q rows?)", dataYearLabel)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:           metaSource,
 			DataYearLabel:    dataYearLabel,
@@ -131,7 +131,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		}
 	}
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
+	if err := encodeTable(dst, idx); err != nil {
 		return fmt.Errorf("ips_ecoles: encode json: %w", err)
 	}
 	return nil

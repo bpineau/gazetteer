@@ -8,7 +8,7 @@
 // markets ; C the most balanced.
 //
 // The Source is fully offline: the per-commune classification ships
-// embedded under `data/` as a compact JSON map.
+// embedded under `data/` as a compact table.
 //
 // Required Listing inputs:
 //

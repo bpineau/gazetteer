@@ -1,17 +1,20 @@
 package chomage
 
 import (
-	"embed"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/chomage_zones_emploi.json
-var embedFS embed.FS
+//go:embed data/chomage_zones_emploi.fxt
+var embedded string
+
+const processedName = "chomage_zones_emploi.fxt"
 
 // set binds the embedded chômage extract to the datadir/refresh pipeline.
 // Refresh downloads the two INSEE inputs (the per-ZE quarterly rates xlsx
@@ -20,8 +23,8 @@ var embedFS embed.FS
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "chomage_zones_emploi.json"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw: []dataset.File{
 		{Name: ratesRawName, URL: ratesURL},
 		{Name: appartRawName, URL: appartURL},
@@ -50,14 +53,81 @@ type Meta struct {
 	Note            string  `json:"note,omitempty"`
 }
 
-// Index is the per-commune-and-zone lookup index. INSEE → ZE2020 code,
-// then ZE2020 code → labelled rate series.
-type Index struct {
+// file is the JSON shape of an Index. The artifact is a table of the
+// communes (helpers/fixtab) whose metadata is this shape without them.
+type file struct {
 	Meta                  Meta                 `json:"meta"`
 	Quarters              []string             `json:"quarters"`
 	NationalRatePctSeries []float64            `json:"national_rate_pct_series"`
 	Zones                 map[string]ZoneEntry `json:"zes"`
-	Communes              map[string]string    `json:"communes"`
+	Communes              map[string]string    `json:"communes,omitempty"`
+}
+
+// Index is the per-commune-and-zone lookup index. INSEE → ZE2020 code,
+// read in place from the embedded table, then ZE2020 code → labelled rate
+// series.
+type Index struct {
+	Meta                  Meta
+	Quarters              []string
+	NationalRatePctSeries []float64
+	Zones                 map[string]ZoneEntry
+
+	communes *fixtab.Rows[zoneOf]
+}
+
+// zoneOf is a table row: the zone d'emploi of a commune.
+type zoneOf struct{ ZE string }
+
+func newIndex(f file) *Index {
+	rows := make(map[string]zoneOf, len(f.Communes))
+	for insee, ze := range f.Communes {
+		rows[insee] = zoneOf{ze}
+	}
+	f.Communes = nil
+	t, err := fixtab.NewIndex(5, f, rows)
+	if err != nil {
+		panic(err)
+	}
+	return &Index{Meta: f.Meta, Quarters: f.Quarters, NationalRatePctSeries: f.NationalRatePctSeries, Zones: f.Zones, communes: t}
+}
+
+// encodeTable writes f as the processed artifact.
+func encodeTable(w io.Writer, f file) error {
+	rows := make(map[string]zoneOf, len(f.Communes))
+	for insee, ze := range f.Communes {
+		rows[insee] = zoneOf{ze}
+	}
+	f.Communes = nil
+	return fixtab.EncodeIndex(w, 5, f, rows)
+}
+
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	var f file
+	t, err := fixtab.OpenIndex[zoneOf](data, &f)
+	if err != nil {
+		return nil, fmt.Errorf("chomage: %w", err)
+	}
+	return &Index{Meta: f.Meta, Quarters: f.Quarters, NationalRatePctSeries: f.NationalRatePctSeries, Zones: f.Zones, communes: t}, nil
+}
+
+// MarshalJSON encodes the Index in its JSON shape.
+func (idx Index) MarshalJSON() ([]byte, error) {
+	f := file{Meta: idx.Meta, Quarters: idx.Quarters, NationalRatePctSeries: idx.NationalRatePctSeries, Zones: idx.Zones, Communes: map[string]string{}}
+	for insee, r := range idx.communes.All() {
+		f.Communes[insee] = r.ZE
+	}
+	return json.Marshal(f)
+}
+
+// UnmarshalJSON decodes the JSON shape of an Index.
+func (idx *Index) UnmarshalJSON(b []byte) error {
+	var f file
+	if err := json.Unmarshal(b, &f); err != nil {
+		return err
+	}
+	*idx = *newIndex(f)
+	return nil
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -69,20 +139,16 @@ var lazyIndex dataset.Lazy[Index]
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the JSON extract into an Index.
+// parseIndex opens an artifact read from r, for Validate and tests.
 func parseIndex(r io.Reader) (*Index, error) {
-	body, err := io.ReadAll(r)
+	b, err := io.ReadAll(r)
 	if err != nil {
-		return nil, fmt.Errorf("chomage: read embed: %w", err)
+		return nil, err
 	}
-	var idx Index
-	if err := json.Unmarshal(body, &idx); err != nil {
-		return nil, fmt.Errorf("chomage: parse json: %w", err)
-	}
-	return &idx, nil
+	return parseTable(string(b))
 }
 
 // LookupZE returns the zone d'emploi 2020 code for the given INSEE.
@@ -95,8 +161,8 @@ func (idx *Index) LookupZE(insee string) (string, bool) {
 	if insee == "" {
 		return "", false
 	}
-	ze, ok := idx.Communes[insee]
-	return ze, ok
+	r, ok := idx.communes.Lookup(insee)
+	return r.ZE, ok
 }
 
 // LookupZone returns the rate-series entry for the given ZE2020 code.
@@ -119,7 +185,7 @@ func (idx *Index) CommuneCount() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.Communes)
+	return idx.communes.Len()
 }
 
 // ZoneCount returns the number of distinct zones d'emploi in the index.

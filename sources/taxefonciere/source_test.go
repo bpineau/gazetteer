@@ -78,7 +78,7 @@ func TestQuery_V2DeptFallback(t *testing.T) {
 	// Find a (synthetic) INSEE NOT in V2 communes but where dept is
 	// covered by the V2 fallback. We pick a fictional Essonne INSEE.
 	syntheticINSEE := "91999"
-	if _, hit := idx.V2.Communes[syntheticINSEE]; hit {
+	if _, hit := idx.V2.communes.Lookup(syntheticINSEE); hit {
 		t.Skip("91999 actually exists in V2 communes")
 	}
 	if _, hit := idx.V2.DeptFallback["91"]; !hit {
@@ -114,7 +114,7 @@ func TestQuery_NoneFound(t *testing.T) {
 	}
 	// 99xxx is not a real dept in the V2 + V1 indexes.
 	syntheticINSEE := "99999"
-	if _, hit := idx.V2.Communes[syntheticINSEE]; hit {
+	if _, hit := idx.V2.communes.Lookup(syntheticINSEE); hit {
 		t.Skip("99999 unexpectedly in V2")
 	}
 	if _, hit := idx.V2.DeptFallback["99"]; hit {
@@ -205,7 +205,7 @@ func TestDeptFromInsee(t *testing.T) {
 func TestQuery_V1FallbackCarriesNoEstimate(t *testing.T) {
 	t.Parallel()
 	idx := &Index{
-		V1: &V1Index{Communes: map[string]float64{"99001": 90}},
+		V1: NewV1Index(V1Meta{}, map[string]float64{"99001": 90}, nil),
 		V2: &V2Index{},
 	}
 	surface := 50.0

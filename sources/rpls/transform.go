@@ -44,8 +44,8 @@ const (
 // transform rebuilds the processed rpls artifact from the upstream CSV. Each
 // row carries one commune: INSEE (Code Commune), name (Nom Commune) and the
 // SRU rate (Taux de logements sociaux (%)). Rows with a blank INSEE or a
-// blank rate are skipped. Output is gzipped JSON, matching the committed
-// .json.gz artifact.
+// blank rate are skipped. Output is the table the loader
+// reads in place (helpers/fixtab).
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawName)
 	if err != nil {
@@ -66,7 +66,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("rpls: header missing %q/%q: %v", colINSEE, colRate, header)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:   metaSource,
 			DataYear: dataYear,
@@ -101,7 +101,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	}
 	idx.Meta.RowCountCommunes = len(idx.Communes)
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
+	if err := encodeTable(dst, idx); err != nil {
 		return fmt.Errorf("rpls: encode json: %w", err)
 	}
 	return nil

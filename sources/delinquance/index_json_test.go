@@ -43,8 +43,8 @@ func BenchmarkLevelNational(b *testing.B) {
 		b.Fatal(err)
 	}
 	var codes []string
-	for code := range idx.rates.All() {
-		codes = append(codes, code)
+	for r := range idx.Count() {
+		codes = append(codes, idx.t.Key(r))
 	}
 	b.ReportAllocs()
 	for b.Loop() {

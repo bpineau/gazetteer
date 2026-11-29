@@ -1,7 +1,7 @@
 package carteloyers
 
 import (
-	"compress/gzip"
+	"bytes"
 	"context"
 	"encoding/csv"
 	"errors"
@@ -72,10 +72,10 @@ func makeTransform(rawName string) dataset.Transform {
 			}
 		}
 
-		// The processed artifact ships gzipped (it embeds ~4× smaller); write
-		// the CSV through a gzip writer so a refresh reproduces that format.
-		gz := gzip.NewWriter(dst)
-		w := csv.NewWriter(gz)
+		// The cleaned CSV is parsed back by the loader's own parser, then
+		// written as the table the loader reads in place.
+		var clean bytes.Buffer
+		w := csv.NewWriter(&clean)
 		w.Comma = ';'
 		if err := w.Write(outHeader); err != nil {
 			return err
@@ -110,23 +110,25 @@ func makeTransform(rawName string) dataset.Transform {
 		if n == 0 {
 			return errors.New("carteloyers: transform produced no rows")
 		}
-		return gz.Close() // flush the gzip footer
+		obs, err := parseCSV(&clean)
+		if err != nil {
+			return err
+		}
+		return encodeTable(dst, obs)
 	}
 }
 
-// validate gates publication: the rebuilt (gzipped) CSV must gunzip, parse and
-// be non-empty.
+// validate gates publication: the rebuilt table must open and be non-empty.
 func validate(r io.Reader) error {
-	zr, err := gzip.NewReader(r)
-	if err != nil {
-		return fmt.Errorf("carteloyers: gunzip: %w", err)
-	}
-	defer func() { _ = zr.Close() }()
-	rows, err := parseCSV(zr)
+	b, err := io.ReadAll(r)
 	if err != nil {
 		return err
 	}
-	if len(rows) == 0 {
+	tab, err := openTable(string(b))
+	if err != nil {
+		return fmt.Errorf("carteloyers: %w", err)
+	}
+	if tab.t.Len() == 0 {
 		return errors.New("carteloyers: validated artifact has no rows")
 	}
 	return nil

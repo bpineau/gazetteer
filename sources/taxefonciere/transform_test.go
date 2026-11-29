@@ -2,28 +2,13 @@ package taxefonciere
 
 import (
 	"bytes"
-	"compress/gzip"
 	"context"
-	"encoding/json"
 	"io"
+	"maps"
 	"math"
 	"os"
 	"testing"
 )
-
-// gunzip decodes the gzipped-JSON artifact the transforms now emit.
-func gunzip(t *testing.T, b []byte) []byte {
-	t.Helper()
-	zr, err := gzip.NewReader(bytes.NewReader(b))
-	if err != nil {
-		t.Fatalf("gunzip: %v", err)
-	}
-	out, err := io.ReadAll(zr)
-	if err != nil {
-		t.Fatalf("gunzip read: %v", err)
-	}
-	return out
-}
 
 // closeEnough reports whether two rate/ratio values agree within float
 // noise. Per-commune medians are stored unrounded, so the even-count mean
@@ -37,22 +22,28 @@ type fixtureRawSet struct{ path string }
 
 func (f fixtureRawSet) Open(string) (io.ReadCloser, error) { return os.Open(f.path) }
 
-func decodeV1(t *testing.T, b []byte) V1Index {
+// decodeV1 opens a V1 table in its JSON shape, for assertions on its maps.
+func decodeV1(t *testing.T, b []byte) v1File {
 	t.Helper()
-	var idx V1Index
-	if err := json.Unmarshal(gunzip(t, b), &idx); err != nil {
+	idx, err := parseV1(string(b))
+	if err != nil {
 		t.Fatalf("decode v1: %v", err)
 	}
-	return idx
+	f := v1File{Meta: idx.Meta, DeptFallback: idx.DeptFallback, Communes: map[string]float64{}}
+	for insee, r := range idx.communes.All() {
+		f.Communes[insee] = r.VL
+	}
+	return f
 }
 
-func decodeV2(t *testing.T, b []byte) V2Index {
+// decodeV2 opens a V2 table in its JSON shape, for assertions on its maps.
+func decodeV2(t *testing.T, b []byte) v2File {
 	t.Helper()
-	var idx V2Index
-	if err := json.Unmarshal(gunzip(t, b), &idx); err != nil {
+	idx, err := parseV2(string(b))
+	if err != nil {
 		t.Fatalf("decode v2: %v", err)
 	}
-	return idx
+	return v2File{Meta: idx.Meta, DeptFallback: idx.DeptFallback, Communes: maps.Collect(idx.communes.All())}
 }
 
 func TestTransformV1_Golden(t *testing.T) {

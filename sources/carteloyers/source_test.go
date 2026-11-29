@@ -89,9 +89,10 @@ func TestQuery_FallbackToGeneric(t *testing.T) {
 	// Find a commune that's in TypologyApartment but missing from
 	// TypologyApt12.
 	var foundINSEE string
-	for insee := range idx.rows {
-		_, apt := idx.Lookup(insee, TypologyApartment)
-		if _, hit := idx.Lookup(insee, TypologyApt12); apt && !hit {
+	apt := idx.byTypology[TypologyApartment].t
+	for r := range apt.Len() {
+		insee := apt.Key(r)
+		if _, hit := idx.Lookup(insee, TypologyApt12); !hit {
 			foundINSEE = insee
 			break
 		}

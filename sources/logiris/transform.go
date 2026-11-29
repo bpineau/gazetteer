@@ -64,7 +64,7 @@ var idfDepts = map[string]struct{}{
 // transform rebuilds the processed logiris artifact from the upstream INSEE
 // zip: it locates the data CSV member, keeps every Île-de-France 9-char IRIS
 // row carrying résidences principales, derives the renter / social-housing /
-// vacancy shares, and writes gzipped JSON.
+// vacancy shares, and writes the table the loader reads in place.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawZipName)
 	if err != nil {
@@ -104,7 +104,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("logiris: header missing required columns: %v", header)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:       metaSource,
 			DataYear:     dataYear,
@@ -149,7 +149,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	}
 	idx.Meta.RowCountIRIS = len(idx.IRIS)
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
+	if err := encodeTable(dst, idx); err != nil {
 		return fmt.Errorf("logiris: encode json: %w", err)
 	}
 	return nil

@@ -51,7 +51,7 @@ const metaCSVPrefix = "meta_"
 // zip. It locates the data CSV member, keeps every 9-char IRIS row carrying
 // a published median disposable income (suppressed cells — "ns"/"nd" — are
 // dropped), records the optional poverty rate + Gini, derives the national
-// figure as the median of IRIS medians, and writes gzipped JSON.
+// figure as the median of IRIS medians, and writes the table the loader reads in place.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawZipName)
 	if err != nil {
@@ -91,7 +91,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("filoiris: header missing %q/%q: %v", colIRIS, colMedian, header)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:       metaSource,
 			DataYear:     dataYear,
@@ -133,7 +133,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	idx.Meta.RowCountIRIS = len(idx.IRIS)
 	idx.Meta.NationalMedianEUR = stats.MedianInt(medians)
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
+	if err := encodeTable(dst, idx); err != nil {
 		return fmt.Errorf("filoiris: encode json: %w", err)
 	}
 	return nil

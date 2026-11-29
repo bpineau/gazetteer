@@ -50,7 +50,7 @@ type Options struct {
 }
 
 // Source implements gazetteer.Source for the per-commune demographic
-// vacancy rate using an embedded gzipped JSON. Use NewSource to
+// vacancy rate using an embedded table. Use NewSource to
 // construct.
 type Source struct {
 	opts Options

@@ -3,7 +3,6 @@ package anct
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
@@ -149,15 +148,11 @@ func TestTransform_2026Shapes(t *testing.T) {
 func TestValidate_Floors(t *testing.T) {
 	t.Parallel()
 	build := func(acv, pvd, ort int) []byte {
-		idx := Index{
-			Meta:     Meta{Source: metaSource, RowCountCommunes: 1, RowCountACV: acv, RowCountPVD: pvd, RowCountORT: ort},
-			Communes: map[string]Entry{"26362": {ACV: true}},
-		}
-		b, err := json.Marshal(idx)
-		if err != nil {
+		var buf bytes.Buffer
+		if err := encodeTable(&buf, file{Meta: Meta{Source: metaSource, RowCountCommunes: 1, RowCountACV: acv, RowCountPVD: pvd, RowCountORT: ort}, Communes: map[string]Entry{"26362": {ACV: true}}}); err != nil {
 			t.Fatal(err)
 		}
-		return b
+		return buf.Bytes()
 	}
 	if err := validate(bytes.NewReader(build(minACV, minPVD, minORT))); err != nil {
 		t.Errorf("lists at their floors: %v", err)

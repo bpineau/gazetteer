@@ -21,7 +21,7 @@
 // `helpers/communes` arrondissement helper.
 //
 // The Source is fully offline: the merged crosswalk ships embedded
-// under `data/rpls_communes.json.gz`.
+// under `data/rpls_communes.fxt` (a helpers/fixtab table).
 //
 // Required Listing inputs:
 //
@@ -35,7 +35,7 @@
 // relayed from Caisse des Dépôts open-data). Licence Ouverte 2.0.
 // Vintage: 2024. Refresh the embedded blob with
 // `gazetteer refresh --go-embed-update rpls`, which downloads the
-// latest CSV and rebuilds the gzipped JSON via the transform pipeline.
+// latest CSV and rebuilds the table via the transform pipeline.
 //
 // Tier thresholds — calibrated against the 2024 distribution:
 //

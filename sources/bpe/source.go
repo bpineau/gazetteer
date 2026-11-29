@@ -18,7 +18,7 @@ const Name = "bpe"
 //
 // History:
 //   - v1: initial release. Curated 16-bucket subset of INSEE BPE 2024
-//     per-commune counts, gzipped JSON embed.
+//     per-commune counts, an embedded table.
 //   - v2: sport_terrain counts tennis (F103) as documented; v1 counted
 //     athletics facilities (F107) under that name. Data moved to the BPE
 //     2025 vintage.

@@ -3,7 +3,6 @@ package filosofi
 import (
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -63,7 +62,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("filosofi: header missing %q/%q: %v", colINSEE, colMedian, header)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:       metaSource,
 			DataYear:     dataYear,
@@ -104,7 +103,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	idx.Meta.RowCountCommunes = len(idx.Communes)
 	idx.Meta.NationalMedianEUR = stats.MedianInt(medians)
 
-	return json.NewEncoder(dst).Encode(idx)
+	return encodeTable(dst, idx)
 }
 
 // validate gates publication: the rebuilt artifact must parse and be

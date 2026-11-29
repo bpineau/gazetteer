@@ -19,7 +19,7 @@
 // short-stay markets — Paris, Côte d'Azur, mountain resorts, Île de
 // Ré, etc.
 //
-// The Source is fully offline: a compact JSON map ships embedded
+// The Source is fully offline: a compact table ships embedded
 // under `data/`. Only communes that are flagged tendue (or were
 // flagged TLV in the 2013 list) are stored explicitly — absence from
 // the index means "non_tendue".

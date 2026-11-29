@@ -129,7 +129,7 @@ func TestQuery_InsufficientInputs(t *testing.T) {
 // so the test does not drift with future data refreshes.
 func TestQuery_InjectedIndex(t *testing.T) {
 	t.Parallel()
-	idx := &Index{
+	idx := newIndex(file{
 		Meta: Meta{
 			Source:          "test",
 			SeriesStart:     "2024-T1",
@@ -148,7 +148,7 @@ func TestQuery_InjectedIndex(t *testing.T) {
 			"10002": "Z002",
 			"10003": "Z003",
 		},
-	}
+	})
 	cases := []struct {
 		insee   string
 		wantPct float64

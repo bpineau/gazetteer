@@ -69,10 +69,7 @@ func TestQuery_NoIRIS(t *testing.T) {
 // TestQuery_StubIndex drives Query with an injected index.
 func TestQuery_StubIndex(t *testing.T) {
 	t.Parallel()
-	idx := &Index{
-		Meta: Meta{DataYear: 2021},
-		IRIS: map[string]Entry{"930480604": {RenterSharePct: 83.6, SocialHousingSharePct: 59, VacancyRatePct: 6.4, TotalLogements: 1521}},
-	}
+	idx := NewIndex(Meta{DataYear: 2021}, map[string]Entry{"930480604": {RenterSharePct: 83.6, SocialHousingSharePct: 59, VacancyRatePct: 6.4, TotalLogements: 1521}})
 	res, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{IRIS: "930480604"})
 	if err != nil {
 		t.Fatalf("Query: %v", err)

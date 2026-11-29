@@ -58,7 +58,7 @@ const (
 	tfpbMaxPct = 100.0
 )
 
-// transformV1 rebuilds taxe_fonciere_ratios.json from the V1 Opendatasoft
+// transformV1 rebuilds the taxe_fonciere_ratios table from the V1 Opendatasoft
 // JSON export. Each row is one (commune, category) tariff carrying
 // vl_au_m2; the artifact stores the median vl_au_m2 per commune (INSEE =
 // departement + zero-padded code_commune) plus a per-department median
@@ -98,7 +98,7 @@ func transformV1(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return errors.New("taxefonciere: v1 transform produced no communes")
 	}
 
-	idx := V1Index{Communes: map[string]float64{}, DeptFallback: map[string]float64{}}
+	idx := v1File{Communes: map[string]float64{}, DeptFallback: map[string]float64{}}
 	idx.Meta.Source = v1MetaSource
 	idx.Meta.Unit = v1MetaUnit
 	idx.Meta.Note = v1MetaNote
@@ -115,10 +115,10 @@ func transformV1(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		idx.DeptFallback[dept] = roundDecimals(stats.Median(ms), v1RoundDecimal)
 	}
 
-	return dataset.WriteGzJSON(dst, idx)
+	return encodeV1(dst, idx)
 }
 
-// transformV2 rebuilds fiscalite_locale.json from the V2 Opendatasoft JSON
+// transformV2 rebuilds the fiscalite_locale table from the V2 Opendatasoft JSON
 // export (filtered to v2Exercice). Each row carries the voted TFPB rate
 // (taux_global_tfb, dropped when above tfpbMaxPct) and the plain TEOM rate
 // (taux_plein_teom, omitted when absent/zero). Paris/Lyon/Marseille
@@ -172,7 +172,7 @@ func transformV2(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		}
 	}
 
-	idx := V2Index{Communes: communes, DeptFallback: map[string]V2Entry{}}
+	idx := v2File{Communes: communes, DeptFallback: map[string]V2Entry{}}
 	idx.Meta.Source = v2MetaSource
 	idx.Meta.DownloadedAt = time.Now().UTC().Format("2006-01-02")
 	idx.Meta.DataYear = v2Exercice
@@ -218,19 +218,23 @@ func transformV2(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	}
 	idx.Meta.RowCountDepts = len(idx.DeptFallback)
 
-	applyV2Defaults(&idx)
+	applyV2Defaults(&idx.Meta)
 
-	return dataset.WriteGzJSON(dst, idx)
+	return encodeV2(dst, idx)
 }
 
 // validateV1 gates publication: the rebuilt V1 artifact must parse and
 // carry communes.
 func validateV1(r io.Reader) error {
-	idx, err := dataset.ReadGzJSON[V1Index](r, Name)
+	b, err := io.ReadAll(r)
+	if err != nil {
+		return err
+	}
+	idx, err := parseV1(string(b))
 	if err != nil {
 		return fmt.Errorf("taxefonciere: validate v1: %w", err)
 	}
-	if len(idx.Communes) == 0 {
+	if idx.CountCommunesV1() == 0 {
 		return errors.New("taxefonciere: validated v1 artifact has no communes")
 	}
 	return nil
@@ -239,11 +243,15 @@ func validateV1(r io.Reader) error {
 // validateV2 gates publication: the rebuilt V2 artifact must parse and
 // carry communes.
 func validateV2(r io.Reader) error {
-	idx, err := dataset.ReadGzJSON[V2Index](r, Name)
+	b, err := io.ReadAll(r)
+	if err != nil {
+		return err
+	}
+	idx, err := parseV2(string(b))
 	if err != nil {
 		return fmt.Errorf("taxefonciere: validate v2: %w", err)
 	}
-	if len(idx.Communes) == 0 {
+	if idx.CountCommunesV2() == 0 {
 		return errors.New("taxefonciere: validated v2 artifact has no communes")
 	}
 	return nil

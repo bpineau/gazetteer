@@ -2,7 +2,6 @@ package carteloyers
 
 import (
 	"bytes"
-	"compress/gzip"
 	"context"
 	"io"
 	"os"
@@ -23,23 +22,19 @@ func TestTransform_Golden(t *testing.T) {
 	if err := validate(bytes.NewReader(buf.Bytes())); err != nil {
 		t.Fatalf("validate: %v", err)
 	}
-	// The transform now emits gzipped CSV; gunzip before parsing.
-	zr, err := gzip.NewReader(bytes.NewReader(buf.Bytes()))
+	tab, err := openTable(buf.String())
 	if err != nil {
-		t.Fatalf("gunzip: %v", err)
+		t.Fatalf("openTable: %v", err)
 	}
-	rows, err := parseCSV(zr)
-	if err != nil {
-		t.Fatalf("parseCSV: %v", err)
-	}
+	idx := &Index{byTypology: map[Typology]table{TypologyApartment: tab}}
 
 	// Blank-INSEE row dropped; two communes kept, projected onto the 7-column
 	// schema (lwr.IPm2/upr.IPm2 renamed, extra columns dropped, the Latin-1
 	// LIBGEO column ignored).
-	if len(rows) != 2 {
-		t.Fatalf("rows = %d, want 2", len(rows))
+	if n := idx.Count(TypologyApartment); n != 2 {
+		t.Fatalf("rows = %d, want 2", n)
 	}
-	r, ok := rows.lookup("95063")
+	r, ok := idx.Lookup("95063", TypologyApartment)
 	if !ok {
 		t.Fatal("95063 missing")
 	}
@@ -49,8 +44,5 @@ func TestTransform_Golden(t *testing.T) {
 	// Comma decimals are preserved → parsed into floats by parseCSV.
 	if r.LoyerMedCC < 19.6 || r.LoyerMedCC > 19.8 {
 		t.Errorf("95063 LoyerMedCC = %v, want ~19.70", r.LoyerMedCC)
-	}
-	if _, ok := rows[""]; ok {
-		t.Error("blank-INSEE row must be dropped")
 	}
 }

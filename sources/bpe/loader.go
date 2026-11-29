@@ -1,17 +1,23 @@
 package bpe
 
 import (
-	"embed"
+	"bytes"
+	_ "embed"
 	"encoding/json"
+	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
-	"github.com/bpineau/gazetteer/helpers/columnar"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/bpe_communes.json.gz
-var embedFS embed.FS
+//go:embed data/bpe_communes.fxt
+var embedded string
+
+const processedName = "bpe_communes.fxt"
 
 // set binds the embedded extract to the datadir/refresh pipeline. Refresh
 // downloads the INSEE BPE ZIP, rebuilds the curated per-commune bucket
@@ -20,8 +26,8 @@ var embedFS embed.FS
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "bpe_communes.json.gz"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawName, URL: rawURL}},
 	Transform: transform,
 	Validate:  validate,
@@ -36,24 +42,90 @@ type Meta struct {
 	Note             string         `json:"note,omitempty"`
 }
 
-// file is the processed artifact: one bucket-count map per commune.
+// file is the shape of the artifact before it is encoded as a table, and the
+// JSON shape of an Index.
 type file struct {
 	Meta     Meta                      `json:"meta"`
 	Communes map[string]map[Bucket]int `json:"communes"`
 }
 
-// Index is the per-INSEE lookup index. Its counts sit in one table rather
-// than a map per commune, which would weigh several times more.
+// Index is the per-INSEE lookup index. It reads the embedded table in place
+// (helpers/fixtab), one column per bucket.
 type Index struct {
 	Meta Meta
 
-	counts *columnar.Table[Bucket, int]
+	t       *fixtab.Table
+	buckets []bucketColumn
 }
 
+type bucketColumn struct {
+	bucket Bucket
+	col    int
+}
+
+const bucketPrefix = "bucket:"
+
 // NewIndex builds an Index from per-commune bucket counts, for instance to
-// inject a stub through Options.Index. The counts are copied.
+// inject a stub through Options.Index. The counts are copied. It panics when a
+// code is not 5 bytes long.
 func NewIndex(meta Meta, communes map[string]map[Bucket]int) *Index {
-	return &Index{Meta: meta, counts: columnar.New(communes)}
+	var buf bytes.Buffer
+	if err := encodeTable(&buf, file{Meta: meta, Communes: communes}); err != nil {
+		panic(err)
+	}
+	idx, err := parseTable(buf.String())
+	if err != nil {
+		panic(err)
+	}
+	return idx
+}
+
+// encodeTable writes f as the processed artifact: one Int column per bucket.
+func encodeTable(w io.Writer, f file) error {
+	names := map[Bucket]bool{}
+	for _, counts := range f.Communes {
+		for b := range counts {
+			names[b] = true
+		}
+	}
+	buckets := slices.Sorted(maps.Keys(names))
+	cols := make([]fixtab.Column, len(buckets))
+	for i, b := range buckets {
+		cols[i] = fixtab.Column{Name: bucketPrefix + string(b), Kind: fixtab.Int}
+	}
+	rows := make(map[string][]fixtab.Value, len(f.Communes))
+	for insee, counts := range f.Communes {
+		row := make([]fixtab.Value, len(buckets))
+		for i, b := range buckets {
+			if n, ok := counts[b]; ok {
+				row[i] = fixtab.I(int64(n))
+			}
+		}
+		rows[insee] = row
+	}
+	meta, err := json.Marshal(f.Meta)
+	if err != nil {
+		return err
+	}
+	return fixtab.Encode(w, 5, string(meta), cols, rows)
+}
+
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	t, err := fixtab.Open(data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	idx := &Index{t: t}
+	if err := json.Unmarshal([]byte(t.Meta()), &idx.Meta); err != nil {
+		return nil, fmt.Errorf("%s: metadata: %w", Name, err)
+	}
+	for c := range t.Columns() {
+		if name, ok := strings.CutPrefix(t.ColumnName(c), bucketPrefix); ok {
+			idx.buckets = append(idx.buckets, bucketColumn{bucket: Bucket(name), col: c})
+		}
+	}
+	return idx, nil
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -65,16 +137,16 @@ var lazyIndex dataset.Lazy[Index]
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the gzipped JSON extract into an Index.
+// parseIndex opens an artifact read from r, for Validate and tests.
 func parseIndex(r io.Reader) (*Index, error) {
-	f, err := dataset.ReadGzJSON[file](r, Name)
+	b, err := io.ReadAll(r)
 	if err != nil {
 		return nil, err
 	}
-	return NewIndex(f.Meta, f.Communes), nil
+	return parseTable(string(b))
 }
 
 // Lookup returns the per-bucket counts map for the given INSEE, a new map
@@ -89,7 +161,17 @@ func (idx *Index) Lookup(insee string) (map[Bucket]int, bool) {
 	if insee == "" {
 		return nil, false
 	}
-	return idx.counts.Lookup(insee)
+	r, ok := idx.t.Row(insee)
+	if !ok {
+		return nil, false
+	}
+	counts := make(map[Bucket]int, len(idx.buckets))
+	for _, b := range idx.buckets {
+		if n, ok := idx.t.Int(r, b.col); ok {
+			counts[b.bucket] = int(n)
+		}
+	}
+	return counts, true
 }
 
 // Count returns the number of communes in the embedded subset.
@@ -97,19 +179,20 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return idx.counts.Len()
+	return idx.t.Len()
 }
 
-// MarshalJSON encodes the Index in the shape of the processed artifact.
+// MarshalJSON encodes the Index as JSON: its metadata and one entry per code.
 func (idx Index) MarshalJSON() ([]byte, error) {
 	f := file{Meta: idx.Meta, Communes: make(map[string]map[Bucket]int, idx.Count())}
-	for insee, counts := range idx.counts.All() {
-		f.Communes[insee] = counts
+	for r := range idx.Count() {
+		insee := idx.t.Key(r)
+		f.Communes[insee], _ = idx.Lookup(insee)
 	}
 	return json.Marshal(f)
 }
 
-// UnmarshalJSON decodes the shape of the processed artifact.
+// UnmarshalJSON decodes the JSON that MarshalJSON writes.
 func (idx *Index) UnmarshalJSON(b []byte) error {
 	var f file
 	if err := json.Unmarshal(b, &f); err != nil {

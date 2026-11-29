@@ -1,28 +1,33 @@
 package catnat
 
 import (
-	"embed"
+	_ "embed"
+	"fmt"
 	"io"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/catnat.json.gz
-var embedFS embed.FS
+//go:embed data/catnat.fxt
+var embedded string
+
+const processedName = "catnat.fxt"
 
 // set binds the embedded aggregate to its upstream GASPAR export.
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "catnat.json.gz"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawName, URL: rawURL}},
 	Transform: transform,
 	Validate:  validate,
 }
 
-// processed is the embedded artifact: per-commune CatNat aggregates plus the
-// reference vintage the recent window is measured against.
+// processed is the content of the artifact: per-commune CatNat aggregates plus
+// the reference vintage the recent window is measured against. It is stored
+// as a table (helpers/fixtab) with the vintage as metadata.
 type processed struct {
 	RefYear     int     `json:"ref_year"`
 	WindowYears int     `json:"window_years"`
@@ -41,11 +46,17 @@ type Entry struct {
 	Temp     int    `json:"temp,omitempty"`
 }
 
-// Index is the in-memory lookup built from the processed artifact.
+// Index is the lookup over the artifact, read in place.
 type Index struct {
-	byINSEE     map[string]Entry
+	rows        *fixtab.Rows[Entry]
 	refYear     int
 	windowYears int
+}
+
+// vintage is the metadata of the table.
+type vintage struct {
+	RefYear     int `json:"ref_year"`
+	WindowYears int `json:"window_years"`
 }
 
 // Lookup returns the aggregate for a commune, or (zero, false) when absent.
@@ -53,8 +64,7 @@ func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if idx == nil {
 		return Entry{}, false
 	}
-	r, ok := idx.byINSEE[insee]
-	return r, ok
+	return idx.rows.Lookup(insee)
 }
 
 // Count reports how many communes the index covers.
@@ -62,7 +72,7 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.byINSEE)
+	return idx.rows.Len()
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -72,22 +82,33 @@ var lazyIndex dataset.Lazy[Index]
 // dir from the first call wins for the process lifetime. A missing
 // (non-embedded) artifact yields an empty index rather than an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the gzipped JSON artifact and builds the lookup index.
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	var v vintage
+	rows, err := fixtab.OpenIndex[Entry](data, &v)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	return &Index{rows: rows, refYear: v.RefYear, windowYears: v.WindowYears}, nil
+}
+
+// parseIndex opens an artifact read from r, for Validate and tests.
 func parseIndex(r io.Reader) (*Index, error) {
-	p, err := dataset.ReadGzJSON[processed](r, Name)
+	b, err := io.ReadAll(r)
 	if err != nil {
 		return nil, err
 	}
-	idx := &Index{
-		byINSEE:     make(map[string]Entry, len(p.Communes)),
-		refYear:     p.RefYear,
-		windowYears: p.WindowYears,
-	}
+	return parseTable(string(b))
+}
+
+// encodeTable writes p as the artifact.
+func encodeTable(w io.Writer, p processed) error {
+	rows := make(map[string]Entry, len(p.Communes))
 	for _, c := range p.Communes {
-		idx.byINSEE[c.INSEE] = c
+		rows[c.INSEE] = c
 	}
-	return idx, nil
+	return fixtab.EncodeIndex(w, 5, vintage{RefYear: p.RefYear, WindowYears: p.WindowYears}, rows)
 }

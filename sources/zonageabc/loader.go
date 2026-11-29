@@ -1,27 +1,30 @@
 package zonageabc
 
 import (
-	"embed"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 
 	"github.com/bpineau/gazetteer/helpers/communes"
 )
 
-//go:embed data/zonage_abc_communes.json
-var embedFS embed.FS
+//go:embed data/zonage_abc_communes.fxt
+var embedded string
+
+const processedName = "zonage_abc_communes.fxt"
 
 // set binds the embedded extract to the datadir/refresh pipeline. Refresh
 // downloads the upstream CSV and rebuilds the indexed JSON via transform.
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "zonage_abc_communes.json"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawCSVName, URL: rawCSVURL}},
 	Transform: transform,
 	Validate:  validate,
@@ -36,11 +39,23 @@ type Meta struct {
 	Note             string `json:"note"`
 }
 
-// Index carries the per-commune zonage classification.
-type Index struct {
+// file is the shape of the artifact before it is encoded as a table, and the
+// JSON shape of an Index.
+type file struct {
 	Meta     Meta            `json:"meta"`
 	Communes map[string]Zone `json:"communes"`
 }
+
+// Index is the lookup index. It reads the embedded table in place
+// (helpers/fixtab): loading it costs no heap.
+type Index struct {
+	Meta Meta
+
+	rows *fixtab.Rows[zoneRow]
+}
+
+// zoneRow is a table row: fixtab stores structs.
+type zoneRow struct{ Zone Zone }
 
 var lazyIndex dataset.Lazy[Index]
 
@@ -51,20 +66,17 @@ var lazyIndex dataset.Lazy[Index]
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the JSON extract into an Index.
+// parseIndex opens an artifact read from r, for Validate and tests. Load
+// reads the embedded copy in place.
 func parseIndex(r io.Reader) (*Index, error) {
-	body, err := io.ReadAll(r)
+	b, err := io.ReadAll(r)
 	if err != nil {
-		return nil, fmt.Errorf("zonageabc: read dataset: %w", err)
+		return nil, err
 	}
-	var idx Index
-	if err := json.Unmarshal(body, &idx); err != nil {
-		return nil, fmt.Errorf("zonageabc: parse dataset: %w", err)
-	}
-	return &idx, nil
+	return parseTable(string(b))
 }
 
 // Lookup returns the zonage classification for the given INSEE. `ok`
@@ -81,11 +93,11 @@ func (idx *Index) Lookup(insee string) (Zone, bool) {
 	if insee == "" {
 		return ZoneUnknown, false
 	}
-	z, ok := idx.Communes[insee]
+	r, ok := idx.rows.Lookup(insee)
 	if !ok {
 		return ZoneUnknown, false
 	}
-	return z, true
+	return r.Zone, true
 }
 
 // Count returns the number of communes in the dataset.
@@ -93,5 +105,59 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.Communes)
+	return idx.rows.Len()
+}
+
+// NewIndex builds an Index from entries, for instance to inject a stub
+// through Options.Index. The entries are copied. It panics when a code is not
+// 5 bytes long.
+func NewIndex(meta Meta, communes map[string]Zone) *Index {
+	rows, err := fixtab.NewIndex(5, meta, toRows(communes))
+	if err != nil {
+		panic(err)
+	}
+	return &Index{Meta: meta, rows: rows}
+}
+
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	idx := &Index{}
+	rows, err := fixtab.OpenIndex[zoneRow](data, &idx.Meta)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	idx.rows = rows
+	return idx, nil
+}
+
+// encodeTable writes f as the processed artifact.
+func encodeTable(w io.Writer, f file) error {
+	return fixtab.EncodeIndex(w, 5, f.Meta, toRows(f.Communes))
+}
+
+func toRows(zones map[string]Zone) map[string]zoneRow {
+	rows := make(map[string]zoneRow, len(zones))
+	for insee, z := range zones {
+		rows[insee] = zoneRow{z}
+	}
+	return rows
+}
+
+// MarshalJSON encodes the Index as JSON: its metadata and one entry per code.
+func (idx Index) MarshalJSON() ([]byte, error) {
+	f := file{Meta: idx.Meta, Communes: make(map[string]Zone, idx.Count())}
+	for insee, r := range idx.rows.All() {
+		f.Communes[insee] = r.Zone
+	}
+	return json.Marshal(f)
+}
+
+// UnmarshalJSON decodes the JSON that MarshalJSON writes.
+func (idx *Index) UnmarshalJSON(b []byte) error {
+	var f file
+	if err := json.Unmarshal(b, &f); err != nil {
+		return err
+	}
+	*idx = *NewIndex(f.Meta, f.Communes)
+	return nil
 }

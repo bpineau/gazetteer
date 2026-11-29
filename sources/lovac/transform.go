@@ -1,6 +1,7 @@
 package lovac
 
 import (
+	"bytes"
 	"context"
 	"encoding/csv"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
 // rawCSVName is the datadir filename for the upstream raw input.
@@ -112,13 +114,27 @@ func yearSuffix(name, prefix string) (int, bool) {
 	return y, true
 }
 
-// transform rebuilds the processed vacance CSV from the upstream LOVAC
-// communal file, reading its newest edition (see lovacColumns). For every
-// commune whose total private park is a positive number it emits the
-// headline and long-term vacancy rates (count / total × 100); suppressed
-// counts ("s", for fewer than 11 dwellings) yield an empty rate cell, but
-// the commune row is still written.
+// transform rebuilds the processed table from the upstream LOVAC communal
+// file: the compact CSV of writeCSV, read back by parseCSV.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
+	var clean bytes.Buffer
+	if err := writeCSV(raw, &clean); err != nil {
+		return err
+	}
+	rows, err := parseCSV(&clean)
+	if err != nil {
+		return err
+	}
+	return fixtab.EncodeRows(dst, 5, "", rows)
+}
+
+// writeCSV writes the compact vacance CSV of the upstream LOVAC communal
+// file, reading its newest edition (see lovacColumns). For every commune
+// whose total private park is a positive number it emits the headline and
+// long-term vacancy rates (count / total × 100); suppressed counts ("s", for
+// fewer than 11 dwellings) yield an empty rate cell, but the commune row is
+// still written.
+func writeCSV(raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawCSVName)
 	if err != nil {
 		return err

@@ -96,10 +96,7 @@ func TestClassifyRisk(t *testing.T) {
 // TestQuery_StubIndex drives Query with an injected index (no embed).
 func TestQuery_StubIndex(t *testing.T) {
 	t.Parallel()
-	idx := &Index{
-		Meta: Meta{DataYear: 2021, NationalMedianEUR: 22380},
-		IRIS: map[string]Entry{"930480604": {MedianEUR: 19270, PovertyRatePct: 25, Gini: 0.293}},
-	}
+	idx := NewIndex(Meta{DataYear: 2021, NationalMedianEUR: 22380}, map[string]Entry{"930480604": {MedianEUR: 19270, PovertyRatePct: 25, Gini: 0.293}})
 	res, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{IRIS: "930480604"})
 	if err != nil {
 		t.Fatalf("Query: %v", err)

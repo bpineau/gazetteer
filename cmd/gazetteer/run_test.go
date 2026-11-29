@@ -164,7 +164,7 @@ func TestRunDispatch(t *testing.T) {
 		{
 			name:      "refresh_accepts_flags_after_a_named_source",
 			args:      []string{"refresh", "lovac", "-list"},
-			stdoutHas: []string{"lovac_communes.csv"},
+			stdoutHas: []string{"lovac_communes.fxt"},
 		},
 		{
 			name:    "refresh_rejects_a_non_dataset_source",

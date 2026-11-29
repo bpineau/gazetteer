@@ -65,8 +65,8 @@ const metaCSVPrefix = "meta_"
 // upstream INSEE zip. It locates the data CSV member (the non-"meta_" .CSV),
 // keeps every 5-digit-INSEE row with a positive total logement count,
 // rounds the weighted counts to integers and derives the vacancy rate
-// (P21_LOGVAC / P21_LOG, percent, two decimals). Output is gzipped JSON, as
-// the committed artifact is .json.gz.
+// (P21_LOGVAC / P21_LOG, percent, two decimals). Output is the table the
+// loader reads in place (helpers/fixtab).
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawName)
 	if err != nil {
@@ -109,7 +109,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("vacance: header missing required columns: %v", header)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:   metaSource,
 			DataYear: dataYear,
@@ -160,7 +160,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	}
 	idx.Meta.RowCountCommunes = len(idx.Communes)
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
+	if err := encodeTable(dst, idx); err != nil {
 		return fmt.Errorf("vacance: encode json: %w", err)
 	}
 	return nil

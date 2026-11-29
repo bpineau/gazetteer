@@ -3,7 +3,6 @@ package zonageabc
 import (
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -65,7 +64,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("zonageabc: header missing CODGEO/Zonage columns: %v", header)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:        metaSource,
 			DownloadedAt:  time.Now().UTC().Format("2006-01-02"),
@@ -94,8 +93,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return errors.New("zonageabc: transform produced no communes")
 	}
 
-	enc := json.NewEncoder(dst)
-	return enc.Encode(idx)
+	return encodeTable(dst, idx)
 }
 
 // validate gates publication: the rebuilt artifact must parse and be

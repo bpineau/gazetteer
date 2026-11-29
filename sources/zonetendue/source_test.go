@@ -81,12 +81,9 @@ func TestQuery_TouristiqueTier(t *testing.T) {
 	// Inject a stub to pin a touristique row deterministically (the
 	// real-data communes that fall in this tier could be re-classified
 	// in future revisions; the stub keeps the test stable).
-	stub := &Index{
-		Meta: Meta{EffectiveDate: "2099-01-01"},
-		Communes: map[string]Entry{
-			"99000": {Tier: TierTendueTouristique, TLV2013: false},
-		},
-	}
+	stub := NewIndex(Meta{EffectiveDate: "2099-01-01"}, map[string]Entry{
+		"99000": {Tier: TierTendueTouristique, TLV2013: false},
+	})
 	res, err := Query(context.Background(), Options{Index: stub}, gazetteer.Listing{INSEE: "99000"})
 	if err != nil {
 		t.Fatalf("Query: %v", err)

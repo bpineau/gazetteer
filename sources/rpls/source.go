@@ -46,7 +46,7 @@ type Options struct {
 }
 
 // Source implements gazetteer.Source for the per-commune SRU social
-// housing rate using an embedded gzipped JSON. Use NewSource to
+// housing rate using an embedded table. Use NewSource to
 // construct.
 type Source struct {
 	opts Options

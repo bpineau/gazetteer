@@ -37,6 +37,22 @@ A datadir file produced by a *different* library version is ignored in favour
 of the embedded copy. sha256 integrity is checked by `refresh`, not on the
 hot read path.
 
+## Embedded tables read in place
+
+Most per-commune and per-IRIS sources ship their processed artifact as a
+[`helpers/fixtab`](../helpers/fixtab) table (`*.fxt`) rather than gzipped JSON.
+The Source embeds it into a `string` and declares
+`Embed: dataset.InPlace{Name: ..., Data: embedded}`; `Lazy.LoadString` (or
+`Set.ReadString`) then hands that string to the parser without copying it, and
+the Source looks rows up in place. Loading such a source costs no heap and no
+decoding, where the same data decoded from JSON would cost a map per row. A
+datadir copy of the artifact, when one is selected, is read into memory once.
+
+The artifact is produced by the Source's `Transform` like any other, so
+`gazetteer refresh` rebuilds it. Its metadata block is JSON. A table keeps the
+exact bits of every float and tells an absent cell from a zero; the Source's
+`MarshalJSON` still renders its index in the former JSON shape.
+
 ## Refreshing
 
 ```
@@ -62,7 +78,8 @@ gazetteer refresh [sources...|all] [flags]
   declared from two URLs) is rejected before anything is written.
 - Every gzipped JSON artifact is read to its end (`dataset.ReadGzJSON`): a
   corrupt or truncated gzip trailer, or data after the JSON value, is an
-  error, never a decoded index.
+  error, never a decoded index. A table is checked whole when it is opened:
+  a truncated one, or a string cell pointing past its pool, is an error.
 
 From code, the CLI is a thin mirror of:
 

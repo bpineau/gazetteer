@@ -3,7 +3,6 @@ package zonetendue
 import (
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -65,7 +64,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("zonetendue: header missing CODGEO/TLV-2013/post-décret columns: %v", header)
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:        metaSource,
 			DownloadedAt:  time.Now().UTC().Format("2006-01-02"),
@@ -106,7 +105,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return errors.New("zonetendue: transform produced no tendue communes")
 	}
 
-	return json.NewEncoder(dst).Encode(idx)
+	return encodeTable(dst, idx)
 }
 
 // classifyTLV maps an upstream "Zonage TLV post décret …" cell to a Tier.

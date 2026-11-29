@@ -3,10 +3,9 @@ package catnat
 import (
 	"archive/zip"
 	"bytes"
-	"compress/gzip"
 	"context"
-	"encoding/json"
 	"io"
+	"maps"
 	"testing"
 )
 
@@ -83,7 +82,7 @@ func TestAggregate_MissingColumn(t *testing.T) {
 	}
 }
 
-// TestTransform_Roundtrip exercises the full zip→gzip path.
+// TestTransform_Roundtrip exercises the full zip→table path.
 func TestTransform_Roundtrip(t *testing.T) {
 	t.Parallel()
 	// Build a minimal GASPAR-like zip holding the sample CSV.
@@ -100,16 +99,12 @@ func TestTransform_Roundtrip(t *testing.T) {
 	if err := validate(bytes.NewReader(out.Bytes())); err == nil {
 		t.Error("validate should fail on a 2-commune fixture (< 10000)")
 	}
-	gz, err := gzip.NewReader(bytes.NewReader(out.Bytes()))
+	idx, err := parseIndex(bytes.NewReader(out.Bytes()))
 	if err != nil {
-		t.Fatalf("gunzip: %v", err)
+		t.Fatalf("parse: %v", err)
 	}
-	var p processed
-	if err := json.NewDecoder(gz).Decode(&p); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if len(p.Communes) != 2 {
-		t.Errorf("communes = %d, want 2", len(p.Communes))
+	if idx.Count() != 2 {
+		t.Errorf("communes = %d, want 2", idx.Count())
 	}
 }
 
@@ -160,21 +155,14 @@ func TestTransform_2026Export(t *testing.T) {
 	if err := transform(context.Background(), rawSetStub{zbuf.Bytes()}, &out); err != nil {
 		t.Fatalf("transform: %v", err)
 	}
-	gz, err := gzip.NewReader(bytes.NewReader(out.Bytes()))
+	idx, err := parseIndex(bytes.NewReader(out.Bytes()))
 	if err != nil {
-		t.Fatalf("gunzip: %v", err)
+		t.Fatalf("parse: %v", err)
 	}
-	var p processed
-	if err := json.NewDecoder(gz).Decode(&p); err != nil {
-		t.Fatalf("decode: %v", err)
+	if idx.refYear != 2025 {
+		t.Errorf("RefYear = %d, want 2025 (date_debut year, time of day ignored)", idx.refYear)
 	}
-	if p.RefYear != 2025 {
-		t.Errorf("RefYear = %d, want 2025 (date_debut year, time of day ignored)", p.RefYear)
-	}
-	byInsee := map[string]Entry{}
-	for _, c := range p.Communes {
-		byInsee[c.INSEE] = c
-	}
+	byInsee := maps.Collect(idx.rows.All())
 	// 91471: A1 inond (three copies → 1) + R1 inond + A1 mvt + A2 sech = 4.
 	v := byInsee["91471"]
 	if v.Total != 4 || v.Inond != 2 || v.Mvt != 1 || v.Sech != 1 {

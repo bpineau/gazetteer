@@ -135,7 +135,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return err
 	}
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
+	if err := encodeTable(dst, *idx); err != nil {
 		return fmt.Errorf("bpe: encode json: %w", err)
 	}
 	return nil

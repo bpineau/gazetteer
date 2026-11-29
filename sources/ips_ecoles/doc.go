@@ -32,7 +32,7 @@
 // folded source.
 //
 // The Source is fully offline: the merged dataset ships embedded
-// under `data/ips_ecoles_communes.json.gz`.
+// under `data/ips_ecoles_communes.fxt` (a helpers/fixtab table).
 //
 // Required Listing inputs:
 //

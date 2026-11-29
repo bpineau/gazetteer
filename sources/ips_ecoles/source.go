@@ -52,7 +52,7 @@ type Options struct {
 }
 
 // Source implements gazetteer.Source for the per-commune median IPS
-// over écoles primaires using an embedded gzipped JSON. Use NewSource
+// over écoles primaires using an embedded table. Use NewSource
 // to construct.
 type Source struct {
 	opts Options

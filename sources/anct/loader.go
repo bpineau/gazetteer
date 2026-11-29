@@ -1,17 +1,21 @@
 package anct
 
 import (
-	"embed"
+	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/anct_programmes.json
-var embedFS embed.FS
+//go:embed data/anct_programmes.fxt
+var embedded string
+
+const processedName = "anct_programmes.fxt"
 
 // set binds the embedded extract to the datadir/refresh pipeline. Refresh
 // downloads the three upstream programme lists (ACV, PVD, ORT) and rebuilds
@@ -19,8 +23,8 @@ var embedFS embed.FS
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "anct_programmes.json"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw: []dataset.File{
 		{Name: rawACVName, URL: rawACVURL},
 		{Name: rawPVDName, URL: rawPVDURL},
@@ -54,10 +58,19 @@ type Meta struct {
 	Note             string `json:"note"`
 }
 
-// Index is the per-INSEE lookup index.
-type Index struct {
+// file is the shape of the artifact before it is encoded as a table, and the
+// JSON shape of an Index.
+type file struct {
 	Meta     Meta             `json:"meta"`
 	Communes map[string]Entry `json:"communes"`
+}
+
+// Index is the lookup index. It reads the embedded table in place
+// (helpers/fixtab): loading it costs no heap.
+type Index struct {
+	Meta Meta
+
+	rows *fixtab.Rows[Entry]
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -69,20 +82,17 @@ var lazyIndex dataset.Lazy[Index]
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the JSON extract into an Index.
+// parseIndex opens an artifact read from r, for Validate and tests. Load
+// reads the embedded copy in place.
 func parseIndex(r io.Reader) (*Index, error) {
-	body, err := io.ReadAll(r)
+	b, err := io.ReadAll(r)
 	if err != nil {
-		return nil, fmt.Errorf("anct: read body: %w", err)
+		return nil, err
 	}
-	var idx Index
-	if err := json.Unmarshal(body, &idx); err != nil {
-		return nil, fmt.Errorf("anct: parse json: %w", err)
-	}
-	return &idx, nil
+	return parseTable(string(b))
 }
 
 // Lookup returns the entry for the given INSEE. `ok` is false when
@@ -95,8 +105,7 @@ func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if insee == "" {
 		return Entry{}, false
 	}
-	e, ok := idx.Communes[insee]
-	return e, ok
+	return idx.rows.Lookup(insee)
 }
 
 // Count returns the number of communes flagged for at least one
@@ -105,5 +114,47 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.Communes)
+	return idx.rows.Len()
+}
+
+// NewIndex builds an Index from entries, for instance to inject a stub
+// through Options.Index. The entries are copied. It panics when a code is not
+// 5 bytes long.
+func NewIndex(meta Meta, communes map[string]Entry) *Index {
+	rows, err := fixtab.NewIndex(5, meta, communes)
+	if err != nil {
+		panic(err)
+	}
+	return &Index{Meta: meta, rows: rows}
+}
+
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	idx := &Index{}
+	rows, err := fixtab.OpenIndex[Entry](data, &idx.Meta)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	idx.rows = rows
+	return idx, nil
+}
+
+// encodeTable writes f as the processed artifact.
+func encodeTable(w io.Writer, f file) error {
+	return fixtab.EncodeIndex(w, 5, f.Meta, f.Communes)
+}
+
+// MarshalJSON encodes the Index as JSON: its metadata and one entry per code.
+func (idx Index) MarshalJSON() ([]byte, error) {
+	return json.Marshal(file{Meta: idx.Meta, Communes: maps.Collect(idx.rows.All())})
+}
+
+// UnmarshalJSON decodes the JSON that MarshalJSON writes.
+func (idx *Index) UnmarshalJSON(b []byte) error {
+	var f file
+	if err := json.Unmarshal(b, &f); err != nil {
+		return err
+	}
+	*idx = *NewIndex(f.Meta, f.Communes)
+	return nil
 }

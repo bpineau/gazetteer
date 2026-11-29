@@ -3,7 +3,6 @@ package anct
 import (
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -83,7 +82,7 @@ const ortSignedValue = "Signée"
 // from whichever of ACV / PVD listed it (both agree on overlap). The result
 // is written as plain (non-gzipped) JSON.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
-	idx := Index{
+	idx := file{
 		Meta:     Meta{Source: metaSource, Note: metaNote},
 		Communes: map[string]Entry{},
 	}
@@ -109,12 +108,12 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	idx.Meta.RowCountPVD = pvdCount
 	idx.Meta.RowCountORT = ortCount
 
-	return json.NewEncoder(dst).Encode(idx)
+	return encodeTable(dst, idx)
 }
 
 // mergeACV folds the Action Cœur de Ville list into idx, returning the
 // number of ACV communes. Its signature date is DD-MM-YYYY.
-func mergeACV(raw dataset.RawSet, idx *Index) (int, error) {
+func mergeACV(raw dataset.RawSet, idx *file) (int, error) {
 	rows, err := readCSV(raw, rawACVName, ',', []string{colINSEE, colLib, colDate})
 	if err != nil {
 		return 0, fmt.Errorf("anct: acv: %w", err)
@@ -140,7 +139,7 @@ func mergeACV(raw dataset.RawSet, idx *Index) (int, error) {
 // mergePVD folds the Petites Villes de Demain list into idx, returning the
 // number of PVD communes. Its signature date was ISO (YYYY-MM-DD) until the
 // 2026 list switched to DD/MM/YYYY; dmyToISO takes both.
-func mergePVD(raw dataset.RawSet, idx *Index) (int, error) {
+func mergePVD(raw dataset.RawSet, idx *file) (int, error) {
 	rows, err := readCSV(raw, rawPVDName, ',', []string{colINSEE, colLib, colDate})
 	if err != nil {
 		return 0, fmt.Errorf("anct: pvd: %w", err)
@@ -170,7 +169,7 @@ func mergePVD(raw dataset.RawSet, idx *Index) (int, error) {
 // ORT list carries no usable label (its "Commune" column embeds the
 // department prefix), so labels are left to ACV / PVD. A convention whose
 // status reads "Terminée" has ended and does not count. Date is ISO.
-func mergeORT(raw dataset.RawSet, idx *Index) (int, error) {
+func mergeORT(raw dataset.RawSet, idx *file) (int, error) {
 	rows, err := readCSV(raw, rawORTName, ',', []string{colORTINSEE, colORTSigned, colORTDate})
 	if err != nil {
 		return 0, fmt.Errorf("anct: ort: %w", err)

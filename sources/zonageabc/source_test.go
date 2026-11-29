@@ -161,12 +161,9 @@ func TestTensionScore(t *testing.T) {
 // downstream tests that want to avoid the embedded JSON.
 func TestStubIndex(t *testing.T) {
 	t.Parallel()
-	stub := &Index{
-		Meta: Meta{EffectiveDate: "2099-01-01"},
-		Communes: map[string]Zone{
-			"12345": ZoneB1,
-		},
-	}
+	stub := NewIndex(Meta{EffectiveDate: "2099-01-01"}, map[string]Zone{
+		"12345": ZoneB1,
+	})
 	res, err := Query(context.Background(), Options{Index: stub}, gazetteer.Listing{INSEE: "12345"})
 	if err != nil {
 		t.Fatalf("Query: %v", err)

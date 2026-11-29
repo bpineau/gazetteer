@@ -1,15 +1,21 @@
 package filoiris
 
 import (
-	"embed"
+	_ "embed"
+	"encoding/json"
+	"fmt"
 	"io"
+	"maps"
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/filoiris.json.gz
-var embedFS embed.FS
+//go:embed data/filoiris.fxt
+var embedded string
+
+const processedName = "filoiris.fxt"
 
 // set binds the embedded IRIS-Filosofi extract to the datadir/refresh
 // pipeline. Refresh downloads the upstream INSEE zip and rebuilds the
@@ -17,8 +23,8 @@ var embedFS embed.FS
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "filoiris.json.gz"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawZipName, URL: rawZipURL}},
 	Transform: transform,
 	Validate:  validate,
@@ -42,11 +48,19 @@ type Meta struct {
 	Note              string `json:"note"`
 }
 
-// Index carries the per-IRIS Filosofi indicators with a national-median
-// sanity scalar in the Meta block.
-type Index struct {
+// file is the shape of the artifact before it is encoded as a table, and the
+// JSON shape of an Index.
+type file struct {
 	Meta Meta             `json:"meta"`
 	IRIS map[string]Entry `json:"iris"`
+}
+
+// Index is the lookup index. It reads the embedded table in place
+// (helpers/fixtab): loading it costs no heap.
+type Index struct {
+	Meta Meta
+
+	rows *fixtab.Rows[Entry]
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -58,12 +72,17 @@ var lazyIndex dataset.Lazy[Index]
 // in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
-// parseIndex decodes the gzipped JSON extract into an Index.
+// parseIndex opens an artifact read from r, for Validate and tests. Load
+// reads the embedded copy in place.
 func parseIndex(r io.Reader) (*Index, error) {
-	return dataset.ReadGzJSON[Index](r, Name)
+	b, err := io.ReadAll(r)
+	if err != nil {
+		return nil, err
+	}
+	return parseTable(string(b))
 }
 
 // Lookup returns the Filosofi entry for the given IRIS code. ok is false
@@ -77,8 +96,7 @@ func (idx *Index) Lookup(iris string) (Entry, bool) {
 	if iris == "" {
 		return Entry{}, false
 	}
-	e, ok := idx.IRIS[iris]
-	return e, ok
+	return idx.rows.Lookup(iris)
 }
 
 // Count returns the number of IRIS with at least the median indicator
@@ -87,5 +105,47 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.IRIS)
+	return idx.rows.Len()
+}
+
+// NewIndex builds an Index from entries, for instance to inject a stub
+// through Options.Index. The entries are copied. It panics when a code is not
+// 9 bytes long.
+func NewIndex(meta Meta, iris map[string]Entry) *Index {
+	rows, err := fixtab.NewIndex(9, meta, iris)
+	if err != nil {
+		panic(err)
+	}
+	return &Index{Meta: meta, rows: rows}
+}
+
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	idx := &Index{}
+	rows, err := fixtab.OpenIndex[Entry](data, &idx.Meta)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	idx.rows = rows
+	return idx, nil
+}
+
+// encodeTable writes f as the processed artifact.
+func encodeTable(w io.Writer, f file) error {
+	return fixtab.EncodeIndex(w, 9, f.Meta, f.IRIS)
+}
+
+// MarshalJSON encodes the Index as JSON: its metadata and one entry per code.
+func (idx Index) MarshalJSON() ([]byte, error) {
+	return json.Marshal(file{Meta: idx.Meta, IRIS: maps.Collect(idx.rows.All())})
+}
+
+// UnmarshalJSON decodes the JSON that MarshalJSON writes.
+func (idx *Index) UnmarshalJSON(b []byte) error {
+	var f file
+	if err := json.Unmarshal(b, &f); err != nil {
+		return err
+	}
+	*idx = *NewIndex(f.Meta, f.IRIS)
+	return nil
 }

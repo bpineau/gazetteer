@@ -17,11 +17,15 @@ func (f fixtureRawSet) Open(string) (io.ReadCloser, error) { return os.Open(f.pa
 func TestTransform_Golden(t *testing.T) {
 	t.Parallel()
 	var buf bytes.Buffer
-	if err := transform(context.Background(), fixtureRawSet{"testdata/lovac_sample.csv"}, &buf); err != nil {
+	var table bytes.Buffer
+	if err := transform(context.Background(), fixtureRawSet{"testdata/lovac_sample.csv"}, &table); err != nil {
 		t.Fatalf("transform: %v", err)
 	}
-	if err := validate(bytes.NewReader(buf.Bytes())); err != nil {
+	if err := validate(bytes.NewReader(table.Bytes())); err != nil {
 		t.Fatalf("validate: %v", err)
+	}
+	if err := writeCSV(fixtureRawSet{"testdata/lovac_sample.csv"}, &buf); err != nil {
+		t.Fatalf("writeCSV: %v", err)
 	}
 
 	// Parse the produced CSV directly so we can assert the empty-rate rows
@@ -110,17 +114,17 @@ func TestLovacColumns(t *testing.T) {
 	}
 }
 
-// TestParseIndex_LegacyHeader keeps an artifact built from the 2025 edition
+// TestParseCSV_LegacyHeader keeps an artifact built from the 2025 edition
 // (year-infixed rate columns) readable, e.g. a datadir copy from a previous
 // refresh.
 func TestParseIndex_LegacyHeader(t *testing.T) {
 	t.Parallel()
 	in := "INSEE_C;taux_vacance_25_pct;taux_vacance_long_25_pct\n01004;6.29;3.48\n"
-	idx, err := parseIndex(strings.NewReader(in))
+	rows, err := parseCSV(strings.NewReader(in))
 	if err != nil {
-		t.Fatalf("parseIndex: %v", err)
+		t.Fatalf("parseCSV: %v", err)
 	}
-	if e, ok := idx.Lookup("01004"); !ok || e.VacancePct != 6.29 || e.VacanceLongPct != 3.48 {
+	if e, ok := rows["01004"]; !ok || e.VacancePct != 6.29 || e.VacanceLongPct != 3.48 {
 		t.Errorf("01004 = %+v (ok %v), want 6.29 / 3.48", e, ok)
 	}
 }

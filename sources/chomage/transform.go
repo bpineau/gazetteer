@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -106,7 +105,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		national = natSeries[len(natSeries)-1]
 	}
 
-	idx := Index{
+	idx := file{
 		Meta: Meta{
 			Source:          metaSource,
 			SeriesStart:     quarters[0],
@@ -127,8 +126,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return errors.New("chomage: transform produced no zones or communes")
 	}
 
-	enc := json.NewEncoder(dst)
-	return enc.Encode(idx)
+	return encodeTable(dst, idx)
 }
 
 // readRates opens the rates xlsx and returns the kept quarter labels

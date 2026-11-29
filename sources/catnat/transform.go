@@ -57,7 +57,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return errors.New("catnat: transform produced no communes")
 	}
 
-	return dataset.WriteGzJSON(dst, p)
+	return encodeTable(dst, p)
 }
 
 // agg accumulates one commune's decrees during the single CSV pass.
@@ -276,18 +276,18 @@ func zipMember(zr *zip.Reader, nameSubstr string) ([]byte, error) {
 	return io.ReadAll(rc)
 }
 
-// validate gates a freshly-built artifact: it must gunzip, parse, and carry a
-// plausible number of communes with a sane reference year.
+// validate gates a freshly-built artifact: it must open and carry a plausible
+// number of communes with a sane reference year.
 func validate(r io.Reader) error {
-	p, err := dataset.ReadGzJSON[processed](r, Name)
+	idx, err := parseIndex(r)
 	if err != nil {
 		return err
 	}
-	if len(p.Communes) < 30000 {
-		return fmt.Errorf("catnat: only %d communes, want ≥ 30000", len(p.Communes))
+	if idx.Count() < 30000 {
+		return fmt.Errorf("catnat: only %d communes, want ≥ 30000", idx.Count())
 	}
-	if p.RefYear < 2000 || p.RefYear > 2100 {
-		return fmt.Errorf("catnat: implausible ref year %d", p.RefYear)
+	if idx.refYear < 2000 || idx.refYear > 2100 {
+		return fmt.Errorf("catnat: implausible ref year %d", idx.refYear)
 	}
 	return nil
 }

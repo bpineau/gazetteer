@@ -1,7 +1,7 @@
 package lovac
 
 import (
-	"embed"
+	_ "embed"
 	"encoding/csv"
 	"errors"
 	"fmt"
@@ -10,18 +10,21 @@ import (
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/lovac_communes.csv
-var embedFS embed.FS
+//go:embed data/lovac_communes.fxt
+var embedded string
+
+const processedName = "lovac_communes.fxt"
 
 // set binds the embedded extract to the datadir/refresh pipeline. Refresh
-// downloads the upstream LOVAC communal CSV and rebuilds the compact CSV.
+// downloads the upstream LOVAC communal CSV and rebuilds the table.
 var set = dataset.Set{
 	Source:    Name,
 	Version:   Version,
-	Embed:     embedFS,
-	Processed: dataset.File{Name: "lovac_communes.csv"},
+	Embed:     dataset.InPlace{Name: processedName, Data: embedded},
+	Processed: dataset.File{Name: processedName},
 	Raw:       []dataset.File{{Name: rawCSVName, URL: rawCSVURL}},
 	Transform: transform,
 	Validate:  validate,
@@ -35,9 +38,9 @@ type Entry struct {
 	VacanceLongPct float64 // taux de logements vacants > 2 ans, same edition
 }
 
-// Index is the per-INSEE lookup index.
+// Index is the per-INSEE lookup index, read in place (helpers/fixtab).
 type Index struct {
-	byInsee map[string]Entry
+	rows *fixtab.Rows[Entry]
 }
 
 var lazyIndex dataset.Lazy[Index]
@@ -49,7 +52,7 @@ var lazyIndex dataset.Lazy[Index]
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
 func Load(dir string) (*Index, error) {
-	return lazyIndex.Load(set, dir, parseIndex)
+	return lazyIndex.LoadString(set, dir, parseTable)
 }
 
 // Lookup returns the vacance entry for the given INSEE. The `ok` flag
@@ -63,8 +66,7 @@ func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if insee == "" {
 		return Entry{}, false
 	}
-	e, ok := idx.byInsee[insee]
-	return e, ok
+	return idx.rows.Lookup(insee)
 }
 
 // Count returns the number of communes with usable observations.
@@ -72,11 +74,29 @@ func (idx *Index) Count() int {
 	if idx == nil {
 		return 0
 	}
-	return len(idx.byInsee)
+	return idx.rows.Len()
 }
 
-// parseIndex parses the semicolon-delimited CSV extract into an Index.
+// parseTable opens the artifact in place.
+func parseTable(data string) (*Index, error) {
+	rows, err := fixtab.OpenRows[Entry](data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", Name, err)
+	}
+	return &Index{rows: rows}, nil
+}
+
+// parseIndex opens an artifact read from r, for Validate and tests.
 func parseIndex(r io.Reader) (*Index, error) {
+	b, err := io.ReadAll(r)
+	if err != nil {
+		return nil, err
+	}
+	return parseTable(string(b))
+}
+
+// parseCSV parses the semicolon-delimited compact CSV of writeCSV.
+func parseCSV(r io.Reader) (map[string]Entry, error) {
 	cr := csv.NewReader(r)
 	cr.Comma = ';'
 	cr.FieldsPerRecord = -1
@@ -132,7 +152,7 @@ func parseIndex(r io.Reader) (*Index, error) {
 			VacanceLongPct: longRate,
 		}
 	}
-	return &Index{byInsee: out}, nil
+	return out, nil
 }
 
 // firstColumn returns the index of the first of names present in col.

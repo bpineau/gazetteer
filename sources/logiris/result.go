@@ -10,7 +10,7 @@
 // private market. These vary sharply across the IRIS of a single dense
 // commune, exactly the IDF zones an investor weighs.
 //
-// The Source is fully offline (gzipped JSON embedded under `data/`) and
+// The Source is fully offline (a table embedded under `data/`) and
 // IDF-scoped (Île-de-France IRIS, matching the `iris` resolver). It only
 // answers for listings whose Listing.IRIS is populated.
 package logiris

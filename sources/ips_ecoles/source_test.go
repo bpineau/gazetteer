@@ -130,16 +130,13 @@ func TestQuery_InsufficientInputs(t *testing.T) {
 // TestQuery_InjectedIndex pins the classifier on a controlled fixture.
 func TestQuery_InjectedIndex(t *testing.T) {
 	t.Parallel()
-	idx := &Index{
-		Meta: Meta{Source: "test", DataYearLabel: "2024-2025", RowCountCommunes: 5, RowCountSchools: 20},
-		Communes: map[string]Entry{
-			"10001": {IPSMedian: 75.0, SchoolCount: 4},  // precaire
-			"10002": {IPSMedian: 90.0, SchoolCount: 4},  // mixte
-			"10003": {IPSMedian: 105.0, SchoolCount: 4}, // moyen
-			"10004": {IPSMedian: 130.0, SchoolCount: 4}, // favorise
-			"10005": {IPSMedian: 105.0, SchoolCount: 1}, // moyen but low confidence
-		},
-	}
+	idx := NewIndex(Meta{Source: "test", DataYearLabel: "2024-2025", RowCountCommunes: 5, RowCountSchools: 20}, map[string]Entry{
+		"10001": {IPSMedian: 75.0, SchoolCount: 4},  // precaire
+		"10002": {IPSMedian: 90.0, SchoolCount: 4},  // mixte
+		"10003": {IPSMedian: 105.0, SchoolCount: 4}, // moyen
+		"10004": {IPSMedian: 130.0, SchoolCount: 4}, // favorise
+		"10005": {IPSMedian: 105.0, SchoolCount: 1}, // moyen but low confidence
+	})
 	cases := []struct {
 		insee    string
 		want     Tier

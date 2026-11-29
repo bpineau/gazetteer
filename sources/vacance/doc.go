@@ -28,7 +28,7 @@
 // see, e.g., Paris 1er vacancy ≠ Paris 18e vacancy.
 //
 // The Source is fully offline: the merged dataset ships embedded
-// under `data/vacance_communes.json.gz`.
+// under `data/vacance_communes.fxt` (a helpers/fixtab table).
 //
 // Required Listing inputs:
 //

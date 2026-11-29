@@ -38,7 +38,7 @@ type Options struct {
 }
 
 // Source implements gazetteer.Source for the merged ANCT territorial
-// programmes using an embedded JSON. Use NewSource to construct.
+// programmes using an embedded table. Use NewSource to construct.
 type Source struct {
 	opts Options
 }
