@@ -169,8 +169,8 @@ func localKey(m Mutation, row int) string {
 // once). Rows with an empty id cannot be grouped and are left out of the
 // tally, so FilterMutations keeps them (see its godoc).
 func builtLocalsPerMutation(in []Mutation) map[string]int {
-	seen := make(map[string]struct{}, len(in))
-	n := make(map[string]int, len(in))
+	seen := make(map[string]struct{})
+	n := make(map[string]int)
 	for i, m := range in {
 		if m.IDMutation == "" || !IsBuiltLocal(m.TypeLocal) {
 			continue
@@ -239,8 +239,10 @@ func builtLocalsPerMutation(in []Mutation) map[string]int {
 // together by the cap.
 func FilterMutations(in []Mutation, target string, window Window) []Mutation {
 	built := builtLocalsPerMutation(in)
-	kept := make(map[string]struct{}, len(in))
-	out := make([]Mutation, 0, len(in))
+	// Few rows survive (5 135 of 69 351 on a Paris arrondissement): sizing
+	// the output and the key set by the input would reserve the whole input.
+	kept := make(map[string]struct{})
+	out := []Mutation{} // never nil, as before: a caller may tell it from absent
 	for i, m := range in {
 		if m.NatureMutation != NatureMutationVente {
 			continue

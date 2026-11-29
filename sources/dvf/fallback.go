@@ -126,14 +126,14 @@ func (s *Source) makeTryLevel(communesINSEE []string, tc *tierContext, levelName
 		if err := ctx.Err(); err != nil {
 			return fallback.Output{}, err
 		}
-		muts, secCount := s.fetchMutationsForCommunes(ctx, tc.memo, communesINSEE)
+		muts, secCount, raw := s.fetchMutationsForCommunes(ctx, tc.memo, communesINSEE)
 		filtered := FilterMutations(muts, tc.target, tc.window)
 
 		// Persist the scratch counters so Query's Evidence reflects
 		// the WINNING tier's fan-out — not the cumulative effort across
 		// every tier. (Each tier overwrites; only the last write — the
 		// winner — matters.)
-		tc.totalRaw = len(muts)
+		tc.totalRaw = raw
 		tc.sectionsQueried = secCount
 		tc.communesQueried = communesINSEE
 		tc.filtered = filtered
@@ -184,7 +184,7 @@ func (s *Source) makeTryAddressRadius(communesINSEE []string, tc *tierContext) f
 			}, nil
 		}
 
-		muts, secCount := s.fetchAddressRadiusMutations(ctx, tc.memo, communesINSEE, *tc.auctionLat, *tc.auctionLon)
+		muts, secCount, raw := s.fetchAddressRadiusMutations(ctx, tc.memo, communesINSEE, *tc.auctionLat, *tc.auctionLon)
 		communeFiltered := FilterMutations(muts, tc.target, tc.window)
 
 		// Pre-compute the pre-radius median from the same (prefiltered)
@@ -206,7 +206,7 @@ func (s *Source) makeTryAddressRadius(communesINSEE []string, tc *tierContext) f
 		// Persist the scratch counters so Query's Evidence reflects
 		// the radius tier's fan-out + post-filter. Overwritten by any
 		// later tier that wins.
-		tc.totalRaw = len(muts)
+		tc.totalRaw = raw
 		tc.sectionsQueried = secCount
 		tc.communesQueried = communesINSEE
 		tc.filtered = filtered

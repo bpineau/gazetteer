@@ -442,55 +442,62 @@ func (s *Source) resolveINSEE(ctx context.Context, l gazetteer.Listing) (insee, 
 
 // fetchMutationsForCommunes fans out across the communes INSEE list,
 // for each one enumerates sections (cached) and collects mutations.
-// Returns the concatenated mutation list + sections queried (cumulative).
-// The counts are LOGICAL per-tier numbers: a memo hit still counts its
-// sections, so Evidence.SectionsQueried is identical with or without
-// the per-Query memo.
+// Returns the built-local mutations (see queryMemo), the sections queried
+// and the number of rows the API returned, both cumulative. The counts are
+// LOGICAL per-tier numbers: a memo hit still counts its sections and rows,
+// so Evidence is identical with or without the per-Query memo.
 //
 // Per-section errors are swallowed (warn-logged) so a single bad
 // commune in a multi-commune fan-out tier does not break the whole
 // query. The circuit-breaker check inside GetMutations + the outer-loop
 // breaker check below ensure runaway transport failures still abort.
-func (s *Source) fetchMutationsForCommunes(ctx context.Context, memo *queryMemo, communesINSEE []string) ([]Mutation, int) {
-	var all []Mutation
-	totalSecs := 0
+func (s *Source) fetchMutationsForCommunes(ctx context.Context, memo *queryMemo, communesINSEE []string) (muts []Mutation, sections, raw int) {
+	var chunks [][]Mutation
 	for _, insee := range communesINSEE {
 		if ctx.Err() != nil || s.circuitTripped() {
-			return all, totalSecs
+			break
 		}
 		secs := s.resolveSections(ctx, memo, insee)
-		totalSecs += len(secs)
-		all = append(all, s.fetchSections(ctx, memo, insee, secs)...)
+		sections += len(secs)
+		got, n := s.fetchSections(ctx, memo, insee, secs)
+		chunks = append(chunks, got)
+		raw += n
 	}
-	return all, totalSecs
+	return concat(chunks), sections, raw
 }
 
 // fetchSections fetches the given sections of one commune concurrently
-// (bounded by maxSectionConcurrency) and returns their pooled mutations.
-// Order is not preserved — every downstream consumer (FilterMutations,
-// quantiles) is order-independent. Per-section failures are swallowed
-// (warn-logged) so one bad section never sinks the fan-out; a tripped
-// circuit or cancelled ctx stops launching further fetches.
+// (bounded by maxSectionConcurrency) and returns their pooled built-local
+// mutations with the number of rows the API returned. Order is not
+// preserved: every downstream consumer (FilterMutations, quantiles) is
+// order-independent. Per-section failures are swallowed (warn-logged) so
+// one bad section never sinks the fan-out; a tripped circuit or cancelled
+// ctx stops launching further fetches.
 //
 // Each (insee, section) outcome is memoised in `memo` so the geographic
 // superset tiers of one ladder walk fetch a section at most once per
 // Query; only definitive outcomes (success / 404) are stored, so a
 // transiently-failed section is still retried by a later tier.
-func (s *Source) fetchSections(ctx context.Context, memo *queryMemo, insee string, secs []string) []Mutation {
+func (s *Source) fetchSections(ctx context.Context, memo *queryMemo, insee string, secs []string) ([]Mutation, int) {
 	var (
-		mu  sync.Mutex
-		all []Mutation
-		wg  sync.WaitGroup
-		sem = make(chan struct{}, maxSectionConcurrency)
+		mu     sync.Mutex
+		chunks [][]Mutation
+		raw    int
+		wg     sync.WaitGroup
+		sem    = make(chan struct{}, maxSectionConcurrency)
 	)
+	add := func(sr sectionRows) {
+		mu.Lock() // earlier iterations' goroutines may still add
+		chunks = append(chunks, sr.rows)
+		raw += sr.raw
+		mu.Unlock()
+	}
 	for _, sec := range secs {
 		if ctx.Err() != nil || s.circuitTripped() {
 			break
 		}
 		if cached, ok := memo.mutationsFor(insee, sec); ok {
-			mu.Lock() // earlier iterations' goroutines may still append
-			all = append(all, cached...)
-			mu.Unlock()
+			add(cached)
 			continue
 		}
 		wg.Add(1)
@@ -505,7 +512,7 @@ func (s *Source) fetchSections(ctx context.Context, memo *queryMemo, insee strin
 			if err != nil {
 				if errors.Is(err, ErrSectionNotFound) {
 					// Definitive: the section has no DVF data.
-					memo.storeMutations(insee, sec, nil)
+					memo.storeMutations(insee, sec, sectionRows{})
 					return
 				}
 				memo.recordFailure(insee+"/"+sec, err)
@@ -516,14 +523,56 @@ func (s *Source) fetchSections(ctx context.Context, memo *queryMemo, insee strin
 				)
 				return
 			}
-			memo.storeMutations(insee, sec, r.Data)
-			mu.Lock()
-			all = append(all, r.Data...)
-			mu.Unlock()
+			sr := sectionRows{rows: builtLocals(r.Data), raw: len(r.Data)}
+			memo.storeMutations(insee, sec, sr)
+			add(sr)
 		}(sec)
 	}
 	wg.Wait()
-	return all
+	return concat(chunks), raw
+}
+
+// builtLocals returns, in order and in a slice of their own, the rows of in
+// that FilterMutations can keep or count: built locals (IsBuiltLocal). The
+// response's own array, with its dépendances and land rows, is left to the
+// garbage collector.
+func builtLocals(in []Mutation) []Mutation {
+	n := 0
+	for i := range in {
+		if IsBuiltLocal(in[i].TypeLocal) {
+			n++
+		}
+	}
+	if n == 0 {
+		return nil
+	}
+	out := make([]Mutation, 0, n)
+	for i := range in {
+		if IsBuiltLocal(in[i].TypeLocal) {
+			out = append(out, in[i])
+		}
+	}
+	return out
+}
+
+// concat joins chunks into one slice sized once. A single chunk is returned
+// as is: callers only read it.
+func concat(chunks [][]Mutation) []Mutation {
+	switch len(chunks) {
+	case 0:
+		return nil
+	case 1:
+		return chunks[0]
+	}
+	n := 0
+	for _, c := range chunks {
+		n += len(c)
+	}
+	out := make([]Mutation, 0, n)
+	for _, c := range chunks {
+		out = append(out, c...)
+	}
+	return out
 }
 
 // fetchMutations issues one GET /mutations/{insee}/{section}, coalescing
@@ -588,9 +637,9 @@ func (s *Source) circuitTripped() bool {
 //
 // Returns the pooled mutations and the number of sections actually queried
 // (for Evidence.SectionsQueried).
-func (s *Source) fetchAddressRadiusMutations(ctx context.Context, memo *queryMemo, communesINSEE []string, lat, lon float64) ([]Mutation, int) {
+func (s *Source) fetchAddressRadiusMutations(ctx context.Context, memo *queryMemo, communesINSEE []string, lat, lon float64) (muts []Mutation, sections, raw int) {
 	if len(communesINSEE) == 0 {
-		return nil, 0
+		return nil, 0, 0
 	}
 	insee := communesINSEE[0]
 	secs := s.sectionsNearPoint(ctx, memo, insee, lat, lon, DVFAddressRadiusMeters+sectionPrefilterMarginMeters)
@@ -598,7 +647,8 @@ func (s *Source) fetchAddressRadiusMutations(ctx context.Context, memo *queryMem
 		// Prefilter unavailable — preserve the original full-commune behavior.
 		return s.fetchMutationsForCommunes(ctx, memo, communesINSEE[:1])
 	}
-	return s.fetchSections(ctx, memo, insee, secs), len(secs)
+	muts, raw = s.fetchSections(ctx, memo, insee, secs)
+	return muts, len(secs), raw
 }
 
 // sectionsNearPoint returns the DVF section codes for `insee` whose cadastral

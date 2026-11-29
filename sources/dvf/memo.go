@@ -24,10 +24,11 @@ import "sync"
 // They are recorded instead (recordFailure), so the walk can tell an
 // empty cohort from an unavailable one.
 //
-// The stored slices are shared across tiers and must be treated as
-// read-only — every consumer copies the elements (append into a fresh
-// pool) before filtering, and nothing in the package writes through a
-// Mutation's pointer fields.
+// A section keeps only its built-local rows (IsBuiltLocal) and the count of
+// rows the API returned: FilterMutations never keeps or counts any other row,
+// so dropping them changes no result and halves a Paris section. The stored
+// slices are shared across tiers and must be treated as read-only: nothing in
+// the package writes through them or a Mutation's pointer fields.
 //
 // Concurrency: fetchSections fans goroutines out within one tier, so
 // the maps are mutex-guarded. Tiers themselves run sequentially
@@ -36,7 +37,7 @@ import "sync"
 // one (tests, future callers).
 type queryMemo struct {
 	mu        sync.Mutex
-	mutations map[string][]Mutation   // insee+"/"+section → post-parse mutations
+	mutations map[string]sectionRows  // insee+"/"+section → its built-local rows
 	sections  map[string][]string     // insee → DVF section codes
 	geos      map[string][]SectionGeo // insee → reduced section geometries
 
@@ -47,29 +48,36 @@ type queryMemo struct {
 
 func newQueryMemo() *queryMemo {
 	return &queryMemo{
-		mutations: make(map[string][]Mutation),
+		mutations: make(map[string]sectionRows),
 		sections:  make(map[string][]string),
 		geos:      make(map[string][]SectionGeo),
 	}
 }
 
-func (m *queryMemo) mutationsFor(insee, section string) ([]Mutation, bool) {
+// sectionRows is what the memo keeps of a section: its built-local rows and
+// the number of rows the API returned for it.
+type sectionRows struct {
+	rows []Mutation
+	raw  int
+}
+
+func (m *queryMemo) mutationsFor(insee, section string) (sectionRows, bool) {
 	if m == nil {
-		return nil, false
+		return sectionRows{}, false
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	muts, ok := m.mutations[insee+"/"+section]
-	return muts, ok
+	s, ok := m.mutations[insee+"/"+section]
+	return s, ok
 }
 
-func (m *queryMemo) storeMutations(insee, section string, muts []Mutation) {
+func (m *queryMemo) storeMutations(insee, section string, s sectionRows) {
 	if m == nil {
 		return
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.mutations[insee+"/"+section] = muts
+	m.mutations[insee+"/"+section] = s
 	m.clearFailure(insee + "/" + section)
 }
 
