@@ -2,6 +2,7 @@ package delinquance
 
 import (
 	"embed"
+	"encoding/json"
 	"io"
 
 	"strings"
@@ -127,11 +128,11 @@ func (idx *Index) Level(insee string) RiskFlag {
 	if hasInflatedPerInhabitantRates(insee) {
 		return RiskUnknown
 	}
-	e, ok := idx.Lookup(insee)
+	r, ok := idx.rates.Row(strings.TrimSpace(insee))
 	if !ok {
 		return RiskUnknown
 	}
-	return classifyRisk(e.Rates)
+	return classifyRates(func(name string) (float64, bool) { return idx.rates.Get(r, name) })
 }
 
 // Count returns the number of communes with at least one indicator
@@ -141,4 +142,24 @@ func (idx *Index) Count() int {
 		return 0
 	}
 	return idx.rates.Len()
+}
+
+// MarshalJSON encodes the Index in the shape of the processed artifact.
+func (idx Index) MarshalJSON() ([]byte, error) {
+	f := file{Meta: idx.Meta, Communes: make(map[string]Entry, idx.Count())}
+	for insee, rates := range idx.rates.All() {
+		r, _ := idx.rates.Row(insee)
+		f.Communes[insee] = Entry{Population: idx.population[r], Rates: rates}
+	}
+	return json.Marshal(f)
+}
+
+// UnmarshalJSON decodes the shape of the processed artifact.
+func (idx *Index) UnmarshalJSON(b []byte) error {
+	var f file
+	if err := json.Unmarshal(b, &f); err != nil {
+		return err
+	}
+	*idx = *NewIndex(f.Meta, f.Communes)
+	return nil
 }

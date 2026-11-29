@@ -69,7 +69,7 @@ type labels struct {
 type observation struct {
 	labels               unique.Handle[labels]
 	median, lower, upper float64
-	count                int32
+	count                int
 	// present is false on the empty cells of a typology table.
 	present bool
 }
@@ -93,7 +93,7 @@ func (r observation) row(code string) Row {
 		LoyerMedCC:   r.median,
 		LoyerLowerCC: r.lower,
 		LoyerUpperCC: r.upper,
-		NbObsCommune: int(r.count),
+		NbObsCommune: r.count,
 	}
 }
 
@@ -159,40 +159,38 @@ func (idx *Index) Count(typ Typology) int {
 }
 
 func parseAll(dir string) (*Index, error) {
-	parsed := make(map[Typology]observations, len(fileSets))
+	idx := &Index{
+		rows:       map[string]int32{},
+		byTypology: make(map[Typology][]observation, len(fileSets)),
+		counts:     make(map[Typology]int, len(fileSets)),
+	}
+	// One typology at a time, so only one parsed map is alive at once.
 	for _, f := range fileSets {
-		rows, err := loadTypology(f.set, dir)
+		obs, err := loadTypology(f.set, dir)
 		if err != nil {
 			return nil, fmt.Errorf("carteloyers: %s: %w", f.set.Processed.Name, err)
 		}
-		parsed[f.typ] = rows
+		idx.add(f.typ, obs)
 	}
-	return newIndex(parsed), nil
+	return idx, nil
 }
 
-func newIndex(parsed map[Typology]observations) *Index {
-	idx := &Index{
-		rows:       map[string]int32{},
-		byTypology: make(map[Typology][]observation, len(parsed)),
-		counts:     make(map[Typology]int, len(parsed)),
-	}
-	for _, obs := range parsed {
-		for code := range obs {
-			if _, ok := idx.rows[code]; !ok {
-				idx.rows[code] = int32(len(idx.rows))
-			}
+// add numbers the communes of obs that no earlier typology had. The cells of
+// an earlier typology stop short of these new rows, which Lookup reads as
+// absent.
+func (idx *Index) add(typ Typology, obs observations) {
+	for code := range obs {
+		if _, ok := idx.rows[code]; !ok {
+			idx.rows[code] = int32(len(idx.rows))
 		}
 	}
-	for typ, obs := range parsed {
-		cells := make([]observation, len(idx.rows))
-		for code, o := range obs {
-			o.present = true
-			cells[idx.rows[code]] = o
-		}
-		idx.byTypology[typ] = cells
-		idx.counts[typ] = len(obs)
+	cells := make([]observation, len(idx.rows))
+	for code, o := range obs {
+		o.present = true
+		cells[idx.rows[code]] = o
 	}
-	return idx
+	idx.byTypology[typ] = cells
+	idx.counts[typ] = len(obs)
 }
 
 // loadTypology resolves and parses one typology CSV. A missing
@@ -266,7 +264,7 @@ func parseCSV(src io.Reader) (observations, error) {
 			median: med,
 			lower:  lo,
 			upper:  hi,
-			count:  int32(nb),
+			count:  nb,
 		}
 	}
 	return out, nil

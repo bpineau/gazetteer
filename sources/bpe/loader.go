@@ -2,6 +2,7 @@ package bpe
 
 import (
 	"embed"
+	"encoding/json"
 	"io"
 	"strings"
 
@@ -97,4 +98,23 @@ func (idx *Index) Count() int {
 		return 0
 	}
 	return idx.counts.Len()
+}
+
+// MarshalJSON encodes the Index in the shape of the processed artifact.
+func (idx Index) MarshalJSON() ([]byte, error) {
+	f := file{Meta: idx.Meta, Communes: make(map[string]map[Bucket]int, idx.Count())}
+	for insee, counts := range idx.counts.All() {
+		f.Communes[insee] = counts
+	}
+	return json.Marshal(f)
+}
+
+// UnmarshalJSON decodes the shape of the processed artifact.
+func (idx *Index) UnmarshalJSON(b []byte) error {
+	var f file
+	if err := json.Unmarshal(b, &f); err != nil {
+		return err
+	}
+	*idx = *NewIndex(f.Meta, f.Communes)
+	return nil
 }

@@ -107,14 +107,14 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		}, nil
 	}
 
-	// Only positive counts reach the Result.
-	out := make(map[Bucket]int, len(counts))
+	// Only positive counts reach the Result. Lookup returned a map of our
+	// own, so it is filtered in place.
 	total := 0
 	for k, v := range counts {
 		if v <= 0 {
+			delete(counts, k)
 			continue
 		}
-		out[k] = v
 		total += v
 	}
 	if total == 0 {
@@ -124,7 +124,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		}, nil
 	}
 	return &Result{
-		Counts:          out,
+		Counts:          counts,
 		TotalFacilities: total,
 		Confidence:      ConfidenceHigh,
 		Evidence:        ev,

@@ -155,9 +155,18 @@ func (r *Result) IsEmpty() bool {
 // to high. Short of that the flag is RiskUnknown. A published 0 is a real
 // zero and counts as present.
 func classifyRisk(rates map[string]float64) RiskFlag {
-	dt, hasDT := rates["drug_trafficking"]
-	vof, hasVOF := rates["violence_outside_family"]
-	ru, hasRU := rates["robbery_unarmed"]
+	return classifyRates(func(name string) (float64, bool) {
+		v, ok := rates[name]
+		return v, ok
+	})
+}
+
+// classifyRates is classifyRisk over any source of rates, so Index.Level can
+// read its three cells without building a map.
+func classifyRates(rate func(name string) (float64, bool)) RiskFlag {
+	dt, hasDT := rate("drug_trafficking")
+	vof, hasVOF := rate("violence_outside_family")
+	ru, hasRU := rate("robbery_unarmed")
 	if (hasDT && dt >= 2.5) || (hasVOF && vof >= 5) || (hasRU && ru >= 4) ||
 		(hasDT && hasVOF && dt >= 1.5 && vof >= 4) {
 		return RiskHigh

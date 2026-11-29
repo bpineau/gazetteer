@@ -14,12 +14,15 @@
 //	})
 //	row, ok := t.Lookup("01001") // map[burglary:7.9], true
 //
-// A Table distinguishes an absent key from a zero value, so Lookup returns
-// exactly the map New was given for that row.
+// A Table distinguishes an absent key from a zero value, so Lookup returns the
+// keys and values New was given for that row. A row given a nil map comes
+// back as an empty one.
 package columnar
 
 import (
 	"cmp"
+	"fmt"
+	"iter"
 	"slices"
 )
 
@@ -90,6 +93,7 @@ func (t *Table[K, V]) Row(code string) (int, bool) {
 // At returns a new map holding the values of row r. It panics when r is out
 // of range.
 func (t *Table[K, V]) At(r int) map[K]V {
+	t.check(r)
 	n := len(t.keys)
 	out := make(map[K]V, n)
 	for i, k := range t.keys {
@@ -98,6 +102,42 @@ func (t *Table[K, V]) At(r int) map[K]V {
 		}
 	}
 	return out
+}
+
+// Get returns the value of key k in row r, without allocating. It panics when
+// r is out of range.
+func (t *Table[K, V]) Get(r int, k K) (V, bool) {
+	t.check(r)
+	var zero V
+	i, ok := slices.BinarySearch(t.keys, k)
+	if !ok {
+		return zero, false
+	}
+	c := r*len(t.keys) + i
+	if t.set[c/64]&(1<<(c%64)) == 0 {
+		return zero, false
+	}
+	return t.cells[c], true
+}
+
+// All yields every row code with a new map of its values, in no set order.
+func (t *Table[K, V]) All() iter.Seq2[string, map[K]V] {
+	return func(yield func(string, map[K]V) bool) {
+		if t == nil {
+			return
+		}
+		for code, r := range t.rows {
+			if !yield(code, t.At(int(r))) {
+				return
+			}
+		}
+	}
+}
+
+func (t *Table[K, V]) check(r int) {
+	if r < 0 || r >= t.Len() {
+		panic(fmt.Sprintf("columnar: row %d out of range [0, %d)", r, t.Len()))
+	}
 }
 
 // Lookup returns a new map holding the values stored for code. The caller
