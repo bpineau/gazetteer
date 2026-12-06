@@ -2,10 +2,7 @@ package osm
 
 import (
 	"bytes"
-	"compress/gzip"
 	"context"
-	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -16,50 +13,49 @@ import (
 	"github.com/bpineau/gazetteer/helpers/httpx"
 )
 
-// gzipped returns body gzip-compressed, the on-disk shape of the processed
-// artifact.
-func gzipped(t *testing.T, body []byte) []byte {
+func encodeTestCatalog(t *testing.T, cat *Catalog) []byte {
 	t.Helper()
 	var buf bytes.Buffer
-	zw := gzip.NewWriter(&buf)
-	if _, err := zw.Write(body); err != nil {
-		t.Fatal(err)
-	}
-	if err := zw.Close(); err != nil {
-		t.Fatal(err)
+	if err := encodeCatalogFxt(&buf, cat); err != nil {
+		t.Fatalf("encodeCatalogFxt: %v", err)
 	}
 	return buf.Bytes()
 }
 
-func TestParseCatalog(t *testing.T) {
+func TestParseCatalogFxt(t *testing.T) {
 	t.Parallel()
-	good := gzipped(t, []byte(`{"schema_version":2,"bbox":"france","stations":[{"osm_type":"node","osm_id":1,"name":"Lourmel","type":"metro"}]}`))
+	good := encodeTestCatalog(t, &Catalog{
+		SchemaVersion: CatalogSchemaVersion,
+		BBox:          "france",
+		Stations: []Station{
+			{OSMType: "node", OSMID: 1, Lat: 48.838, Lon: 2.282, Name: "Lourmel", Type: TransitTypeMetro, Lines: []string{"8"}},
+		},
+	})
 
 	cases := []struct {
 		name    string
 		body    []byte
 		wantErr string
 	}{
-		{"plain JSON, not gzipped", []byte(`{"stations":[]}`), "gunzip"},
-		{"truncated gzip stream", gzipped(t, []byte(`{"stations":[]}`))[:8], "gunzip"},
-		{"gzip of garbage", gzipped(t, []byte("{not json")), "parse catalog"},
+		{"plain JSON, not fixtab", []byte(`{"stations":[]}`), "open catalog fixtab"},
+		{"truncated fixtab", good[:16], "open catalog fixtab"},
 		{"good", good, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
-			cat, err := parseCatalog(bytes.NewReader(c.body))
+			cat, err := parseCatalogFxt(string(c.body))
 			if c.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), c.wantErr) {
-					t.Fatalf("parseCatalog = %v, want an error containing %q", err, c.wantErr)
+					t.Fatalf("parseCatalogFxt = %v, want an error containing %q", err, c.wantErr)
 				}
 				return
 			}
 			if err != nil {
-				t.Fatalf("parseCatalog: %v", err)
+				t.Fatalf("parseCatalogFxt: %v", err)
 			}
-			if len(cat.Stations) != 1 || cat.Stations[0].Name != "Lourmel" {
-				t.Errorf("catalog = %+v", cat)
+			if cat.Len() != 1 || cat.At(0).Name != "Lourmel" || len(cat.At(0).Lines) != 1 || cat.At(0).Lines[0] != "8" {
+				t.Errorf("catalog = %+v", cat.At(0))
 			}
 		})
 	}
@@ -67,18 +63,19 @@ func TestParseCatalog(t *testing.T) {
 
 func TestValidateCatalog(t *testing.T) {
 	t.Parallel()
+	empty := encodeTestCatalog(t, &Catalog{SchemaVersion: CatalogSchemaVersion})
+	populated := encodeTestCatalog(t, &Catalog{
+		SchemaVersion: CatalogSchemaVersion,
+		Stations:      []Station{{OSMID: 1, Lat: 48.85, Lon: 2.35, Name: "x", Type: TransitTypeMetro}},
+	})
 	cases := []struct {
 		name    string
 		body    []byte
 		wantErr string
 	}{
-		{"unreadable artifact", []byte("not gzip"), "gunzip"},
-		{"no stations", gzipped(t, []byte(`{"schema_version":2,"stations":[]}`)), "no stations"},
-		{"missing stations key", gzipped(t, []byte(`{"schema_version":2}`)), "no stations"},
-		{
-			name: "populated",
-			body: gzipped(t, []byte(`{"schema_version":2,"stations":[{"osm_id":1,"name":"x","type":"metro"}]}`)),
-		},
+		{"unreadable artifact", []byte("not fixtab"), "open catalog fixtab"},
+		{"no stations", empty, "no stations"},
+		{"populated", populated, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -109,7 +106,7 @@ func TestTransform_NeedsAnHTTPClient(t *testing.T) {
 }
 
 // TestTransform_RebuildsFromOverpass drives the whole refresh leg against a
-// fake mirror: the department walk, the merge, the gzip write, and the
+// fake mirror: the department walk, the merge, the fixtab write, and the
 // artifact the validator then accepts.
 func TestTransform_RebuildsFromOverpass(t *testing.T) {
 	stations := loadFixture(t, "paris15_sample.json")
@@ -144,16 +141,16 @@ func TestTransform_RebuildsFromOverpass(t *testing.T) {
 	if err := validate(bytes.NewReader(buf.Bytes())); err != nil {
 		t.Fatalf("the rebuilt artifact does not validate: %v", err)
 	}
-	cat, err := parseCatalog(bytes.NewReader(buf.Bytes()))
+	cat, err := parseCatalogFxt(buf.String())
 	if err != nil {
-		t.Fatalf("parseCatalog: %v", err)
+		t.Fatalf("parseCatalogFxt: %v", err)
 	}
 	want, err := ParseOverpass(stations)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cat.Stations) != len(want) {
-		t.Errorf("stations = %d, want %d", len(cat.Stations), len(want))
+	if cat.Len() != len(want) {
+		t.Errorf("stations = %d, want %d", cat.Len(), len(want))
 	}
 	if cat.SchemaVersion != CatalogSchemaVersion || cat.BBox != FranceMetropolitanBBox {
 		t.Errorf("envelope = v%d / %q", cat.SchemaVersion, cat.BBox)
@@ -214,35 +211,26 @@ func TestDatasets(t *testing.T) {
 	}
 }
 
-// TestEmbeddedCatalogIsUsable smokes the committed baseline: it decodes, and
-// it covers metropolitan France densely enough to answer a central address.
+// TestEmbeddedCatalogIsUsable smokes the committed baseline: it opens in
+// place, is latitude-sorted, and covers metropolitan France densely enough.
 func TestEmbeddedCatalogIsUsable(t *testing.T) {
 	t.Parallel()
-	rc, err := set.Open("")
+	data, err := set.ReadString("")
 	if err != nil {
 		t.Fatalf("open embedded catalog: %v", err)
 	}
-	defer func() { _ = rc.Close() }()
-	cat, err := parseCatalog(rc)
-	if err != nil {
-		t.Fatalf("parseCatalog: %v", err)
+	if err := validate(strings.NewReader(data)); err != nil {
+		t.Fatalf("validate embedded catalog: %v", err)
 	}
-	if len(cat.Stations) < MinExpectedStations {
+	cat, err := parseCatalogFxt(data)
+	if err != nil {
+		t.Fatalf("parseCatalogFxt: %v", err)
+	}
+	if cat.Len() < MinExpectedStations {
 		t.Errorf("embedded catalog carries %d stations, below the %d floor",
-			len(cat.Stations), MinExpectedStations)
+			cat.Len(), MinExpectedStations)
 	}
 	if cat.SchemaVersion != CatalogSchemaVersion {
 		t.Errorf("embedded schema = %d, want %d", cat.SchemaVersion, CatalogSchemaVersion)
-	}
-	// The JSON shape the loader reads is the one SaveCatalog writes.
-	raw, err := json.Marshal(cat)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := parseCatalog(bytes.NewReader(gzipped(t, raw))); err != nil {
-		t.Errorf("round-trip through the on-disk shape: %v", err)
-	}
-	if _, err := io.ReadAll(bytes.NewReader(raw)); err != nil {
-		t.Fatal(err)
 	}
 }

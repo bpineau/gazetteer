@@ -1,8 +1,13 @@
 package overview
 
 import (
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/bpineau/gazetteer/helpers/communes"
+	"github.com/bpineau/gazetteer/sources/dvfagg"
+	"github.com/bpineau/gazetteer/sources/osm"
 )
 
 func TestBuild_KnownCommune(t *testing.T) {
@@ -158,5 +163,50 @@ func TestBuild_NoDeptFilter(t *testing.T) {
 		if r.PriceMedianEURM2 <= 0 {
 			t.Errorf("row %s has PriceMedianEURM2 = %.2f, want > 0", r.INSEE, r.PriceMedianEURM2)
 		}
+	}
+}
+
+// TestTransitLinesNear_BinarySearchMatchesLinear verifies that the latitude
+// binary search over the fixtab-backed osm.Catalog produces the exact same
+// TransitLines slice as a full linear scan across all 9,090 DVF communes.
+func TestTransitLinesNear_BinarySearchMatchesLinear(t *testing.T) {
+	t.Parallel()
+
+	fxtCat, err := osm.Load("")
+	if err != nil {
+		t.Fatalf("osm.Load: %v", err)
+	}
+	stations := make([]osm.Station, fxtCat.Len())
+	for i := range stations {
+		stations[i] = fxtCat.At(i)
+	}
+	linearCat := &osm.Catalog{Stations: stations}
+
+	dvf, err := dvfagg.Load("")
+	if err != nil {
+		t.Fatalf("dvfagg.Load: %v", err)
+	}
+	comm := communes.MustDefault()
+	codes := dvf.Codes()
+	if len(codes) < 9000 {
+		t.Fatalf("expected >= 9000 DVF communes, got %d", len(codes))
+	}
+	mismatches := 0
+	for _, insee := range codes {
+		c, ok := comm.Lookup(insee)
+		if !ok {
+			continue
+		}
+		got := transitLinesNear(fxtCat, c.Lat, c.Lon)
+		want := transitLinesNear(linearCat, c.Lat, c.Lon)
+		if !slices.Equal(got, want) {
+			if mismatches < 10 {
+				t.Errorf("%s: fxt=%v, linear=%v", insee, got, want)
+			}
+			mismatches++
+		}
+	}
+	if mismatches > 0 {
+		t.Fatalf("%d mismatches across %d communes", mismatches, len(codes))
 	}
 }

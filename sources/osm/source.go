@@ -107,7 +107,7 @@ func NewSource(opts Options) *Source {
 		// committed embed); the live fallback covers a missing catalog.
 		cat, _ = Load(opts.DataDir)
 	}
-	if cat != nil && len(cat.Stations) > 0 {
+	if cat != nil && cat.Len() > 0 {
 		s.catalog.Store(cat)
 	}
 	return s
@@ -123,7 +123,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 // empty catalog is ignored so a failed background refresh cannot
 // silently discard an already-loaded one.
 func (s *Source) UpdateCatalog(c *Catalog) {
-	if c == nil || len(c.Stations) == 0 {
+	if c == nil || c.Len() == 0 {
 		return
 	}
 	s.catalog.Store(c)
@@ -181,12 +181,12 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	}
 
 	cat := s.catalog.Load()
-	hasCat := cat != nil && len(cat.Stations) > 0
+	hasCat := cat != nil && cat.Len() > 0
 
 	catStations := 0
 	var catFetchedAt time.Time
 	if hasCat {
-		catStations, catFetchedAt = len(cat.Stations), cat.FetchedAt
+		catStations, catFetchedAt = cat.Len(), cat.FetchedAt
 	}
 	mkEvidence := func(haversine float64, stations int, fetchedAt time.Time) Evidence {
 		return Evidence{

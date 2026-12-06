@@ -1,8 +1,8 @@
 package overview
 
 import (
-	"math"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/bpineau/gazetteer/helpers/communes"
@@ -250,20 +250,38 @@ func transitTypeOrder(tt osm.TransitType) int {
 	return 5
 }
 
+// transitLabelOrder returns the mode priority for a rendered line label so the
+// sort order is independent of station traversal order even when an OSM station
+// carries a pre-prefixed ref (e.g. ref="Transilien L" on a Metro/RER node).
+func transitLabelOrder(lbl string, fallback osm.TransitType) int {
+	switch {
+	case strings.HasPrefix(lbl, "Métro"):
+		return 0
+	case strings.HasPrefix(lbl, "RER"):
+		return 1
+	case strings.HasPrefix(lbl, "Transilien"):
+		return 2
+	case strings.HasPrefix(lbl, "Train"):
+		return 4
+	default:
+		return transitTypeOrder(fallback)
+	}
+}
+
 // transitLinesNear collects unique line labels (e.g. "Métro 5", "RER A",
 // "T1") for all stations within transitRadiusM of (lat, lon). The result is
 // capped at maxTransitLines, de-duplicated, and sorted by mode priority then
 // alphabetically within the mode. Returns nil when the catalog is nil or no
 // stations are nearby.
 func transitLinesNear(cat *osm.Catalog, lat, lon float64) []string {
-	if cat == nil || len(cat.Stations) == 0 {
+	if cat == nil || cat.Len() == 0 {
 		return nil
 	}
 	if lat == 0 && lon == 0 {
 		return nil
 	}
 
-	// Collect (label → TransitType) so we can sort by priority.
+	// Collect (label -> TransitType) so we can sort by priority.
 	type entry struct {
 		label string
 		order int
@@ -271,22 +289,7 @@ func transitLinesNear(cat *osm.Catalog, lat, lon float64) []string {
 	seen := make(map[string]struct{}, 8)
 	var entries []entry
 
-	// Degree-space pre-reject before the trig-heavy haversine: Build joins
-	// ~9k communes against ~9k stations and most pairs are nowhere near
-	// each other. The 10 % slack means the box can only over-accept; the
-	// exact metric test below still decides.
-	dLat := transitRadiusM / 111_320.0 * 1.1
-	dLon := dLat / math.Max(math.Cos(lat*math.Pi/180), 0.01)
-
-	for i := range cat.Stations {
-		st := &cat.Stations[i]
-		if math.Abs(st.Lat-lat) > dLat || math.Abs(st.Lon-lon) > dLon {
-			continue
-		}
-		d := geodist.MetersBetween(lat, lon, st.Lat, st.Lon)
-		if d > transitRadiusM {
-			continue
-		}
+	cat.ForEachNear(lat, lon, transitRadiusM, func(st osm.Station, _ float64) bool {
 		// Stations without any line refs are skipped: a type-only label
 		// ("Train") adds little value when nearby stations already carry
 		// specific refs, and is noise when they don't.
@@ -294,10 +297,11 @@ func transitLinesNear(cat *osm.Catalog, lat, lon float64) []string {
 			lbl := osm.LineLabel(st.Type, ref)
 			if _, dup := seen[lbl]; !dup {
 				seen[lbl] = struct{}{}
-				entries = append(entries, entry{lbl, transitTypeOrder(st.Type)})
+				entries = append(entries, entry{lbl, transitLabelOrder(lbl, st.Type)})
 			}
 		}
-	}
+		return true
+	})
 
 	if len(entries) == 0 {
 		return nil
