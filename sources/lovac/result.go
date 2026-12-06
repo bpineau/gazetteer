@@ -58,5 +58,5 @@ func (r *Result) IsEmpty() bool {
 	if r == nil {
 		return true
 	}
-	return r.VacancePct <= 0
+	return r.Confidence == ConfidenceNone
 }

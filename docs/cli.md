@@ -179,7 +179,7 @@ iris            v2
 links           v3
 locservice      v1
 logiris         v1
-lovac           v1
+lovac           v2
 nuisances       v2
 oll             v3
 osm_transit     v5

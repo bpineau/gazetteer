@@ -74,3 +74,22 @@ func TestQuery_InsufficientInputs(t *testing.T) {
 		t.Fatalf("err = %v, want ErrInsufficientInputs", err)
 	}
 }
+
+// TestQuery_ZeroVacancyIsNotEmpty pins that a commune present in LOVAC with a
+// real 0.0% vacancy rate is a valid observation, not StatusOKEmpty.
+func TestQuery_ZeroVacancyIsNotEmpty(t *testing.T) {
+	t.Parallel()
+	res, err := Query(context.Background(), Options{}, gazetteer.Listing{INSEE: "02343"})
+	if err != nil {
+		t.Fatalf("Query(02343): %v", err)
+	}
+	if res.Confidence != ConfidenceHigh {
+		t.Fatalf("Confidence = %q, want %q", res.Confidence, ConfidenceHigh)
+	}
+	if res.VacancePct != 0 {
+		t.Fatalf("VacancePct = %v, want 0", res.VacancePct)
+	}
+	if res.IsEmpty() {
+		t.Errorf("IsEmpty() = true for a real 0.0%% vacancy commune (02343), want false")
+	}
+}

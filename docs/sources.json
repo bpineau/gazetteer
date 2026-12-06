@@ -435,7 +435,7 @@
   },
   {
     "name": "lovac",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "Per-commune fiscal vacancy rate from the LOVAC file (TLV perimeter).",
     "inputs": [

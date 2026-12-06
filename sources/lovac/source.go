@@ -18,7 +18,11 @@ const Name = "lovac"
 // v1 exposes the per-commune LOVAC vacance rate and long-term split
 // (2025 edition at release; the yearly edition refresh keeps v1, the
 // rate definition being unchanged).
-const sourceVersion = 1
+//
+// v2 gates Result.IsEmpty() on Confidence == ConfidenceNone rather than
+// VacancePct <= 0 so communes observed at 0.0% vacancy are not dropped as
+// StatusOKEmpty.
+const sourceVersion = 2
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.
