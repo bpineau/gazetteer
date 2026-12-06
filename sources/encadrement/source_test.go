@@ -499,3 +499,30 @@ func TestQuery_BuildYearUsesAsOf(t *testing.T) {
 		t.Errorf("maj = %.2f, want %.2f (same as unset BuildYear)", withFuture.LoyerRefMajEURPerM2HC, withoutYear.LoyerRefMajEURPerM2HC)
 	}
 }
+
+// TestLookupLyon_DoesNotLoadForOtherCommunes pins that probing Lyon for a
+// non-Lyon commune (e.g. during overview.Build's scan of 9,000+ communes) does
+// not trigger the lazy 3.2 MiB Lyon grille parse.
+func TestLookupLyon_DoesNotLoadForOtherCommunes(t *testing.T) {
+	t.Parallel()
+	idx, err := parseAll("")
+	if err != nil {
+		t.Fatalf("parseAll: %v", err)
+	}
+	if got := idx.LookupLyonInsee("93048"); len(got) != 0 {
+		t.Fatalf("LookupLyonInsee(93048) = %d entries, want 0", len(got))
+	}
+	if got := idx.LookupLyonIRIS("751114302"); len(got) != 0 {
+		t.Fatalf("LookupLyonIRIS(751114302) = %d entries, want 0", len(got))
+	}
+	if idx.lyon.byInsee != nil || idx.lyon.byIRIS != nil {
+		t.Fatalf("non-Lyon lookups eagerly loaded the Lyon dataset")
+	}
+	// A real Lyon commune still loads on demand.
+	if got := idx.LookupLyonInsee("69383"); len(got) == 0 {
+		t.Fatalf("LookupLyonInsee(69383) = 0 entries, want > 0")
+	}
+	if got := idx.LookupLyonInsee("69266"); len(got) == 0 {
+		t.Fatalf("LookupLyonInsee(69266) = 0 entries, want > 0")
+	}
+}

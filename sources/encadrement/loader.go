@@ -244,10 +244,22 @@ func (idx *Index) LookupPlaineCommuneZone(zone string) []Entry {
 	return idx.byPlaineCommuneZone[zone]
 }
 
+// isLyonPerimeterINSEE reports whether insee is one of the 10 communes covered
+// by the Metropole de Lyon grille (Lyon 1er..9e: 69381..69389, and
+// Villeurbanne: 69266). Checking this cheap predicate before touching lazyLyon
+// keeps non-Lyon callers (such as overview.Build scanning IDF) from decoding
+// the ~3.2 MiB Lyon grille at all.
+func isLyonPerimeterINSEE(insee string) bool {
+	if insee == "69266" {
+		return true
+	}
+	return len(insee) == 5 && strings.HasPrefix(insee, "6938") && insee[4] >= '1' && insee[4] <= '9'
+}
+
 // LookupLyonIRIS returns every cell published for the given IRIS code.
 // Empty slice when the IRIS is not in the Métropole de Lyon perimeter.
 func (idx *Index) LookupLyonIRIS(iris string) []Entry {
-	if idx == nil {
+	if idx == nil || len(iris) < 5 || !isLyonPerimeterINSEE(iris[:5]) {
 		return nil
 	}
 	return idx.lyon.get().byIRIS[iris]
@@ -257,7 +269,7 @@ func (idx *Index) LookupLyonIRIS(iris string) []Entry {
 // given INSEE commune (Lyon arrondissements + Villeurbanne). Used when
 // the auction lacks an IRIS code.
 func (idx *Index) LookupLyonInsee(insee string) []Entry {
-	if idx == nil {
+	if idx == nil || !isLyonPerimeterINSEE(insee) {
 		return nil
 	}
 	return idx.lyon.get().byInsee[insee]
