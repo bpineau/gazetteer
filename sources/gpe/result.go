@@ -1,8 +1,8 @@
 // Package gpe is a gazetteer.Source that locates the nearest future Grand
-// Paris Express station to a listing — the new metro network (lines 14
-// extensions, 15, 16, 17, 18; ~68 new stations) opening across
-// Île-de-France. The embedded catalog is the Société du Grand Paris
-// station-points dataset verbatim (its exact count is Meta.StationCount).
+// Paris Express station to a listing - the new metro network (lines 15, 16,
+// 17, 18; 60 future stations) opening across Île-de-France. The embedded
+// catalog is extracted from the official Île-de-France Mobilités
+// projets_arrets_idf dataset (its exact count is Meta.StationCount).
 //
 // Proximity to a future GPE station is a major rental-demand and
 // capital-appreciation driver for an IDF investor whose thesis is "near a
@@ -24,7 +24,7 @@ const (
 
 // Station is one future GPE station near the listing.
 type Station struct {
-	// Code is the SGP station code (e.g. "GA26").
+	// Code is the stable station identifier slug (e.g. "nanterre-la-boule").
 	Code string `json:"code"`
 
 	// Name is the station name (e.g. "Nanterre La Boule").

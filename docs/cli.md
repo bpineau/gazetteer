@@ -173,7 +173,7 @@ encadrement     v14
 filoiris        v1
 filosofi        v1
 georisques      v3
-gpe             v3
+gpe             v4
 ips_ecoles      v1
 iris            v3
 links           v3

@@ -23,7 +23,10 @@ const Name = "gpe"
 //     as having no future transit. Those rows must be re-derived.
 //   - v3: coordinates coarser than MinCoordPrecision are refused. A commune
 //     centre measured the distance to the next station from the mairie.
-const sourceVersion = 3
+//   - v4: switches upstream from the retired smartidf SGP URL (404) to the
+//     official IDFM projets_arrets_idf dataset (lines 15/16/17/18, 60 future
+//     stations; drops the 9 already-opened line 14 extension stations).
+const sourceVersion = 4
 
 // MinCoordPrecision is the coarsest geocoder granularity this Source measures
 // a station distance from: a street centroid is within the counts' 1.5 km /

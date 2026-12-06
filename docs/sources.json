@@ -341,7 +341,7 @@
   },
   {
     "name": "gpe",
-    "version": 3,
+    "version": 4,
     "default": true,
     "summary": "Nearest FUTURE Grand Paris Express station + line + distance (informational, not scored).",
     "inputs": [
