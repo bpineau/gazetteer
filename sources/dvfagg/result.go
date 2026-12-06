@@ -35,7 +35,11 @@ const Name = "dvfagg"
 //     2023-2025 aggregate, so embedded Result.DataThrough now reports
 //     2025-12 and Listing.AsOf in 2025 gets an empty Result instead of
 //     reading 2025 sales.
-const Version = 7
+//   - v8: Paris/Lyon/Marseille parent commune codes (75056/69123/13055)
+//     paired with an arrondissement postal code resolve via
+//     communes.ResolveArrondissement instead of returning
+//     ErrInsufficientInputs.
+const Version = 8
 
 // Result is the per-commune DVF price aggregate, in EUR/m², 3-year window.
 // Built at refresh time from single-lot apartment sales; see transform.go.

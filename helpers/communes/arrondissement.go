@@ -72,3 +72,67 @@ func FoldArrondissement(insee string) string {
 		return insee
 	}
 }
+
+// ResolveArrondissement resolves a Paris (75056), Lyon (69123) or Marseille
+// (13055) parent commune code to its arrondissement INSEE using zip:
+//
+//   - Non-parent codes are returned unchanged with ok == true.
+//   - A parent code paired with an arrondissement postal code of the SAME city
+//     returns that arrondissement's 5-digit INSEE and ok == true.
+//   - A parent code without a matching arrondissement postal code (empty,
+//     city-wide 75000/69000/13000, malformed, or belonging to another city)
+//     returns ("", false).
+//
+// This is the single rule shared by every arrondissement-keyed source (dvf,
+// dvfagg, encadrement).
+func ResolveArrondissement(insee, zip string) (string, bool) {
+	insee = strings.TrimSpace(insee)
+	if !IsArrondissementParent(insee) {
+		return insee, true
+	}
+	arr, ok := plmArrondissementFromZip(strings.TrimSpace(zip))
+	if !ok || FoldArrondissement(arr) != insee {
+		return "", false
+	}
+	return arr, true
+}
+
+// plmArrondissementFromZip maps an unambiguous Paris, Lyon or Marseille
+// arrondissement postal code to its 5-digit arrondissement INSEE code.
+// Returns ("", false) for non-PLM, city-wide (75000/69000/13000), or
+// malformed zips.
+func plmArrondissementFromZip(zip string) (string, bool) {
+	if len(zip) != 5 {
+		return "", false
+	}
+	for i := range 5 {
+		if zip[i] < '0' || zip[i] > '9' {
+			return "", false
+		}
+	}
+	// Paris: 75001..75020 -> 75101..75120, plus 75116 -> 75116.
+	if strings.HasPrefix(zip, "75") {
+		if zip == "75116" {
+			return "75116", true
+		}
+		if zip[2] == '0' {
+			n := int(zip[3]-'0')*10 + int(zip[4]-'0')
+			if n >= 1 && n <= 20 {
+				return "751" + zip[3:], true
+			}
+		}
+		return "", false
+	}
+	// Lyon: 69001..69009 -> 69381..69389.
+	if strings.HasPrefix(zip, "6900") && zip[4] >= '1' && zip[4] <= '9' {
+		return "6938" + zip[4:], true
+	}
+	// Marseille: 13001..13016 -> 13201..13216.
+	if strings.HasPrefix(zip, "130") {
+		n := int(zip[3]-'0')*10 + int(zip[4]-'0')
+		if n >= 1 && n <= 16 {
+			return "132" + zip[3:], true
+		}
+	}
+	return "", false
+}

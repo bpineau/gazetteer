@@ -10,6 +10,7 @@ import (
 	"github.com/bpineau/gazetteer/dataset"
 	"github.com/bpineau/gazetteer/gazetteer"
 	"github.com/bpineau/gazetteer/helpers/banx"
+	"github.com/bpineau/gazetteer/helpers/communes"
 	"github.com/bpineau/gazetteer/helpers/stats"
 )
 
@@ -174,15 +175,14 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	if !propertyTypeEligible(string(l.PropertyType)) {
 		return nil, fmt.Errorf("encadrement: %w: %q", gazetteer.ErrUnsupportedPropertyType, l.PropertyType)
 	}
-	zip := strings.TrimSpace(l.Zip)
 	insee := strings.TrimSpace(l.INSEE)
-	if insee == "75056" && parisArrondissementFromZip(zip) == "" {
-		return nil, fmt.Errorf("encadrement: %w: %s is the Paris parent commune; pass an arrondissement INSEE (75101-75120) or zip (75001-75020)",
-			gazetteer.ErrInsufficientInputs, insee)
-	}
-	if insee == "69123" && lyonArrondissementFromZip(zip) == "" {
-		return nil, fmt.Errorf("encadrement: %w: %s is the Lyon parent commune; pass an arrondissement INSEE (69381-69389) or zip (69001-69009)",
-			gazetteer.ErrInsufficientInputs, insee)
+	if insee == "75056" || insee == "69123" {
+		resolved, ok := communes.ResolveArrondissement(insee, l.Zip)
+		if !ok {
+			return nil, fmt.Errorf("encadrement: %w: %s is a Paris/Lyon parent commune; pass an arrondissement INSEE or postal code",
+				gazetteer.ErrInsufficientInputs, insee)
+		}
+		l.INSEE = resolved
 	}
 
 	idx := s.opts.Index
@@ -518,20 +518,13 @@ func clampPiece(rooms int) int {
 // Saint-Denis, not silently promoted to Paris on the weaker identifier — the
 // same rule lyonINSEE follows.
 func parisArrondissement5(zip, insee string) string {
-	if insee != "" && insee != "75056" {
+	if insee != "" {
 		return parisArrondissementFromINSEE(insee)
 	}
-	return parisArrondissementFromZip(zip)
-}
-
-// parisArrondissementFromZip converts a 75001..75020 / 75116 zip into
-// the 2-digit arrondissement key the Paris index uses
-// ("01" .. "20", plus "16" for 75116).
-func parisArrondissementFromZip(zip string) string {
-	if zip == "75116" {
-		return "16"
+	if arr, ok := communes.ResolveArrondissement("75056", zip); ok {
+		return parisArrondissementFromINSEE(arr)
 	}
-	return twoDigitKey(arrondissementNumber(zip, "750", 20))
+	return ""
 }
 
 // parisArrondissementFromINSEE converts a 75101..75120 commune code — what the
@@ -615,9 +608,6 @@ func twoDigitKey(n int) string {
 // perimeter one: 69001..69009 are the Lyon arrondissements and 69100 is
 // Villeurbanne. Empty for anything else.
 func lyonINSEE(insee, zip string) string {
-	if insee == "69123" {
-		return lyonArrondissementFromZip(zip)
-	}
 	if insee != "" {
 		if insee == "69266" || arrondissementNumber(insee, "6938", 9) > 0 {
 			return insee
@@ -630,16 +620,8 @@ func lyonINSEE(insee, zip string) string {
 	if zip == "69100" {
 		return "69266"
 	}
-	return lyonArrondissementFromZip(zip)
-}
-
-// lyonArrondissementFromZip maps 69001..69009 to Lyon arrondissement INSEE
-// codes 69381..69389, or "" for any other postal code.
-func lyonArrondissementFromZip(zip string) string {
-	if n := arrondissementNumber(zip, "6900", 9); n > 0 {
-		return fmt.Sprintf("6938%d", n)
-	}
-	return ""
+	arr, _ := communes.ResolveArrondissement("69123", zip)
+	return arr
 }
 
 // arrondissementNumber reads the arrondissement number off a 5-character code

@@ -67,10 +67,12 @@ func (s *Source) Query(_ context.Context, l gazetteer.Listing) (any, error) {
 	if insee == "" {
 		return nil, fmt.Errorf("dvfagg: %w: listing.INSEE required", gazetteer.ErrInsufficientInputs)
 	}
-	if communes.IsArrondissementParent(insee) {
-		return nil, fmt.Errorf("dvfagg: %w: %s is a Paris/Lyon/Marseille parent commune, which geo-dvf keys by arrondissement only; pass the arrondissement INSEE",
+	resolved, ok := communes.ResolveArrondissement(insee, l.Zip)
+	if !ok {
+		return nil, fmt.Errorf("dvfagg: %w: %s is a Paris/Lyon/Marseille parent commune, which geo-dvf keys by arrondissement only; pass the arrondissement INSEE or postal code",
 			gazetteer.ErrInsufficientInputs, insee)
 	}
+	insee = resolved
 	idx := s.opts.Index
 	if idx == nil {
 		loaded, err := Load(s.opts.DataDir)

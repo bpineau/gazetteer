@@ -99,6 +99,41 @@ func TestQuery_ArrondissementParentIsRefused(t *testing.T) {
 	}
 }
 
+// TestQuery_ArrondissementParentWithZip pins that Paris/Lyon/Marseille parent
+// commune codes resolve to the matching arrondissement when Listing.Zip carries
+// a valid arrondissement postal code of the same city, and still fail when the
+// zip is from another city.
+func TestQuery_ArrondissementParentWithZip(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		parent, zip, wantINSEE string
+	}{
+		{"75056", "75011", "75111"},
+		{"75056", "75116", "75116"},
+		{"69123", "69003", "69383"},
+		{"13055", "13008", "13208"},
+	} {
+		t.Run(tc.parent+"_"+tc.zip, func(t *testing.T) {
+			res, err := Query(context.Background(), Options{}, gazetteer.Listing{
+				INSEE: tc.parent,
+				Zip:   tc.zip,
+			})
+			if err != nil {
+				t.Fatalf("Query(%s, %s): %v", tc.parent, tc.zip, err)
+			}
+			if res.IsEmpty() || res.PriceMedianEURM2 <= 0 {
+				t.Errorf("Query(%s, %s) = %+v, want populated aggregate", tc.parent, tc.zip, res)
+			}
+			if res.Evidence.INSEE != tc.wantINSEE {
+				t.Errorf("Evidence.INSEE = %q, want %q", res.Evidence.INSEE, tc.wantINSEE)
+			}
+		})
+	}
+	if _, err := Query(context.Background(), Options{}, gazetteer.Listing{INSEE: "75056", Zip: "69003"}); !errors.Is(err, gazetteer.ErrInsufficientInputs) {
+		t.Errorf("mismatched parent+zip err = %v, want ErrInsufficientInputs", err)
+	}
+}
+
 // TestQuery_AsOfBeforeTheDataIsEmpty pins that a valuation dated before the
 // aggregate's last month gets no reading (the aggregate cannot be cut at a
 // date), while a later or unset date reads the aggregate and its coverage.

@@ -318,14 +318,12 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("dvf: %w: %w", gazetteer.ErrInsufficientInputs, err)
 	}
-	if communes.IsArrondissementParent(insee) {
-		if arr, ok := (*communes.Table)(nil).ResolveINSEE("", l.Zip); ok && communes.FoldArrondissement(arr) == insee {
-			insee = arr
-		} else {
-			return nil, fmt.Errorf("dvf: %w: %s is a Paris/Lyon/Marseille parent commune, which geo-dvf and cadastre-etalab key by arrondissement only; pass the arrondissement INSEE or postal code",
-				gazetteer.ErrInsufficientInputs, insee)
-		}
+	resolved, ok := communes.ResolveArrondissement(insee, l.Zip)
+	if !ok {
+		return nil, fmt.Errorf("dvf: %w: %s is a Paris/Lyon/Marseille parent commune, which geo-dvf and cadastre-etalab key by arrondissement only; pass the arrondissement INSEE or postal code",
+			gazetteer.ErrInsufficientInputs, insee)
 	}
+	insee = resolved
 
 	asOf := time.Now().UTC()
 	if !l.AsOf.IsZero() {

@@ -64,30 +64,8 @@ func (t *Table) ResolveINSEE(city, zip string) (string, bool) {
 		return "", false
 	}
 
-	// Paris arrondissements. 75116 (Paris 16e "bis" postal code) is the
-	// lone irregular: it maps to its own INSEE 75116.
-	if strings.HasPrefix(zip, "75") {
-		arr := zip[2:]
-		if arr == "116" {
-			return "75116", true
-		}
-		if arr[0] == '0' {
-			n := int(arr[1]-'0')*10 + int(arr[2]-'0')
-			if n >= 1 && n <= 20 {
-				return "751" + arr[1:], true
-			}
-		}
-	}
-	// Lyon arrondissements: 69001..69009 → 69381..69389.
-	if strings.HasPrefix(zip, "6900") && zip[4] >= '1' && zip[4] <= '9' {
-		return "6938" + zip[4:], true
-	}
-	// Marseille arrondissements: 13001..13016 → 13201..13216.
-	if strings.HasPrefix(zip, "130") {
-		n := int(zip[3]-'0')*10 + int(zip[4]-'0')
-		if n >= 1 && n <= 16 {
-			return "132" + zip[3:], true
-		}
+	if arr, ok := plmArrondissementFromZip(zip); ok {
+		return arr, true
 	}
 
 	if t == nil || city == "" {

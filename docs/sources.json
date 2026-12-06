@@ -219,7 +219,7 @@
   },
   {
     "name": "dvfagg",
-    "version": 7,
+    "version": 8,
     "default": true,
     "summary": "Per-commune DVF aggregate — median €/m² + quartiles (3-year window, apartment sales, offline).",
     "inputs": [

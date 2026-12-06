@@ -171,8 +171,8 @@ func TestParisArrondissementFromZip(t *testing.T) {
 		{"7501", ""},
 	}
 	for _, c := range cases {
-		if got := parisArrondissementFromZip(c.zip); got != c.want {
-			t.Errorf("parisArrondissementFromZip(%q) = %q, want %q", c.zip, got, c.want)
+		if got := parisArrondissement5(c.zip, ""); got != c.want {
+			t.Errorf("parisArrondissement5(%q, \"\") = %q, want %q", c.zip, got, c.want)
 		}
 	}
 }
