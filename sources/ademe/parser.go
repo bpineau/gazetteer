@@ -220,7 +220,7 @@ var streetStopwords = map[string]bool{
 //
 //	"8 Rue des Petites Ecuries 75010 Paris"  -> "rue petites ecuries"
 //	"8 Cour des Petites Ecuries 75010 Paris" -> "cour petites ecuries"
-//	"12 av. de la Republique"                -> "avenue republique"
+//	"12 av. de la République"                -> "avenue republique"
 //
 // Returns "" when no usable street tokens remain (caller treats that as
 // "unknown", not a mismatch).

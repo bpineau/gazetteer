@@ -134,6 +134,9 @@ var axisSpecs = []axisSpec{
 // Compute scores a Dossier. It evaluates every axis, drops the ones whose
 // sources are absent, and returns the weight-renormalised composite plus the
 // full per-axis breakdown.
+//
+// Invalid weights (negative, NaN, or infinite) are ignored silently; call
+// Options.Validate (or build Weights with WeightsWith) to reject them.
 func Compute(d gazetteer.Dossier, opts ...Options) Score {
 	o := Options{}
 	if len(opts) > 0 {
