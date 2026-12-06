@@ -36,9 +36,9 @@ func TestSource_QueryKnownCommune(t *testing.T) {
 }
 
 func TestSource_QueryWithInjectedIndex(t *testing.T) {
-	idx := &Index{byINSEE: map[string]Result{
+	idx := NewIndex(map[string]Result{
 		"99999": {N: 7, PriceMedianSmallEURM2: 1234, Dept: "99"},
-	}}
+	})
 	s := NewSource(Options{Index: idx})
 	got, err := s.Query(context.Background(), gazetteer.Listing{INSEE: "99999"})
 	if err != nil {
@@ -59,7 +59,7 @@ func TestSource_QueryWithInjectedIndex(t *testing.T) {
 // A missing INSEE must surface as ErrInsufficientInputs (uniform contract),
 // not a silent empty Result.
 func TestSource_MissingINSEE(t *testing.T) {
-	s := NewSource(Options{Index: &Index{byINSEE: map[string]Result{}}})
+	s := NewSource(Options{Index: NewIndex(nil)})
 	if _, err := s.Query(context.Background(), gazetteer.Listing{}); !errors.Is(err, gazetteer.ErrInsufficientInputs) {
 		t.Fatalf("want ErrInsufficientInputs for blank INSEE, got %v", err)
 	}
@@ -67,7 +67,7 @@ func TestSource_MissingINSEE(t *testing.T) {
 
 // The atomic Query helper mirrors the other sources' contract.
 func TestQuery_AtomicHelper(t *testing.T) {
-	idx := &Index{byINSEE: map[string]Result{"95268": {N: 9, PriceMedianEURM2: 4200, Dept: "95"}}}
+	idx := NewIndex(map[string]Result{"95268": {N: 9, PriceMedianEURM2: 4200, Dept: "95"}})
 	r, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{INSEE: "95268"})
 	if err != nil {
 		t.Fatalf("Query: %v", err)

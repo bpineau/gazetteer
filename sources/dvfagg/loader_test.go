@@ -1,104 +1,51 @@
 package dvfagg
 
 import (
-	"strings"
+	"bytes"
 	"testing"
+
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-const goodHeader = "INSEE_C;DEP;n;p25;p50;p75;n_small;p50_small"
-
-// parseCSV must reject structurally broken input (so a bad refresh fails loud
-// rather than silently shipping a corrupt embedded dataset) and degrade
-// non-numeric cells to zero without dropping the row.
-func TestParseCSV_Errors(t *testing.T) {
+func TestParseTable_Errors(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
-		name    string
-		csv     string
-		wantErr bool
+		name string
+		data string
 	}{
-		{"empty input", "", true},
-		{"header only", goodHeader + "\n", false},
-		{"missing required column", "INSEE_C;DEP;n;p25;p50;p75;n_small\n75056;75;1;1;1;1;1\n", true},
-		{"ragged row (short)", goodHeader + "\n75056;75;1\n", true},
-		{"good row", goodHeader + "\n75056;75;10;1;2;3;4;5\n", false},
-		{"non-numeric cells degrade to 0", goodHeader + "\n75056;75;x;y;z;w;a;b\n", false},
-		{"blank INSEE row is skipped", goodHeader + "\n;75;10;1;2;3;4;5\n", false},
+		{"empty input", ""},
+		{"garbage", "not a fixtab"},
+		{"truncated", embedded[:min(len(embedded), 32)]},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			idx, err := parseCSV(strings.NewReader(tc.csv))
-			if tc.wantErr {
-				if err == nil {
-					t.Fatalf("want error, got nil (idx=%v)", idx)
-				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			if idx == nil {
-				t.Fatal("nil index with nil error")
+			if _, err := parseTable(tc.data); err == nil {
+				t.Fatalf("parseTable(%s) = nil error, want error", tc.name)
 			}
 		})
 	}
-
-	// Non-numeric cells parse to zero but the row is still indexed.
-	idx, err := parseCSV(strings.NewReader(goodHeader + "\n75056;75;x;y;z;w;a;b\n"))
-	if err != nil {
-		t.Fatalf("parseCSV: %v", err)
-	}
-	if r, ok := idx.Lookup("75056"); !ok || r.N != 0 || r.PriceMedianEURM2 != 0 {
-		t.Fatalf("non-numeric cells should degrade to 0, got %+v (ok=%v)", r, ok)
-	}
-	// A blank-INSEE row must not be indexed.
-	idx, _ = parseCSV(strings.NewReader(goodHeader + "\n;75;10;1;2;3;4;5\n"))
-	if idx.Count() != 0 {
-		t.Fatalf("blank-INSEE row should be skipped, Count=%d", idx.Count())
-	}
 }
 
-// FuzzParseCSV asserts the parser never panics on arbitrary bytes and that a
-// nil error always yields a usable index.
-func FuzzParseCSV(f *testing.F) {
-	f.Add(goodHeader + "\n95268;95;431;1984;2313;2694;169;2549\n")
-	f.Add("")
-	f.Add(goodHeader + "\n")
-	f.Add("INSEE_C\n75056\n")
-	f.Fuzz(func(t *testing.T, data string) {
-		idx, err := parseCSV(strings.NewReader(data))
-		if err == nil {
-			if idx == nil {
-				t.Fatal("nil index with nil error")
-			}
-			_ = idx.Codes()
-			_, _ = idx.Lookup("95268")
-		}
+func TestParseTable_Lookup(t *testing.T) {
+	t.Parallel()
+	var buf bytes.Buffer
+	err := fixtab.EncodeRows(&buf, 5, "", map[string]dvfRow{
+		"95268": {
+			Dept:                  "95",
+			N:                     431,
+			NSmall:                169,
+			PriceP25EURM2:         1984,
+			PriceMedianEURM2:      2313,
+			PriceP75EURM2:         2694,
+			PriceMedianSmallEURM2: 2549,
+		},
 	})
-}
-
-func TestIndex_Codes(t *testing.T) {
-	idx, _ := Load("")
-	codes := idx.Codes()
-	if len(codes) < 3 {
-		t.Fatalf("want >=3 bootstrap codes, got %d", len(codes))
-	}
-	// sorted + contains a known code
-	found := false
-	for _, c := range codes {
-		if c == "95268" {
-			found = true
-		}
-	}
-	if !found {
-		t.Fatal("95268 missing from Codes()")
-	}
-}
-
-func TestParseCSV_Lookup(t *testing.T) {
-	const csv = "INSEE_C;DEP;n;p25;p50;p75;n_small;p50_small\n95268;95;431;1984;2313;2694;169;2549\n"
-	idx, err := parseCSV(strings.NewReader(csv))
 	if err != nil {
-		t.Fatalf("parseCSV: %v", err)
+		t.Fatalf("EncodeRows: %v", err)
+	}
+	idx, err := parseTable(buf.String())
+	if err != nil {
+		t.Fatalf("parseTable: %v", err)
 	}
 	r, ok := idx.Lookup("95268")
 	if !ok {
@@ -112,12 +59,40 @@ func TestParseCSV_Lookup(t *testing.T) {
 	}
 }
 
-func TestLoad_Embedded(t *testing.T) {
-	idx, err := Load("") // empty dir ⇒ embedded only
+func TestIndex_Codes(t *testing.T) {
+	t.Parallel()
+	idx, err := Load("")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
+	codes := idx.Codes()
+	if len(codes) < 3 {
+		t.Fatalf("want >=3 codes, got %d", len(codes))
+	}
+	found := false
+	for i, c := range codes {
+		if i > 0 && codes[i-1] >= c {
+			t.Fatalf("Codes() not strictly sorted at %d: %q >= %q", i, codes[i-1], c)
+		}
+		if c == "95268" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("95268 missing from Codes()")
+	}
+}
+
+func TestLoad_Embedded(t *testing.T) {
+	t.Parallel()
+	idx, err := Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if idx.Count() != 9090 {
+		t.Errorf("Count() = %d, want 9090", idx.Count())
+	}
 	if _, ok := idx.Lookup("95268"); !ok {
-		t.Fatal("embedded bootstrap row missing")
+		t.Fatal("embedded row 95268 missing")
 	}
 }

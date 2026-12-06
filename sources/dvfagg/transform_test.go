@@ -66,24 +66,28 @@ func gz(s string) []byte {
 	return b.Bytes()
 }
 
-func TestTransform_WritesCSV(t *testing.T) {
-	// flat name: "2024_95.csv.gz" (no slash — dataset.validName rejects slashes)
+func TestTransform_WritesFixtab(t *testing.T) {
+	// flat name: "2024_95.csv.gz" (no slash - dataset.validName rejects slashes)
 	raw := fakeRaw{"2024_95.csv.gz": gz(rawFixture)}
 	var out bytes.Buffer
 	if err := transformFiles(context.Background(), raw, []string{"2024_95.csv.gz"}, &out); err != nil {
 		t.Fatalf("transform: %v", err)
 	}
-	got := out.String()
-	if !strings.HasPrefix(got, "INSEE_C;DEP;n;p25;p50;p75;n_small;p50_small\n") {
-		t.Fatalf("bad header: %q", got)
+	if err := validate(bytes.NewReader(out.Bytes())); err != nil {
+		t.Fatalf("validate rejected good output: %v", err)
+	}
+	idx, err := parseTable(out.String())
+	if err != nil {
+		t.Fatalf("parseTable: %v", err)
 	}
 	// p25/p50/p75 via linear interpolation on [1800,2500,4400] (n=3):
 	// p25: 1800+0.5*(2500-1800)=2150, p50=2500, p75: 2500+0.5*(4400-2500)=3450
-	if !strings.Contains(got, "95268;95;3;2150;2500;3450;3;2500") {
-		t.Fatalf("missing aggregated row, got:\n%s", got)
+	r, ok := idx.Lookup("95268")
+	if !ok {
+		t.Fatal("95268 missing from encoded table")
 	}
-	if err := validate(strings.NewReader(got)); err != nil {
-		t.Fatalf("validate rejected good output: %v", err)
+	if r.Dept != "95" || r.N != 3 || r.NSmall != 3 || r.PriceP25EURM2 != 2150 || r.PriceMedianEURM2 != 2500 || r.PriceP75EURM2 != 3450 || r.PriceMedianSmallEURM2 != 2500 {
+		t.Fatalf("unexpected row: %+v", r)
 	}
 }
 

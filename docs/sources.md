@@ -233,7 +233,7 @@ offline batch complement to the live, per-address `dvf` source.
 - **Build**: `gazetteer refresh -go-embed-update dvfagg` downloads the
   geo-dvf bulk files (dept × last 3 years, currently 2023-2025), keeps
   single-lot apartment *Vente* mutations, and writes the embedded
-  `dvf_communes.csv` (~9 k communes). Excludes 57/67/68 (Livre Foncier)
+  `dvf_communes.fxt` (~9 k communes). Excludes 57/67/68 (Livre Foncier)
   and 976 (not in DVF). Those four départements are therefore absent from
   `Codes()` and from every `overview` screen — a commune there returns no row,
   which is a coverage gap and not a market with no sales.

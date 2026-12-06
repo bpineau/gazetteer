@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 	"github.com/bpineau/gazetteer/helpers/stats"
 	"github.com/bpineau/gazetteer/sources/dvf"
 )
@@ -279,41 +280,20 @@ func transformFiles(ctx context.Context, raw dataset.RawSet, names []string, dst
 	if len(rows) == 0 {
 		return errors.New("dvfagg: transform produced no rows")
 	}
-	// deterministic order
-	keys := make([]string, 0, len(rows))
-	for k := range rows {
-		keys = append(keys, k)
+	fxtRows := make(map[string]dvfRow, len(rows))
+	for k, r := range rows {
+		fxtRows[k] = fromResult(r)
 	}
-	sort.Strings(keys)
-	w := csv.NewWriter(dst)
-	w.Comma = ';'
-	if err := w.Write([]string{"INSEE_C", "DEP", "n", "p25", "p50", "p75", "n_small", "p50_small"}); err != nil {
-		return err
-	}
-	for _, k := range keys {
-		r := rows[k]
-		if err := w.Write([]string{
-			k, r.Dept, strconv.Itoa(r.N),
-			f2(r.PriceP25EURM2), f2(r.PriceMedianEURM2), f2(r.PriceP75EURM2),
-			strconv.Itoa(r.NSmall), f2(r.PriceMedianSmallEURM2),
-		}); err != nil {
-			return err
-		}
-	}
-	w.Flush()
-	return w.Error()
+	return fixtab.EncodeRows(dst, 5, "", fxtRows)
 }
 
-// f2 prints a float with no trailing zeros (point decimals), e.g. 2500 not 2500.00.
-func f2(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
-
-// validate gates publication: the rebuilt CSV must parse and be non-empty.
+// validate gates publication: the rebuilt table must parse and be non-empty.
 func validate(r io.Reader) error {
-	idx, err := parseCSV(r)
+	idx, err := parseIndex(r)
 	if err != nil {
 		return err
 	}
-	if len(idx.byINSEE) == 0 {
+	if idx.Count() == 0 {
 		return errors.New("dvfagg: validated artifact has no rows")
 	}
 	return nil
