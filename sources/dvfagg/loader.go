@@ -80,19 +80,18 @@ type Index struct {
 	dataThrough string
 }
 
-// NewIndex builds an Index from Go values, for instance to inject a stub
-// through Options.Index. It panics when a commune code is empty or longer
-// than 5 bytes.
-func NewIndex(byINSEE map[string]Result) *Index {
+// newIndex builds an Index from Go values for tests. Returns an error when a
+// commune code is empty, longer than 5 bytes, or contains a NUL byte.
+func newIndex(byINSEE map[string]Result) (*Index, error) {
 	rows := make(map[string]dvfRow, len(byINSEE))
 	for k, r := range byINSEE {
 		rows[k] = fromResult(r)
 	}
 	t, err := fixtab.NewRows(5, "", rows)
 	if err != nil {
-		panic(err)
+		return nil, fmt.Errorf("dvfagg: build index: %w", err)
 	}
-	return &Index{rows: t}
+	return &Index{rows: t}, nil
 }
 
 // DataThrough returns the last month (YYYY-MM) whose sales the loaded
