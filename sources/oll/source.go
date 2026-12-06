@@ -25,9 +25,13 @@ const Name = "oll"
 // rents, and v2 answered a house with them, which appraisal.RentValue then
 // blended into the house's rent next to carteloyers' house typology.
 //
-// v4 refreshes 11 agglomerations (including Parisienne hors Paris, Bordeaux,
-// Nantes, Strasbourg, Rennes, Nancy, Tours, La Rochelle, Besançon, Pays Basque
-// and La Réunion) from the 2024 survey to the 2025 survey.
+// v4 refreshes 11 agglomerations from the 2024 survey to the 2025 survey and
+// fixes multi-zone communes: when Listing.IRIS is present and matches an IRIS
+// in the observatory zonage, its exact zone is used; otherwise a multi-zone
+// commune falls back to the agglomeration-level rent cell (with lowered
+// confidence and Evidence.MultiZone / MultiZoneIDs populated) instead of
+// picking an arbitrary zone from the first CSV row. Mono-zone communes are
+// unchanged.
 const sourceVersion = 4
 
 // Version exposes sourceVersion so callers that wrap the Source can mirror it.
@@ -100,19 +104,42 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		idx = loaded
 	}
 
-	ref, cell, ok := idx.Lookup(insee, pieces)
+	iris := strings.TrimSpace(l.IRIS)
+	ref, cell, ok := idx.LookupWithIRIS(insee, iris, pieces)
 	if !ok && pieces != 0 {
-		// No observed cell for this rooms bucket → fall back to the zone-level
-		// all-sizes median.
-		ref, cell, ok = idx.Lookup(insee, 0)
+		// No observed cell for this rooms bucket -> fall back to the all-sizes
+		// median at the same granularity (IRIS zone, commune zone, or agglo).
+		ref, cell, ok = idx.LookupWithIRIS(insee, iris, 0)
 		pieces = 0
+	}
+	ev := Evidence{
+		INSEE:     insee,
+		AggloCode: ref.agglo,
+		ZoneID:    ref.zone,
+		Year:      ref.year,
+	}
+	if ref.fromIRIS {
+		ev.IRIS = iris
+	}
+	multiFallback := len(ref.multiZones) > 0 && !ref.fromIRIS
+	if multiFallback {
+		ev.ZoneID = ""
+		ev.MultiZone = true
+		ev.MultiZoneIDs = append([]string(nil), ref.multiZones...)
+		ev.Note = "multi-zone commune without IRIS; agglo-level rent used"
 	}
 	if !ok {
 		// Commune outside the perimeter (ref empty) or no observed cell at all.
-		return &Result{Evidence: Evidence{INSEE: insee, AggloCode: ref.agglo, ZoneID: ref.zone, Year: ref.year}}, nil
+		return &Result{Evidence: ev}, nil
 	}
 
-	logger.Debug("oll.hit", slog.String("zone", ref.label), slog.Int("pieces", pieces), slog.Int("n", cell.N))
+	conf := confidenceForN(cell.N)
+	zoneLabel := ref.label
+	if multiFallback {
+		conf = lowerConfidence(conf)
+		zoneLabel = ""
+	}
+	logger.Debug("oll.hit", slog.String("zone", zoneLabel), slog.Int("pieces", pieces), slog.Int("n", cell.N), slog.Bool("multi_zone_fallback", multiFallback))
 	return &Result{
 		ObservedMedianEURPerM2:       cell.MedianEURPerM2,
 		ObservedRecentMedianEURPerM2: cell.ReletMedianEURPerM2,
@@ -120,11 +147,11 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		ObservedQ3EURPerM2:           cell.Q3EURPerM2,
 		AvgSurfaceM2:                 cell.SurfaceM2,
 		SampleSize:                   cell.N,
-		Zone:                         ref.label,
+		Zone:                         zoneLabel,
 		Agglo:                        ref.name,
 		Pieces:                       pieces,
-		Confidence:                   confidenceForN(cell.N),
-		Evidence:                     Evidence{INSEE: insee, AggloCode: ref.agglo, ZoneID: ref.zone, Year: ref.year},
+		Confidence:                   conf,
+		Evidence:                     ev,
 	}, nil
 }
 

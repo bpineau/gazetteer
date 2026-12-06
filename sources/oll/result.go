@@ -71,16 +71,33 @@ type Result struct {
 }
 
 // Evidence captures reproducibility metadata about the query that produced a
-// Result. Sidecar — travels in-process from Source.Query to the consumer.
+// Result. Sidecar - travels in-process from Source.Query to the consumer.
 type Evidence struct {
 	// INSEE is the commune code the Source resolved.
 	INSEE string `json:"insee,omitempty"`
 
+	// IRIS is the 9-digit IRIS code used to pick the zone within a multi-zone
+	// commune, when supplied and matched.
+	IRIS string `json:"iris,omitempty"`
+
 	// AggloCode is the OLL agglomeration code (e.g. "L7502").
 	AggloCode string `json:"agglo_code,omitempty"`
 
-	// ZoneID is the resolved zone number inside the agglomeration (e.g. "5").
+	// ZoneID is the resolved zone number inside the agglomeration (e.g. "5"),
+	// or empty when an agglo-level fallback was used for a multi-zone commune.
 	ZoneID string `json:"zone_id,omitempty"`
+
+	// MultiZone is true when the commune spans multiple OLL zones and no
+	// matching Listing.IRIS was available, so the Result comes from the
+	// agglo-level cell with lowered confidence.
+	MultiZone bool `json:"multi_zone,omitempty"`
+
+	// MultiZoneIDs lists the OLL zone IDs spanning the commune when MultiZone
+	// is true (e.g. ["1", "2", "3"] for Tours).
+	MultiZoneIDs []string `json:"multi_zone_ids,omitempty"`
+
+	// Note carries a human-readable explanation when a fallback was applied.
+	Note string `json:"note,omitempty"`
 
 	// Year is the observatory vintage the snapshot carries.
 	Year int `json:"year,omitempty"`
@@ -113,10 +130,27 @@ func (r *Result) RentEstimate() appraisal.RentEstimate {
 		median = r.ObservedRecentMedianEURPerM2
 		basis = "relet"
 	}
+	scope := "z" + r.Evidence.ZoneID
+	if r.Evidence.ZoneID == "" {
+		scope = "agglo"
+	}
 	return appraisal.RentEstimate{
 		EurPerM2Cents: int64(math.Round(median * 100)),
 		Confidence:    appraisal.ParseConfidence(r.Confidence),
-		Method:        fmt.Sprintf("oll_%s_z%s_p%d_%s", r.Evidence.AggloCode, r.Evidence.ZoneID, r.Pieces, basis),
+		Method:        fmt.Sprintf("oll_%s_%s_p%d_%s", r.Evidence.AggloCode, scope, r.Pieces, basis),
+	}
+}
+
+// lowerConfidence downgrades a confidence tier by one step (used when a
+// multi-zone commune falls back to the agglomeration-level cell).
+func lowerConfidence(c string) string {
+	switch c {
+	case ConfidenceHigh:
+		return ConfidenceMedium
+	case ConfidenceMedium:
+		return ConfidenceLow
+	default:
+		return c
 	}
 }
 

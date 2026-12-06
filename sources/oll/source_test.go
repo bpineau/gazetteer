@@ -3,6 +3,8 @@ package oll
 import (
 	"context"
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/bpineau/gazetteer/gazetteer"
@@ -162,5 +164,76 @@ func TestQuery_Skips(t *testing.T) {
 				t.Errorf("err = %v, want %v", err, c.want)
 			}
 		})
+	}
+}
+
+// TestQuery_MultiZoneCommune_ToursAndMonoZone verifies the multi-zone rule:
+//   - Tours (37261, spanning zones 1, 2, 3) without IRIS reads the L3700
+//     agglo-level cell with lowered confidence and explicit Evidence.
+//   - Tours with a Zone 1 IRIS (372610102) resolves to exact Zone 1 with full
+//     confidence (confirming Zone 1 is retained in the artifact).
+//   - A mono-zone commune (Saint-Denis 93066) stays unchanged.
+func TestQuery_MultiZoneCommune_ToursAndMonoZone(t *testing.T) {
+	t.Parallel()
+
+	// 1) Tours without IRIS -> agglo-level fallback.
+	agglo, err := Query(context.Background(), Options{}, gazetteer.Listing{
+		INSEE: "37261", PropertyType: gazetteer.PropertyApartment, Rooms: new(2),
+	})
+	if err != nil {
+		t.Fatalf("Tours no-IRIS: %v", err)
+	}
+	if agglo.IsEmpty() {
+		t.Fatal("Tours no-IRIS returned empty, want agglo-level rent")
+	}
+	if agglo.Evidence.AggloCode != "L3700" || agglo.Evidence.ZoneID != "" || agglo.Zone != "" {
+		t.Errorf("Tours no-IRIS zone = (%q, %q, %q), want agglo L3700 with empty ZoneID/Zone",
+			agglo.Evidence.AggloCode, agglo.Evidence.ZoneID, agglo.Zone)
+	}
+	if !agglo.Evidence.MultiZone || !slices.Equal(agglo.Evidence.MultiZoneIDs, []string{"1", "2", "3"}) {
+		t.Errorf("Tours no-IRIS multi-zone evidence = (%v, %v), want (true, [1 2 3])",
+			agglo.Evidence.MultiZone, agglo.Evidence.MultiZoneIDs)
+	}
+	if agglo.Evidence.Note == "" {
+		t.Error("Tours no-IRIS Evidence.Note is empty")
+	}
+	if agglo.Confidence != ConfidenceMedium {
+		t.Errorf("Tours no-IRIS Confidence = %q, want lowered %q", agglo.Confidence, ConfidenceMedium)
+	}
+	if !strings.Contains(agglo.RentEstimate().Method, "_agglo_") {
+		t.Errorf("RentEstimate.Method = %q, want _agglo_", agglo.RentEstimate().Method)
+	}
+
+	// 2) Tours WITH a Zone 1 IRIS (372610102) -> exact Zone 1.
+	z1, err := Query(context.Background(), Options{}, gazetteer.Listing{
+		INSEE: "37261", IRIS: "372610102", PropertyType: gazetteer.PropertyApartment, Rooms: new(2),
+	})
+	if err != nil {
+		t.Fatalf("Tours with IRIS: %v", err)
+	}
+	if z1.IsEmpty() {
+		t.Fatal("Tours with Zone 1 IRIS returned empty")
+	}
+	if z1.Evidence.ZoneID != "1" || z1.Evidence.IRIS != "372610102" || z1.Evidence.MultiZone {
+		t.Errorf("Tours with IRIS evidence = %+v, want ZoneID=1 IRIS=372610102 MultiZone=false", z1.Evidence)
+	}
+	if z1.Confidence != ConfidenceHigh {
+		t.Errorf("Tours with IRIS Confidence = %q, want %q", z1.Confidence, ConfidenceHigh)
+	}
+	if z1.ObservedMedianEURPerM2 <= agglo.ObservedMedianEURPerM2 {
+		t.Errorf("Tours Zone 1 median %.1f should exceed agglo median %.1f",
+			z1.ObservedMedianEURPerM2, agglo.ObservedMedianEURPerM2)
+	}
+
+	// 3) Mono-zone commune (Saint-Denis 93066) stays unchanged.
+	mono, err := Query(context.Background(), Options{}, gazetteer.Listing{
+		INSEE: "93066", PropertyType: gazetteer.PropertyApartment, Rooms: new(2),
+	})
+	if err != nil {
+		t.Fatalf("Saint-Denis: %v", err)
+	}
+	if mono.Evidence.ZoneID != "5" || mono.Evidence.MultiZone || mono.Confidence != ConfidenceHigh {
+		t.Errorf("mono-zone Saint-Denis changed: zone=%q multi=%v conf=%q",
+			mono.Evidence.ZoneID, mono.Evidence.MultiZone, mono.Confidence)
 	}
 }

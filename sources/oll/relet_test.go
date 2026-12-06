@@ -28,8 +28,8 @@ func findRow(rows []rentRow, zone string, pieces int) (rentRow, bool) {
 
 // TestParseRents_Relet exercises the relet ("emménagés récents") logic:
 // observed relet is used directly; a per-pièces cell with no observed relet
-// inherits the zone-level relet/all ratio; the agglo-wide donor rows are used
-// for ratios but not emitted as queryable cells.
+// inherits the zone-level relet/all ratio; agglo-wide rows (Zone == "") are
+// retained for multi-zone commune fallbacks and also serve as ratio donors.
 func TestParseRents_Relet(t *testing.T) {
 	t.Parallel()
 	rows := []string{
@@ -42,7 +42,7 @@ func TestParseRents_Relet(t *testing.T) {
 		// Zone 2, all-sizes: all 23.8, relet 26 (ratio ≈ 1.092).
 		reletRow("L7502.4.02", "", "", "23,8"),
 		reletRow("L7502.4.02", "", olrReletLabel, "26"),
-		// Agglo-wide donor rows (Zone_calcul blank): NOT emitted as cells.
+		// Agglo-wide rows (Zone_calcul blank): kept for multi-zone fallbacks.
 		reletRow("", "", "", "18,0"),
 		reletRow("", "Appart 2P", "", "17,0"),
 		reletRow("", "Appart 2P", olrReletLabel, "18,7"),
@@ -52,11 +52,9 @@ func TestParseRents_Relet(t *testing.T) {
 		t.Fatalf("parseRents: %v", err)
 	}
 
-	// Agglo-wide rows (zone == "") are donors only.
-	for _, r := range out {
-		if r.Zone == "" {
-			t.Errorf("agglo-wide row leaked as a queryable cell: %+v", r)
-		}
+	// Agglo-wide rows (zone == "") are retained for multi-zone fallbacks.
+	if r, ok := findRow(out, "", 2); !ok || r.MedianEURPerM2 != 17.0 || r.ReletMedianEURPerM2 != 18.7 {
+		t.Errorf("agglo/p2 = (%+v, %v), want 17.0 / 18.7", r, ok)
 	}
 
 	// Zone 5 aggregate: observed relet used verbatim.

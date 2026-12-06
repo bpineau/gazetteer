@@ -102,10 +102,10 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	return json.NewEncoder(dst).Encode(out)
 }
 
-// parseAgglo builds one aggloData from its ZIP archive bytes. It prunes the rent
-// cells to those whose zone exists in the commune→zone map, so an un-joinable
-// cell is never emitted; an agglo left with no joinable rents (an incompatible
-// zone layout) returns (nil, nil) and is skipped.
+// parseAgglo builds one aggloData from its ZIP archive bytes. It keeps every
+// rent zone referenced by the zonage (both mono-zone communes and multi-zone
+// communes/IRIS rows) plus agglo-wide cells (Zone == "") used as fallbacks for
+// multi-zone communes queried without an IRIS.
 func parseAgglo(spec aggloSpec, zipBytes []byte) (*aggloData, error) {
 	zr, err := zip.NewReader(bytes.NewReader(zipBytes), int64(len(zipBytes)))
 	if err != nil {
@@ -119,29 +119,51 @@ func parseAgglo(spec aggloSpec, zipBytes []byte) (*aggloData, error) {
 	if err != nil {
 		return nil, fmt.Errorf("rents member: %w", err)
 	}
-	zones, err := parseZonage(zonesCSV)
-	if err != nil {
-		return nil, fmt.Errorf("parse zonage: %w", err)
-	}
 	rents, err := parseRents(rentsCSV)
 	if err != nil {
 		return nil, fmt.Errorf("parse rents: %w", err)
 	}
+	validRentZones := make(map[string]bool)
+	for _, r := range rents {
+		if r.Zone != "" {
+			validRentZones[r.Zone] = true
+		}
+	}
+	zones, irisZones, err := parseZonage(zonesCSV, validRentZones)
+	if err != nil {
+		return nil, fmt.Errorf("parse zonage: %w", err)
+	}
 
 	zoneSet := make(map[string]bool, len(zones))
 	for _, z := range zones {
-		zoneSet[z.Zone] = true
-	}
-	pruned := make([]rentRow, 0, len(rents))
-	for _, r := range rents {
-		if zoneSet[r.Zone] {
-			pruned = append(pruned, r)
+		if z.Zone != "" {
+			zoneSet[z.Zone] = true
+		}
+		for _, mz := range z.MultiZones {
+			zoneSet[mz] = true
 		}
 	}
-	if len(zones) == 0 || len(pruned) == 0 {
-		return nil, nil // incompatible / empty — skip this agglo
+	pruned := make([]rentRow, 0, len(rents))
+	hasZoneCell := false
+	for _, r := range rents {
+		if r.Zone == "" || zoneSet[r.Zone] {
+			pruned = append(pruned, r)
+			if r.Zone != "" {
+				hasZoneCell = true
+			}
+		}
 	}
-	return &aggloData{Code: spec.code, Name: spec.name, Year: spec.year, Zones: zones, Rents: pruned}, nil
+	if len(zones) == 0 || !hasZoneCell {
+		return nil, nil // incompatible / empty - skip this agglo
+	}
+	return &aggloData{
+		Code:      spec.code,
+		Name:      spec.name,
+		Year:      spec.year,
+		Zones:     zones,
+		IRISZones: irisZones,
+		Rents:     pruned,
+	}, nil
 }
 
 // readZipMember returns the decoded (ISO-8859-1 → UTF-8) contents of the unique
@@ -180,33 +202,113 @@ func readZipMember(zr *zip.Reader, nameSubstr string) (string, error) {
 	return decodeText(b), nil
 }
 
-// parseZonage reads the commune→zone map (cols Commune;Lib_com;Iris;Zone;Lib_zone),
-// keeping one row per commune (the IRIS column is unused at this granularity).
-func parseZonage(text string) ([]zoneRow, error) {
+// parseZonage reads the commune/IRIS->zone map (cols Commune;Lib_com;Iris;Zone;Lib_zone).
+// Mono-zone communes emit one zoneRow with their Zone; multi-zone communes emit
+// one zoneRow with Zone=="" and MultiZones listing all rent zones spanning the
+// commune, plus one irisZoneRow per IRIS row so listings carrying Listing.IRIS
+// resolve to their exact zone. Non-rent zones (such as "NC" / non classé, absent
+// from validRentZones) are ignored when deciding multi-zone status.
+func parseZonage(text string, validRentZones map[string]bool) ([]zoneRow, []irisZoneRow, error) {
 	recs, err := readCSV(text)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	col := headerIndex(recs[0])
 	// The INSEE column is named differently across agglos: "Commune", "INSEE",
 	// "CODE_INSEE", "code_commune".
 	ci := firstCol(col, "commune", "insee", "code_insee", "code_commune")
+	ciris := hcol(col, "iris")
 	czone, clib := hcol(col, "zone"), hcol(col, "lib_zone")
 	if ci < 0 || czone < 0 {
-		return nil, fmt.Errorf("zonage missing INSEE/Zone columns (have %v)", recs[0])
+		return nil, nil, fmt.Errorf("zonage missing INSEE/Zone columns (have %v)", recs[0])
 	}
-	seen := map[string]bool{}
-	var out []zoneRow
+	type comAcc struct {
+		zones  map[string]string // zone -> label
+		irises []irisZoneRow
+		seenIR map[string]bool
+	}
+	byCom := map[string]*comAcc{}
 	for _, r := range recs[1:] {
 		insee := strings.TrimSpace(field(r, ci))
 		zone := normalizeZone(field(r, czone))
-		if insee == "" || zone == "" || seen[insee] {
+		lib := strings.TrimSpace(field(r, clib))
+		if insee == "" || zone == "" || strings.EqualFold(zone, "NC") || strings.EqualFold(lib, "NC") {
 			continue
 		}
-		seen[insee] = true
-		out = append(out, zoneRow{INSEE: insee, Zone: zone, Label: strings.TrimSpace(field(r, clib))})
+		if len(validRentZones) > 0 && !validRentZones[zone] {
+			continue
+		}
+		a := byCom[insee]
+		if a == nil {
+			a = &comAcc{zones: map[string]string{}, seenIR: map[string]bool{}}
+			byCom[insee] = a
+		}
+		if _, ok := a.zones[zone]; !ok || a.zones[zone] == "" {
+			a.zones[zone] = lib
+		}
+		if ciris >= 0 {
+			if iris := normalizeIRIS(insee, field(r, ciris)); iris != "" && !a.seenIR[iris] {
+				a.seenIR[iris] = true
+				a.irises = append(a.irises, irisZoneRow{IRIS: iris, Zone: zone, Label: lib})
+			}
+		}
 	}
-	return out, nil
+
+	insees := make([]string, 0, len(byCom))
+	for k := range byCom {
+		insees = append(insees, k)
+	}
+	sort.Strings(insees)
+
+	out := make([]zoneRow, 0, len(insees))
+	var irisOut []irisZoneRow
+	for _, insee := range insees {
+		a := byCom[insee]
+		zs := make([]string, 0, len(a.zones))
+		for z := range a.zones {
+			zs = append(zs, z)
+		}
+		sortZoneIDs(zs)
+		if len(zs) == 1 {
+			z := zs[0]
+			out = append(out, zoneRow{INSEE: insee, Zone: z, Label: a.zones[z]})
+			continue
+		}
+		out = append(out, zoneRow{INSEE: insee, MultiZones: zs})
+		irisOut = append(irisOut, a.irises...)
+	}
+	sort.Slice(irisOut, func(i, j int) bool { return irisOut[i].IRIS < irisOut[j].IRIS })
+	return out, irisOut, nil
+}
+
+// normalizeIRIS canonicalizes an OLL zonage IRIS cell into a 9-digit INSEE IRIS
+// code. Some observatories store only the 3- or 4-digit IRIS suffix (with Excel
+// having stripped a leading zero, e.g. "103" for "0103").
+func normalizeIRIS(insee, raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	if len(s) == 9 {
+		return s
+	}
+	if len(insee) == 5 && len(s) >= 1 && len(s) <= 4 {
+		return insee + strings.Repeat("0", 4-len(s)) + s
+	}
+	return s
+}
+
+// sortZoneIDs orders zone IDs numerically when both parse as integers, else
+// lexicographically (so "2" precedes "10").
+func sortZoneIDs(zs []string) {
+	sort.Slice(zs, func(i, j int) bool {
+		ni, ei := strconv.Atoi(zs[i])
+		nj, ej := strconv.Atoi(zs[j])
+		if ei == nil && ej == nil {
+			return ni < nj
+		}
+		return zs[i] < zs[j]
+	})
 }
 
 // olrReletLabel is the anciennete_locataire value marking a cell restricted to
@@ -252,6 +354,8 @@ func parseRents(text string) ([]rentRow, error) {
 		idx[n] = i
 	}
 
+	zCompCol := hcol(c, "zone_complementaire")
+
 	type cellVal struct {
 		median, q1, q3, surf float64
 		n                    int
@@ -260,8 +364,10 @@ func parseRents(text string) ([]rentRow, error) {
 	reletMedian := map[rentCellKey]float64{}
 
 	for _, r := range recs[1:] {
-		// Base cell: appartement, époque-aggregated, pièces-local-aggregated.
+		// Base cell: appartement, époque-aggregated, pièces-local-aggregated,
+		// not a zone_complementaire sub-partition.
 		if field(r, idx["type_habitat"]) != "Appartement" ||
+			(zCompCol >= 0 && field(r, zCompCol) != "") ||
 			field(r, idx["nombre_pieces_local"]) != "" ||
 			field(r, idx["epoque_construction_local"]) != "" || field(r, idx["epoque_construction_homogene"]) != "" ||
 			field(r, idx["anciennete_locataire_local"]) != "" {
@@ -313,9 +419,6 @@ func parseRents(text string) ([]rentRow, error) {
 
 	out := make([]rentRow, 0, len(allCells))
 	for key, v := range allCells {
-		if key.zone == "" {
-			continue // agglo-wide donors are not queryable cells
-		}
 		relet := 0.0
 		switch {
 		case reletMedian[key] > 0: // this exact cell has an observed relet median

@@ -54,11 +54,11 @@ func TestTransform_Golden(t *testing.T) {
 	if sdZone != "5" {
 		t.Errorf("Saint-Denis zone = %q, want 5", sdZone)
 	}
-	// Three cells survive: zone5/p2, zone2/p1, and the zone5/p0 all-sizes
-	// aggregate. The epoch-specific row, the Maison row, and the agglo
-	// grand-total (blank Zone_calcul) are all dropped.
-	if len(a.Rents) != 3 {
-		t.Fatalf("rents = %d, want 3 (epoch/Maison/agglo-total rows must be filtered)", len(a.Rents))
+	// Four cells survive: zone5/p2, zone2/p1, zone5/p0 all-sizes aggregate, and
+	// the agglo-wide grand-total (Zone == "", used for multi-zone fallbacks).
+	// The epoch-specific row and the Maison row are dropped.
+	if len(a.Rents) != 4 {
+		t.Fatalf("rents = %d, want 4 (3 zone cells + 1 agglo-wide cell; epoch/Maison filtered)", len(a.Rents))
 	}
 	cell := func(zone string, pieces int) *rentRow {
 		for i := range a.Rents {
