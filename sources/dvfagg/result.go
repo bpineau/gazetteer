@@ -39,7 +39,9 @@ const Name = "dvfagg"
 //     paired with an arrondissement postal code resolve via
 //     communes.ResolveArrondissement instead of returning
 //     ErrInsufficientInputs.
-const Version = 8
+//   - v9: refreshes embedded 2023-2025 dvf_communes.fxt with the v5 distinct-
+//     locals transform rule and the 2026-05-18 geo-dvf publication.
+const Version = 9
 
 // Result is the per-commune DVF price aggregate, in EUR/m², 3-year window.
 // Built at refresh time from single-lot apartment sales; see transform.go.

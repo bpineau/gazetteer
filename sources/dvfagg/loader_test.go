@@ -89,8 +89,8 @@ func TestLoad_Embedded(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
-	if idx.Count() != 9090 {
-		t.Errorf("Count() = %d, want 9090", idx.Count())
+	if idx.Count() != 9495 {
+		t.Errorf("Count() = %d, want 9495", idx.Count())
 	}
 	if _, ok := idx.Lookup("95268"); !ok {
 		t.Fatal("embedded row 95268 missing")
