@@ -147,7 +147,7 @@ func writeCSV(raw dataset.RawSet, dst io.Writer) error {
 
 	header, err := cr.Read()
 	if err != nil {
-		return fmt.Errorf("vacance: read header: %w", err)
+		return fmt.Errorf("lovac: read header: %w", err)
 	}
 	cols, err := lovacColumns(header)
 	if err != nil {
@@ -167,7 +167,7 @@ func writeCSV(raw dataset.RawSet, dst io.Writer) error {
 			break
 		}
 		if err != nil {
-			return fmt.Errorf("vacance: read row: %w", err)
+			return fmt.Errorf("lovac: read row: %w", err)
 		}
 		insee := strings.TrimSpace(rec[iInsee])
 		if insee == "" {

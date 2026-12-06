@@ -47,12 +47,27 @@ func TestDossier_OK(t *testing.T) {
 
 func TestDossier_Failed(t *testing.T) {
 	d := newOKDossier()
+	d.Results["encadrement"] = Result{
+		Name:   "encadrement",
+		Status: StatusSkippedPrereq,
+		Err:    ErrUnsupportedPropertyType,
+	}
 	failed := d.Failed()
 	if _, ok := failed["osm"]; !ok {
 		t.Errorf("Failed() missing osm")
 	}
 	if _, ok := failed["dvf"]; ok {
 		t.Errorf("Failed() should not include OK source dvf")
+	}
+	if _, ok := failed["encadrement"]; ok {
+		t.Errorf("Failed() should not include StatusSkippedPrereq source encadrement")
+	}
+	skipped := d.Skipped()
+	if len(skipped) != 1 {
+		t.Fatalf("Skipped() len = %d, want 1 (%v)", len(skipped), skipped)
+	}
+	if _, ok := skipped["encadrement"]; !ok {
+		t.Errorf("Skipped() missing encadrement")
 	}
 }
 

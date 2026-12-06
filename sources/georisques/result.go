@@ -93,6 +93,7 @@ type Result struct {
 // Address mirrors the `adresse` block of the BRGM rapport. Fields are
 // populated only when BRGM resolved the request to the building's exact
 // position; on commune-tier fallback the whole struct is omitted.
+// Lat and Lon are WGS84 decimal degrees.
 type Address struct {
 	Libelle string  `json:"libelle,omitempty"`
 	Lat     float64 `json:"lat,omitempty"`
@@ -117,8 +118,8 @@ type RiskBlob struct {
 }
 
 // Summary aggregates the per-risk maps into operator-actionable
-// counters + a red-flag list. RedFlags is always a non-nil slice so the
-// wire bytes stay stable across happy / empty paths.
+// counters (active-risk counts) + a red-flag list. RedFlags is always a
+// non-nil slice so the wire bytes stay stable across happy / empty paths.
 type Summary struct {
 	NaturelsPresentCount int      `json:"naturels_present_count"`
 	TechnosPresentCount  int      `json:"technos_present_count"`
@@ -133,9 +134,9 @@ type Summary struct {
 // Sidecar — not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
-	// Lat / Lon are the geocoded coordinates the Source used to build
-	// the URL. Echoed verbatim from the inputs (no rounding here — the
-	// URL builder caps at 6 decimals).
+	// Lat / Lon are the geocoded coordinates (WGS84 decimal degrees) the
+	// Source used to build the URL. Echoed verbatim from the inputs (no
+	// rounding here - the URL builder caps at 6 decimals).
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
 

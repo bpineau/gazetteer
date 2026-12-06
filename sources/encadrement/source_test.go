@@ -526,3 +526,34 @@ func TestLookupLyon_DoesNotLoadForOtherCommunes(t *testing.T) {
 		t.Fatalf("LookupLyonInsee(69266) = 0 entries, want > 0")
 	}
 }
+
+// TestQuery_PropertyTypeEligibility verifies that encadrement requires an
+// explicit apartment or house PropertyType (empty PropertyType is refused with
+// ErrUnsupportedPropertyType, unlike dvf/dvfagg which default to apartment).
+func TestQuery_PropertyTypeEligibility(t *testing.T) {
+	t.Parallel()
+	base := gazetteer.Listing{INSEE: "75111", Rooms: intp(2)}
+
+	// Empty PropertyType is refused.
+	if _, err := Query(context.Background(), Options{}, base); !errors.Is(err, gazetteer.ErrUnsupportedPropertyType) {
+		t.Errorf("empty PropertyType: err = %v, want ErrUnsupportedPropertyType", err)
+	}
+	// Land is refused.
+	land := base
+	land.PropertyType = gazetteer.PropertyLand
+	if _, err := Query(context.Background(), Options{}, land); !errors.Is(err, gazetteer.ErrUnsupportedPropertyType) {
+		t.Errorf("land PropertyType: err = %v, want ErrUnsupportedPropertyType", err)
+	}
+	// Apartment and house are accepted.
+	for _, pt := range []gazetteer.PropertyType{gazetteer.PropertyApartment, gazetteer.PropertyHouse} {
+		l := base
+		l.PropertyType = pt
+		res, err := Query(context.Background(), Options{}, l)
+		if err != nil {
+			t.Errorf("%q PropertyType: unexpected err = %v", pt, err)
+		}
+		if res == nil || res.IsEmpty() {
+			t.Errorf("%q PropertyType: got empty result for Paris 11e", pt)
+		}
+	}
+}

@@ -23,9 +23,9 @@ type Result struct {
 	// France.
 	RatePct float64 `json:"rate_pct"`
 
-	// NationalRatePct is the national average across the 302 ZEs at
-	// QuarterLabel. Stamped on every populated Result so callers can
-	// compute the delta without parsing the manifest themselves.
+	// NationalRatePct is the national average unemployment rate (%) across
+	// the 302 ZEs at QuarterLabel. Stamped on every populated Result so callers
+	// can compute the delta without parsing the manifest themselves.
 	NationalRatePct float64 `json:"national_rate_pct,omitempty"`
 
 	// DeltaVsNationalPP is RatePct − NationalRatePct expressed in
@@ -36,7 +36,7 @@ type Result struct {
 	// the commune is missing from the crosswalk.
 	Tension TensionFlag `json:"tension,omitempty"`
 
-	// RecentTrendSeries carries the last quarter values of the rate
+	// RecentTrendSeries carries the last quarter unemployment rates in %
 	// (oldest first), aligned with the matching slice in Evidence.
 	// Useful for UI sparklines without exposing the full 20-quarter
 	// embed.

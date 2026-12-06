@@ -3,6 +3,7 @@ package lovac
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/bpineau/gazetteer/gazetteer"
@@ -65,13 +66,16 @@ func TestQuery_UnknownCommune(t *testing.T) {
 	}
 }
 
-// TestQuery_InsufficientInputs rejects empty INSEE.
+// TestQuery_InsufficientInputs rejects empty INSEE with a "lovac:" prefix.
 func TestQuery_InsufficientInputs(t *testing.T) {
 	t.Parallel()
 	l := gazetteer.Listing{}
 	_, err := Query(context.Background(), Options{}, l)
 	if !errors.Is(err, gazetteer.ErrInsufficientInputs) {
 		t.Fatalf("err = %v, want ErrInsufficientInputs", err)
+	}
+	if !strings.HasPrefix(err.Error(), "lovac:") {
+		t.Errorf("err = %q, want lovac: prefix", err.Error())
 	}
 }
 

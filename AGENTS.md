@@ -171,7 +171,7 @@ empty, the usual cause is a **missing input** or **out-of-coverage** address.
 | `IRIS` (9-digit) | `filoiris`, `logiris` - **Île-de-France only**; set by the `iris` source / normalizer |
 | `SurfaceM2` | DVF €-total, taxe-foncière estimate |
 | `Rooms` | carteloyers, oll, encadrement (typology bucket) |
-| `PropertyType` | DVF + encadrement eligibility (default `apartment`) |
+| `PropertyType` | DVF (defaults to `apartment`) + `encadrement` (`apartment`/`house` required) + `oll` (`apartment` required); empty returns `ErrUnsupportedPropertyType` on `encadrement` and `oll` |
 
 ## Reading results - the empty/error model (read before debugging)
 

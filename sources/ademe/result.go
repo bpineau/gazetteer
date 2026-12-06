@@ -134,9 +134,11 @@ type DPE struct {
 
 // Logement carries the picked row's building / surface attributes.
 type Logement struct {
+	// SurfaceHabitableM2 is the dwelling habitable surface in m².
 	SurfaceHabitableM2 *float64 `json:"surface_habitable_m2,omitempty"`
-	AnneeConstruction  *int     `json:"annee_construction,omitempty"`
-	TypeBatiment       string   `json:"type_batiment,omitempty"`
+	// AnneeConstruction is the building construction year (calendar year, YYYY).
+	AnneeConstruction *int   `json:"annee_construction,omitempty"`
+	TypeBatiment      string `json:"type_batiment,omitempty"`
 }
 
 // Adresse carries the picked row's address fields (BAN-normalised plus

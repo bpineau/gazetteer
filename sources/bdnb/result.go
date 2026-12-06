@@ -142,38 +142,51 @@ type Identity struct {
 
 // Building carries the picked row's building-level attributes.
 type Building struct {
-	AnneeConstruction    *int   `json:"annee_construction,omitempty"`
+	// AnneeConstruction is the building construction year (calendar year, YYYY).
+	AnneeConstruction *int `json:"annee_construction,omitempty"`
+	// AnneeConstructionDPE is the construction year reported on the DPE (calendar year, YYYY).
 	AnneeConstructionDPE *int   `json:"annee_construction_dpe,omitempty"`
 	TypeBatimentDPE      string `json:"type_batiment_dpe,omitempty"`
 	UsagePrincipal       string `json:"usage_principal,omitempty"`
-	NbLog                *int   `json:"nb_log,omitempty"`
-	NbNiveau             *int   `json:"nb_niveau,omitempty"`
-	SurfaceEmpriseSolM2  *int   `json:"surface_emprise_sol_m2,omitempty"`
-	HauteurMeanM         *int   `json:"hauteur_mean_m,omitempty"`
+	// NbLog is the dwelling count in the building group.
+	NbLog *int `json:"nb_log,omitempty"`
+	// NbNiveau is the number of floors (count).
+	NbNiveau *int `json:"nb_niveau,omitempty"`
+	// SurfaceEmpriseSolM2 is the building ground footprint area in m².
+	SurfaceEmpriseSolM2 *int `json:"surface_emprise_sol_m2,omitempty"`
+	// HauteurMeanM is the mean building height in metres.
+	HauteurMeanM *int `json:"hauteur_mean_m,omitempty"`
 }
 
 // DPE carries the picked row's energy-performance attributes.
 type DPE struct {
-	ClasseBilan               string         `json:"classe_bilan,omitempty"`
-	ClasseArrete2012          string         `json:"classe_arrete_2012,omitempty"`
-	ConsoKwhEpM2An            *float64       `json:"conso_kwh_ep_m2_an,omitempty"`
-	GESKgCO2M2An              *float64       `json:"ges_kgco2_m2_an,omitempty"`
-	TypeEnergieChauffage      string         `json:"type_energie_chauffage,omitempty"`
-	TypeGenerateurChauffage   string         `json:"type_generateur_chauffage,omitempty"`
-	TypeIsolationMurExterieur string         `json:"type_isolation_mur_exterieur,omitempty"`
-	TypeVitrage               string         `json:"type_vitrage,omitempty"`
-	DistributionClasses       map[string]int `json:"distribution_classes,omitempty"`
+	ClasseBilan      string `json:"classe_bilan,omitempty"`
+	ClasseArrete2012 string `json:"classe_arrete_2012,omitempty"`
+	// ConsoKwhEpM2An is primary energy consumption in kWh EP/m²/year.
+	ConsoKwhEpM2An *float64 `json:"conso_kwh_ep_m2_an,omitempty"`
+	// GESKgCO2M2An is greenhouse-gas emissions in kg CO2 eq/m²/year.
+	GESKgCO2M2An              *float64 `json:"ges_kgco2_m2_an,omitempty"`
+	TypeEnergieChauffage      string   `json:"type_energie_chauffage,omitempty"`
+	TypeGenerateurChauffage   string   `json:"type_generateur_chauffage,omitempty"`
+	TypeIsolationMurExterieur string   `json:"type_isolation_mur_exterieur,omitempty"`
+	TypeVitrage               string   `json:"type_vitrage,omitempty"`
+	// DistributionClasses maps DPE letter ("A".."G", "NC") to certificate count.
+	DistributionClasses map[string]int `json:"distribution_classes,omitempty"`
 }
 
 // Risks carries the picked row's urban / heritage risk flags.
 type Risks struct {
-	MonumentHistoriqueM      *int     `json:"monument_historique_m,omitempty"`
-	NomMonumentPlusProche    string   `json:"nom_monument_plus_proche,omitempty"`
-	PerimetreMH              *bool    `json:"perimetre_mh,omitempty"`
-	ContrainteABFAC1         *bool    `json:"contrainte_abf_ac1,omitempty"`
-	ZonePLUBatiPatrimonial   *bool    `json:"zone_plu_bati_patrimonial,omitempty"`
-	QuartierPrioritaire      string   `json:"quartier_prioritaire,omitempty"`
-	NomQP                    string   `json:"nom_qp,omitempty"`
+	// MonumentHistoriqueM is the distance to the nearest listed historic monument in metres.
+	MonumentHistoriqueM    *int   `json:"monument_historique_m,omitempty"`
+	NomMonumentPlusProche  string `json:"nom_monument_plus_proche,omitempty"`
+	PerimetreMH            *bool  `json:"perimetre_mh,omitempty"`
+	ContrainteABFAC1       *bool  `json:"contrainte_abf_ac1,omitempty"`
+	ZonePLUBatiPatrimonial *bool  `json:"zone_plu_bati_patrimonial,omitempty"`
+	QuartierPrioritaire    string `json:"quartier_prioritaire,omitempty"`
+	NomQP                  string `json:"nom_qp,omitempty"`
+	// ValeurFonciereRelativeM2 is the unitless ratio of the building's
+	// residential value/m² to the commune median (upstream column
+	// valeur_fonciere_m2_residentiel_rel_commune; NOT an EUR/m² amount).
 	ValeurFonciereRelativeM2 *float64 `json:"valeur_fonciere_relative_m2,omitempty"`
 }
 

@@ -111,10 +111,10 @@ type Result struct {
 	CoproPVD bool `json:"copro_pvd,omitempty"` // Petites villes de demain
 	CoproPDP bool `json:"copro_pdp,omitempty"` // "copro_dans_pdp" — the ANAH open-data notice does not expand PDP
 
-	// Context.
-	LotsTotal          int    `json:"lots_total,omitempty"`
-	LotsHabitation     int    `json:"lots_habitation,omitempty"`
-	LotsStationnement  int    `json:"lots_stationnement,omitempty"`
+	// Context (lot counts).
+	LotsTotal          int    `json:"lots_total,omitempty"`          // total copropriété lots (count)
+	LotsHabitation     int    `json:"lots_habitation,omitempty"`     // residential lots (count)
+	LotsStationnement  int    `json:"lots_stationnement,omitempty"`  // parking lots (count)
 	ConstructionPeriod string `json:"construction_period,omitempty"` // e.g. "AVANT_1949"
 	SyndicatCooperatif bool   `json:"syndicat_cooperatif,omitempty"`
 	ResidenceService   bool   `json:"residence_service,omitempty"`

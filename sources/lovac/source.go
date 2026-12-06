@@ -28,7 +28,7 @@ const sourceVersion = 2
 // mirror it without reaching into the package internals.
 const Version = sourceVersion
 
-// Options configures a vacance Source.
+// Options configures a lovac Source.
 type Options struct {
 	// Index overrides the lazily-loaded singleton. Tests inject a stub
 	// here; production callers leave it nil.
@@ -46,7 +46,7 @@ type Source struct {
 	opts Options
 }
 
-// NewSource builds a vacance Source. Zero-valued Options is fine.
+// NewSource builds a lovac Source. Zero-valued Options is fine.
 func NewSource(opts Options) *Source {
 	return &Source{opts: opts}
 }
@@ -75,14 +75,14 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	insee := strings.TrimSpace(l.INSEE)
 	if insee == "" {
-		return nil, fmt.Errorf("vacance: %w: listing.INSEE required", gazetteer.ErrInsufficientInputs)
+		return nil, fmt.Errorf("lovac: %w: listing.INSEE required", gazetteer.ErrInsufficientInputs)
 	}
 
 	idx := s.opts.Index
 	if idx == nil {
 		loaded, err := Load(s.opts.DataDir)
 		if err != nil {
-			return nil, fmt.Errorf("vacance: %w: load dataset: %w", gazetteer.ErrUpstreamPermanent, err)
+			return nil, fmt.Errorf("lovac: %w: load dataset: %w", gazetteer.ErrUpstreamPermanent, err)
 		}
 		idx = loaded
 	}

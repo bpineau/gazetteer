@@ -88,7 +88,11 @@ func (b *Builder) WithHTTPClient(c *http.Client) *Builder {
 }
 
 // WithLogger overrides the default slog.Logger propagated to Sources.
+// Passing nil falls back to slog.Default().
 func (b *Builder) WithLogger(l *slog.Logger) *Builder {
+	if l == nil {
+		l = slog.Default()
+	}
 	b.logger = l
 	return b
 }

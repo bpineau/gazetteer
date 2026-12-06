@@ -2,6 +2,7 @@ package zonescore
 
 import (
 	"fmt"
+	"maps"
 	"sort"
 )
 
@@ -59,12 +60,15 @@ var Personas = map[string]map[string]float64{
 	},
 }
 
-// WeightsForProfile returns the weight preset for a named persona. ok is
-// false for an unknown name. The returned map is the shared preset — treat it
-// as read-only (Compute never mutates it).
+// WeightsForProfile returns a fresh copy of the weight preset for a named
+// persona (safe for the caller to mutate without affecting the shared preset).
+// ok is false for an unknown name.
 func WeightsForProfile(name string) (map[string]float64, bool) {
 	w, ok := Personas[name]
-	return w, ok
+	if !ok {
+		return nil, false
+	}
+	return maps.Clone(w), true
 }
 
 // WeightsWith returns a fresh weight set: the named persona's preset

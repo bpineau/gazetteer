@@ -27,6 +27,11 @@ const sourceVersion = 3
 // Version exposes sourceVersion so callers that wrap the Source can mirror it.
 const Version = sourceVersion
 
+// MinCoordPrecision is the coarsest geocoder granularity this Source resolves
+// an IRIS from: a commune or locality centre lies inside the mairie's IRIS,
+// not the listing's.
+const MinCoordPrecision = banx.PrecisionStreet
+
 // Options configures an iris Source. The zero value is usable.
 type Options struct {
 	// Index overrides the lazily-loaded singleton (tests inject a stub).
@@ -121,9 +126,9 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	// A commune or locality centre lies inside an IRIS (the mairie's), which
 	// is not the address's: the IRIS is a neighbourhood reading and needs a
 	// street-precision point at least.
-	if _, _, ok := l.CoordsAtLeast(banx.PrecisionStreet); !ok {
-		return nil, fmt.Errorf("iris: %w: coordinates are a %s centre, coarser than a street",
-			gazetteer.ErrInsufficientInputs, l.CoordPrecision)
+	if _, _, ok := l.CoordsAtLeast(MinCoordPrecision); !ok {
+		return nil, fmt.Errorf("iris: %w: %w: coordinates are a %s centre, coarser than %s",
+			gazetteer.ErrInsufficientInputs, banx.ErrCoarseMatch, l.CoordPrecision, MinCoordPrecision)
 	}
 
 	ev := Evidence{ListingLat: lat, ListingLon: lon, Source: "geometry", PerimeterIRIS: idx.Count()}

@@ -122,6 +122,12 @@ func TestQuery_CoarseCoordinatesRefused(t *testing.T) {
 		if !errors.Is(err, gazetteer.ErrInsufficientInputs) {
 			t.Errorf("precision %q: err = %v, want ErrInsufficientInputs", p, err)
 		}
+		if !errors.Is(err, banx.ErrCoarseMatch) {
+			t.Errorf("precision %q: err = %v, want banx.ErrCoarseMatch", p, err)
+		}
+	}
+	if MinCoordPrecision != banx.PrecisionStreet {
+		t.Errorf("MinCoordPrecision = %q, want %q", MinCoordPrecision, banx.PrecisionStreet)
 	}
 	res, err := Query(context.Background(), Options{}, gazetteer.Listing{Lat: new(48.8627), Lon: new(2.4436), CoordPrecision: banx.PrecisionStreet})
 	if err != nil || res.IsEmpty() {

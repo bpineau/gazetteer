@@ -31,6 +31,24 @@ func TestWeightsForProfile(t *testing.T) {
 	}
 }
 
+func TestWeightsForProfile_ReturnsDefensiveCopy(t *testing.T) {
+	t.Parallel()
+	w, ok := WeightsForProfile(ProfileYield)
+	if !ok {
+		t.Fatal("ProfileYield missing")
+	}
+	orig := w[AxisRendement]
+	w[AxisRendement] = 999
+	if DefaultWeights[AxisRendement] != orig {
+		t.Fatalf("mutating WeightsForProfile return mutated DefaultWeights: got %v, want %v",
+			DefaultWeights[AxisRendement], orig)
+	}
+	w2, _ := WeightsForProfile(ProfileYield)
+	if w2[AxisRendement] != orig {
+		t.Fatalf("subsequent WeightsForProfile saw mutation: got %v, want %v", w2[AxisRendement], orig)
+	}
+}
+
 // TestProfile_ShiftsComposite confirms a profile actually changes the score:
 // a low-yield / high-access zone scores higher under `transport` than under
 // the yield-first default.

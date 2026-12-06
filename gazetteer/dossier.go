@@ -24,12 +24,27 @@ func (d Dossier) OK(name string) bool {
 	return ok && r.Status == StatusOK
 }
 
-// Failed returns the subset of Results whose Status is not OK or
-// OKEmpty. Useful for partial-degradation surfacing.
+// Failed returns the subset of Results that genuinely failed (Status is not
+// OK, OKEmpty, or SkippedPrereq). Prerequisite skips (missing required inputs
+// or unsupported property type) are returned separately by Skipped().
 func (d Dossier) Failed() map[string]Result {
 	out := map[string]Result{}
 	for k, r := range d.Results {
-		if r.Status != StatusOK && r.Status != StatusOKEmpty {
+		switch r.Status {
+		case StatusOK, StatusOKEmpty, StatusSkippedPrereq:
+		default:
+			out[k] = r
+		}
+	}
+	return out
+}
+
+// Skipped returns the subset of Results whose Status is StatusSkippedPrereq
+// (missing required input or unsupported property type).
+func (d Dossier) Skipped() map[string]Result {
+	out := map[string]Result{}
+	for k, r := range d.Results {
+		if r.Status == StatusSkippedPrereq {
 			out[k] = r
 		}
 	}

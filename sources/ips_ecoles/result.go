@@ -2,20 +2,22 @@ package ips_ecoles
 
 // Result is the typed payload returned by Source.Query.
 type Result struct {
-	// IPSMedian is the unweighted median IPS over the commune's
-	// écoles primaires.
+	// IPSMedian is the unweighted median IPS (dimensionless DEPP Indice de
+	// Position Sociale, national mean ~103, typical range ~50-160) over the
+	// commune's écoles primaires.
 	IPSMedian float64 `json:"ips_median"`
 
-	// IPSMin is the minimum IPS observed across the commune's schools.
-	// Useful as a heterogeneity signal — a wide IPSMin/IPSMax band
-	// flags a mixed catchment even when the median looks balanced.
+	// IPSMin is the minimum IPS (dimensionless DEPP index) observed across the
+	// commune's schools. Useful as a heterogeneity signal - a wide
+	// IPSMin/IPSMax band flags a mixed catchment even when the median looks
+	// balanced.
 	IPSMin float64 `json:"ips_min,omitempty"`
 
-	// IPSMax is the maximum IPS observed across the commune's schools.
+	// IPSMax is the maximum IPS (dimensionless DEPP index) observed across the
+	// commune's schools.
 	IPSMax float64 `json:"ips_max,omitempty"`
 
-	// SchoolCount is the number of écoles primaires the median was
-	// computed over.
+	// SchoolCount is the count of écoles primaires the median was computed over.
 	SchoolCount int `json:"school_count,omitempty"`
 
 	// Tier is the distribution-relative bucket (precaire / mixte /

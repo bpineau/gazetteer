@@ -453,3 +453,14 @@ func TestPerSourceTimeout_LateNilErrorIsAFailure(t *testing.T) {
 		t.Errorf("err = %v, want it to wrap context.DeadlineExceeded", got.Err)
 	}
 }
+
+func TestBuilder_WithLoggerNilDoesNotPanic(t *testing.T) {
+	c, err := NewBuilder().
+		WithLogger(nil).
+		Without("unknown_source").
+		Build()
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	_ = c.CollectSome(context.Background(), Listing{}, "also_unknown")
+}
