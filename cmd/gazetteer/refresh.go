@@ -231,7 +231,7 @@ func copyToEmbed(w io.Writer, report dataset.Report, dir string) error {
 			// copy back into the repo.
 			continue
 		}
-		dst := filepath.Join(root, "sources", r.Source, "data", r.Processed)
+		dst := embedTargetPath(root, r.Source, r.Processed)
 		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil { //nolint:gosec // in-repo data dir
 			return fmt.Errorf("--go-embed-update: copy %s: %w", r.Processed, err)
 		}
@@ -241,6 +241,30 @@ func copyToEmbed(w io.Writer, report dataset.Report, dir string) error {
 		fmt.Fprintf(w, "embed-update: %s -> %s\n", r.Processed, relTo(root, dst))
 	}
 	return nil
+}
+
+// sourceEmbedDir maps a Source.Name() to its sources/<dir> package directory
+// when the two differ (e.g. osm_transit lives under sources/osm).
+var sourceEmbedDir = map[string]string{
+	"osm_transit": "osm",
+}
+
+// embedTargetPath resolves the in-repo embedded artifact path for a dataset.
+// It checks explicit sourceEmbedDir overrides first, then falls back to an
+// existing unique match under sources/*/data/<processed>, and finally
+// sources/<source>/data/<processed>.
+func embedTargetPath(root, source, processed string) string {
+	if pkgDir, ok := sourceEmbedDir[source]; ok {
+		return filepath.Join(root, "sources", pkgDir, "data", processed)
+	}
+	direct := filepath.Join(root, "sources", source, "data", processed)
+	if _, err := os.Stat(filepath.Dir(direct)); err == nil {
+		return direct
+	}
+	if matches, err := filepath.Glob(filepath.Join(root, "sources", "*", "data", processed)); err == nil && len(matches) == 1 {
+		return matches[0]
+	}
+	return direct
 }
 
 // moduleRoot returns the directory of the enclosing go.mod via `go env
