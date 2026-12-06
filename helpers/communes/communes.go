@@ -18,6 +18,7 @@ import (
 	"sync"
 	"unicode"
 
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 	"github.com/bpineau/gazetteer/helpers/geodist"
 )
 
@@ -46,14 +47,22 @@ type Communes interface {
 	SameDepartment(insee string) []string
 }
 
-// Table is a slice-backed Communes implementation. Cheap to construct
-// (~35 000 rows in about 4 MiB), cheap to query (linear scans for
-// Neighbors/SameDepartment, indexed for Lookup).
+// Table is an in-memory Communes implementation. Default() opens the
+// prebuilt embedded fixtab table in place (zero heap decode); NewTable builds
+// a small slice-backed instance for tests and custom datasets.
 type Table struct {
+	// fxt backs tables opened from the prebuilt france.fxt file (read in
+	// place from the binary's read-only data). Nil when built via NewTable.
+	fxt     *fixtab.Table
+	colDept int
+	colLon  int
+	colLat  int
+	colName int
+
 	rows []Commune
-	// byID and byDpt hold row numbers sorted by INSEE, and by (département,
-	// INSEE): binary searches over them replace maps whose entries weighed
-	// ten times more. byID keeps the last row of a repeated INSEE code.
+	// byID and byDpt hold row numbers sorted by INSEE, and by (departement,
+	// INSEE), for slice-backed tables built by NewTable. byID keeps the last
+	// row of a repeated INSEE code.
 	byID  []int32
 	byDpt []int32
 
@@ -62,6 +71,30 @@ type Table struct {
 	// ResolveINSEE). Most callers never reach for it.
 	namesOnce sync.Once
 	names     nameIndex
+}
+
+func (t *Table) len() int {
+	if t.fxt != nil {
+		return t.fxt.Len()
+	}
+	return len(t.rows)
+}
+
+func (t *Table) rowAt(i int) Commune {
+	if t.fxt != nil {
+		dept, _ := t.fxt.String(i, t.colDept)
+		lon, _ := t.fxt.Float(i, t.colLon)
+		lat, _ := t.fxt.Float(i, t.colLat)
+		name, _ := t.fxt.String(i, t.colName)
+		return Commune{
+			INSEE: t.fxt.Key(i),
+			Dept:  dept,
+			Lon:   lon,
+			Lat:   lat,
+			Name:  name,
+		}
+	}
+	return t.rows[i]
 }
 
 // NewTable builds a Table from a slice. The slice is copied; callers may
@@ -97,6 +130,13 @@ func NewTable(rows []Commune) *Table {
 func (t *Table) Lookup(insee string) (Commune, bool) {
 	if t == nil {
 		return Commune{}, false
+	}
+	if t.fxt != nil {
+		r, ok := t.fxt.Row(insee)
+		if !ok {
+			return Commune{}, false
+		}
+		return t.rowAt(r), true
 	}
 	i, ok := slices.BinarySearchFunc(t.byID, insee, func(r int32, k string) int { return strings.Compare(t.rows[r].INSEE, k) })
 	if !ok {
@@ -142,6 +182,33 @@ func (t *Table) Neighbors(insee string, radiusKm float64) []string {
 		cosLat = 0.01
 	}
 	dLon := radiusKm / (kmPerDegreeLat * cosLat)
+
+	if t.fxt != nil {
+		for r := range t.fxt.Len() {
+			oLat, _ := t.fxt.Float(r, t.colLat)
+			if math.Abs(oLat-c.Lat) > dLat {
+				continue
+			}
+			oLon, _ := t.fxt.Float(r, t.colLon)
+			dl := math.Abs(oLon - c.Lon)
+			if dl > 180 { // the short way round, for the Pacific collectivites
+				dl = 360 - dl
+			}
+			if dl > dLon {
+				continue
+			}
+			if HaversineKm(c.Lat, c.Lon, oLat, oLon) > radiusKm {
+				continue
+			}
+			key := t.fxt.Key(r)
+			if _, dup := seen[key]; !dup {
+				out = append(out, key)
+				seen[key] = struct{}{}
+			}
+		}
+		sort.Strings(out)
+		return out
+	}
 
 	for i := range t.rows {
 		other := t.rows[i]
@@ -242,6 +309,14 @@ func (t *Table) All() []Commune {
 	if t == nil {
 		return nil
 	}
+	if t.fxt != nil {
+		n := t.fxt.Len()
+		out := make([]Commune, n)
+		for i := range n {
+			out[i] = t.rowAt(i)
+		}
+		return out
+	}
 	out := make([]Commune, len(t.rows))
 	copy(out, t.rows)
 	return out
@@ -255,6 +330,16 @@ func (t *Table) SameDepartment(insee string) []string {
 	c, ok := t.Lookup(insee)
 	if !ok {
 		return nil
+	}
+	if t.fxt != nil {
+		lo, hi := t.fxt.Prefix(c.Dept)
+		out := make([]string, 0, hi-lo)
+		for r := lo; r < hi; r++ {
+			if dept, _ := t.fxt.String(r, t.colDept); dept == c.Dept {
+				out = append(out, t.fxt.Key(r))
+			}
+		}
+		return out
 	}
 	lo, _ := slices.BinarySearchFunc(t.byDpt, c.Dept, func(r int32, d string) int { return strings.Compare(t.rows[r].Dept, d) })
 	var out []string
@@ -278,11 +363,28 @@ func (t *Table) SameDepartment(insee string) []string {
 // the property's zip — a class of bug observed when source HTML
 // embeds the wrong cadastre iframe / gmap pin.
 func (t *Table) NearestDept(lat, lon float64) string {
-	if t == nil || len(t.rows) == 0 {
+	if t == nil || t.len() == 0 {
 		return ""
 	}
 	if lat == 0 && lon == 0 {
 		return ""
+	}
+	if t.fxt != nil {
+		bestRow := -1
+		bestDist := math.MaxFloat64
+		for r := range t.fxt.Len() {
+			rLat, _ := t.fxt.Float(r, t.colLat)
+			rLon, _ := t.fxt.Float(r, t.colLon)
+			if d := HaversineKm(lat, lon, rLat, rLon); d < bestDist {
+				bestDist = d
+				bestRow = r
+			}
+		}
+		if bestRow < 0 {
+			return ""
+		}
+		dept, _ := t.fxt.String(bestRow, t.colDept)
+		return dept
 	}
 	var bestDept string
 	bestDist := math.MaxFloat64

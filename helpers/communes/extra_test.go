@@ -1,6 +1,7 @@
 package communes
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 )
@@ -104,16 +105,14 @@ func TestSameDepartment_NilAndMissing(t *testing.T) {
 	}
 }
 
-// TestFranceCSVBytes asserts the embedded blob is non-empty and starts
-// with the documented header. Cheap drift-detector against a botched
-// embed directive.
-func TestFranceCSVBytes(t *testing.T) {
-	b := FranceCSVBytes()
-	if len(b) == 0 {
-		t.Fatal("embedded CSV is empty")
+// TestEmbeddedFranceFxt asserts the embedded fixtab blob is non-empty and
+// starts with the fixtab magic header.
+func TestEmbeddedFranceFxt(t *testing.T) {
+	if len(franceFxt) < 4 {
+		t.Fatal("embedded france.fxt is empty")
 	}
-	if !strings.HasPrefix(string(b[:64]), "insee,dept,lon,lat,name") {
-		t.Errorf("first 64 bytes don't start with the expected header: %q", string(b[:64]))
+	if !strings.HasPrefix(franceFxt, "FXT1") {
+		t.Errorf("france.fxt magic = %q, want FXT1", franceFxt[:4])
 	}
 }
 
@@ -184,30 +183,35 @@ func TestCityDepts(t *testing.T) {
 	}
 }
 
-// TestParseCSV_Errors covers the three structural failure modes:
-// completely empty input, a header that doesn't start with `insee`, and
-// an empty body (header only). Non-numeric lon/lat rows should be
-// silently skipped — the existing data-set tests cover the happy path.
-func TestParseCSV_Errors(t *testing.T) {
-	if _, err := ParseCSV(strings.NewReader("")); err == nil {
+// TestEncodeFranceCSV_Errors covers the three structural failure modes of the
+// in-repo france.fxt encoder: empty input, bad header, and empty body, plus
+// skipping rows with non-numeric coordinates.
+func TestEncodeFranceCSV_Errors(t *testing.T) {
+	var buf bytes.Buffer
+	if err := encodeFranceCSV(strings.NewReader(""), &buf); err == nil {
 		t.Error("empty input should error")
 	}
-	if _, err := ParseCSV(strings.NewReader("foo,bar,baz,qux,name\n")); err == nil {
+	if err := encodeFranceCSV(strings.NewReader("foo,bar,baz,qux,name\n"), &buf); err == nil {
 		t.Error("bad header should error")
 	}
-	if _, err := ParseCSV(strings.NewReader("insee,dept,lon,lat,name\n")); err == nil {
+	if err := encodeFranceCSV(strings.NewReader("insee,dept,lon,lat,name\n"), &buf); err == nil {
 		t.Error("header-only (empty body) should error")
 	}
 	// Bad lon/lat are silently dropped; mixed file should yield only the
 	// valid row.
-	tbl, err := ParseCSV(strings.NewReader(
-		"insee,dept,lon,lat,name\n" +
-			"00001,99,nope,1.0,Bad\n" +
-			"00002,99,2.0,nope,Bad2\n" +
+	buf.Reset()
+	err := encodeFranceCSV(strings.NewReader(
+		"insee,dept,lon,lat,name\n"+
+			"00001,99,nope,1.0,Bad\n"+
+			"00002,99,2.0,nope,Bad2\n"+
 			"00003,99,2.5,48.8,Good\n",
-	))
+	), &buf)
 	if err != nil {
-		t.Fatalf("parse mixed: %v", err)
+		t.Fatalf("encode mixed: %v", err)
+	}
+	tbl, err := openFxt(buf.String())
+	if err != nil {
+		t.Fatalf("openFxt: %v", err)
 	}
 	if c, ok := tbl.Lookup("00003"); !ok || c.Name != "Good" {
 		t.Errorf("expected (Good,true), got (%+v,%v)", c, ok)

@@ -60,19 +60,17 @@ func main() {
 
 ## Test fixtures
 
-To avoid the 1.3 MB embedded CSV in unit tests, call `NewTable(rows)`
-directly with a hand-crafted slice, or feed `ParseCSV(reader)` with a
-small in-memory CSV.
+To construct a small synthetic fixture in unit tests, call `NewTable(rows)`
+directly with a hand-crafted slice.
 
 ## API
 
 | Symbol | Purpose |
 |--------|---------|
-| `Default() (*Table, error)` | Singleton parsed from the embedded CSV. |
-| `MustDefault() *Table` | Same, panics on parse error. |
+| `Default() (*Table, error)` | Singleton opened in place from the embedded `france.fxt`. |
+| `MustDefault() *Table` | Same, panics on open error. |
 | `NewTable(rows []Commune) *Table` | Build a table from an explicit slice. |
-| `ParseCSV(r io.Reader) (*Table, error)` | Parse a CSV with the canonical header. |
-| `FranceCSVBytes() []byte` | Raw embedded bytes, for inspection. |
+| `ResolveArrondissement(insee, zip string) (string, bool)` | Resolve Paris/Lyon/Marseille parent code via arrondissement zip. |
 | `(*Table).Lookup(insee string) (Commune, bool)` | Direct INSEE lookup. |
 | `(*Table).Neighbors(insee string, radiusKm float64) []string` | Haversine sweep over the whole table, département boundaries included. |
 | `(*Table).SameDepartment(insee string) []string` | All INSEE codes in the dept. |

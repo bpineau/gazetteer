@@ -1,7 +1,6 @@
 package communes
 
 import (
-	"bytes"
 	_ "embed"
 	"encoding/csv"
 	"errors"
@@ -9,14 +8,19 @@ import (
 	"io"
 	"strconv"
 	"sync"
+
+	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/france.csv
-var franceCSV []byte
+//go:embed data/france.fxt
+var franceFxt string
 
-// FranceCSVBytes returns the raw embedded CSV. Useful for tools that
-// want to inspect the source.
-func FranceCSVBytes() []byte { return franceCSV }
+type communeRow struct {
+	Dept string
+	Lon  float64
+	Lat  float64
+	Name string
+}
 
 var (
 	defaultOnce  sync.Once
@@ -24,17 +28,17 @@ var (
 	defaultErr   error
 )
 
-// Default returns the singleton Table parsed from the embedded CSV.
-// Subsequent calls return the cached instance. Panics-free: the parse
-// error is reported via the returned error.
+// Default returns the singleton Table opened in place from the embedded
+// france.fxt table (no CSV parse or per-row heap allocation). Subsequent calls
+// return the cached instance.
 func Default() (*Table, error) {
 	defaultOnce.Do(func() {
-		defaultTable, defaultErr = ParseCSV(bytes.NewReader(franceCSV))
+		defaultTable, defaultErr = openFxt(franceFxt)
 	})
 	return defaultTable, defaultErr
 }
 
-// MustDefault is the version that panics on error — handy from init() of
+// MustDefault is the version that panics on error - handy from init() of
 // downstream packages and from main programs.
 func MustDefault() *Table {
 	t, err := Default()
@@ -44,29 +48,53 @@ func MustDefault() *Table {
 	return t
 }
 
-// ParseCSV reads the france-shaped CSV (header `insee,dept,lon,lat,name`)
-// and returns a Table. The first line MUST be the header.
-func ParseCSV(r io.Reader) (*Table, error) {
+func openFxt(data string) (*Table, error) {
+	ft, err := fixtab.Open(data)
+	if err != nil {
+		return nil, fmt.Errorf("communes: open france.fxt: %w", err)
+	}
+	if ft.Len() == 0 {
+		return nil, errors.New("communes: empty france.fxt")
+	}
+	colDept, ok1 := ft.Column("Dept")
+	colLon, ok2 := ft.Column("Lon")
+	colLat, ok3 := ft.Column("Lat")
+	colName, ok4 := ft.Column("Name")
+	if !ok1 || !ok2 || !ok3 || !ok4 {
+		return nil, errors.New("communes: france.fxt missing required columns")
+	}
+	return &Table{
+		fxt:     ft,
+		colDept: colDept,
+		colLon:  colLon,
+		colLat:  colLat,
+		colName: colName,
+	}, nil
+}
+
+// encodeFranceCSV converts a france.csv stream (header `insee,dept,lon,lat,name`)
+// into the prebuilt france.fxt layout. Used by the in-repo rebuild test.
+func encodeFranceCSV(r io.Reader, dst io.Writer) error {
 	cr := csv.NewReader(r)
 	cr.ReuseRecord = true
 	cr.FieldsPerRecord = -1
 	first, err := cr.Read()
 	if err != nil {
-		return nil, fmt.Errorf("communes: read header: %w", err)
+		return fmt.Errorf("communes: read header: %w", err)
 	}
 	if len(first) < 5 || first[0] != "insee" {
-		return nil, fmt.Errorf("communes: unexpected header %v", first)
+		return fmt.Errorf("communes: unexpected header %v", first)
 	}
-	rows := make([]Commune, 0, 35000)
+	rows := make(map[string]communeRow, 35500)
 	for {
 		rec, err := cr.Read()
 		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("communes: parse row: %w", err)
+			return fmt.Errorf("communes: parse row: %w", err)
 		}
-		if len(rec) < 5 {
+		if len(rec) < 5 || rec[0] == "" {
 			continue
 		}
 		lon, err := strconv.ParseFloat(rec[2], 64)
@@ -77,16 +105,15 @@ func ParseCSV(r io.Reader) (*Table, error) {
 		if err != nil {
 			continue
 		}
-		rows = append(rows, Commune{
-			INSEE: rec[0],
-			Dept:  rec[1],
-			Lon:   lon,
-			Lat:   lat,
-			Name:  rec[4],
-		})
+		rows[rec[0]] = communeRow{
+			Dept: rec[1],
+			Lon:  lon,
+			Lat:  lat,
+			Name: rec[4],
+		}
 	}
 	if len(rows) == 0 {
-		return nil, fmt.Errorf("communes: empty CSV")
+		return errors.New("communes: empty CSV")
 	}
-	return NewTable(rows), nil
+	return fixtab.EncodeRows(dst, 5, "", rows)
 }

@@ -24,14 +24,16 @@ func (t *Table) buildNameIndex() {
 		name string
 		row  int32
 	}
-	entries := make([]entry, 0, len(t.rows))
-	for i := range t.rows {
-		if k := normalizeCityName(t.rows[i].Name); k != "" {
+	n := t.len()
+	entries := make([]entry, 0, n)
+	for i := range n {
+		c := t.rowAt(i)
+		if k := normalizeCityName(c.Name); k != "" {
 			entries = append(entries, entry{k, int32(i)})
 		}
 	}
 	slices.SortFunc(entries, func(a, b entry) int {
-		ra, rb := &t.rows[a.row], &t.rows[b.row]
+		ra, rb := t.rowAt(int(a.row)), t.rowAt(int(b.row))
 		return cmp.Or(strings.Compare(a.name, b.name), strings.Compare(ra.Dept, rb.Dept), strings.Compare(ra.INSEE, rb.INSEE))
 	})
 	var b strings.Builder
@@ -74,7 +76,7 @@ func (t *Table) deptsOf(key string) []string {
 	lo, hi := x.span(key)
 	var out []string
 	for i := lo; i < hi; i++ {
-		d := t.rows[x.rows[i]].Dept
+		d := t.rowAt(int(x.rows[i])).Dept
 		if len(out) == 0 || out[len(out)-1] != d {
 			out = append(out, d)
 		}
@@ -93,7 +95,7 @@ func (t *Table) inseesOf(key, dept string) []string {
 	lo, hi := x.span(key)
 	var out []string
 	for i := lo; i < hi; i++ {
-		c := &t.rows[x.rows[i]]
+		c := t.rowAt(int(x.rows[i]))
 		if c.Dept == dept && (len(out) == 0 || out[len(out)-1] != c.INSEE) {
 			out = append(out, c.INSEE)
 		}

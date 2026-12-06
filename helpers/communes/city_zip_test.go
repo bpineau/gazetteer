@@ -1,6 +1,7 @@
 package communes
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 )
@@ -193,39 +194,44 @@ func TestAltZipsForINSEE(t *testing.T) {
 	}
 }
 
-// TestInseeCPCSVBytes is a drift-detector against a botched embed
-// directive. Mirrors TestFranceCSVBytes.
-func TestInseeCPCSVBytes(t *testing.T) {
-	b := InseeCPCSVBytes()
-	if len(b) == 0 {
-		t.Fatal("embedded insee_cp CSV is empty")
+// TestEmbeddedInseeCPFxt is a drift-detector against a botched embed
+// directive. Mirrors TestEmbeddedFranceFxt.
+func TestEmbeddedInseeCPFxt(t *testing.T) {
+	if len(inseeCPFxt) < 4 {
+		t.Fatal("embedded insee_cp.fxt is empty")
 	}
-	if !strings.HasPrefix(string(b[:32]), "insee,cp") {
-		t.Errorf("first 32 bytes don't start with the expected header: %q", string(b[:32]))
+	if !strings.HasPrefix(inseeCPFxt, "FXT1") {
+		t.Errorf("insee_cp.fxt magic = %q, want FXT1", inseeCPFxt[:4])
 	}
 }
 
-// TestParseInseeCPCSV_Errors covers the structural failure modes of
-// the CP parser: empty input and bad header. The body parser is
-// exercised indirectly by the Default-table tests.
-func TestParseInseeCPCSV_Errors(t *testing.T) {
-	if _, err := parseInseeCPCSV(strings.NewReader("")); err == nil {
+// TestEncodeInseeCPCSV_Errors covers the structural failure modes of
+// the in-repo CP encoder: empty input, bad header, and empty body, plus
+// round-trip through openInseeCPFxt.
+func TestEncodeInseeCPCSV_Errors(t *testing.T) {
+	var buf bytes.Buffer
+	if err := encodeInseeCPCSV(strings.NewReader(""), &buf); err == nil {
 		t.Error("empty input should error")
 	}
-	if _, err := parseInseeCPCSV(strings.NewReader("foo,bar\n00001,18100\n")); err == nil {
+	if err := encodeInseeCPCSV(strings.NewReader("foo,bar\n00001,18100\n"), &buf); err == nil {
 		t.Error("bad header should error")
 	}
-	if _, err := parseInseeCPCSV(strings.NewReader("insee,cp\n")); err == nil {
+	if err := encodeInseeCPCSV(strings.NewReader("insee,cp\n"), &buf); err == nil {
 		t.Error("header-only (empty body) should error")
 	}
-	// Happy mini-parse with an alt-CP row.
-	store, err := parseInseeCPCSV(strings.NewReader(
-		"insee,cp,cps_alt\n" +
-			"00001,18100,\n" +
+	// Happy mini-encode with an alt-CP row.
+	buf.Reset()
+	err := encodeInseeCPCSV(strings.NewReader(
+		"insee,cp,cps_alt\n"+
+			"00001,18100,\n"+
 			"00002,75001,75002|75003\n",
-	))
+	), &buf)
 	if err != nil {
-		t.Fatalf("parse mini: %v", err)
+		t.Fatalf("encode mini: %v", err)
+	}
+	store, err := openInseeCPFxt(buf.String())
+	if err != nil {
+		t.Fatalf("openInseeCPFxt: %v", err)
 	}
 	if cp, ok := store.primary("00001"); !ok || cp != "18100" {
 		t.Errorf("00001 = (%q,%v), want (18100,true)", cp, ok)

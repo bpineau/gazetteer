@@ -1,7 +1,6 @@
 package communes
 
 import (
-	"bytes"
 	_ "embed"
 	"encoding/csv"
 	"errors"
@@ -13,12 +12,8 @@ import (
 	"github.com/bpineau/gazetteer/helpers/fixtab"
 )
 
-//go:embed data/insee_cp.csv
-var inseeCPCSV []byte
-
-// InseeCPCSVBytes returns the raw embedded INSEE -> CP CSV. Useful for
-// tools that want to inspect the source.
-func InseeCPCSVBytes() []byte { return inseeCPCSV }
+//go:embed data/insee_cp.fxt
+var inseeCPFxt string
 
 // cpStore is a lazily-built map from INSEE -> primary postal code, with
 // an optional list of alternate codes. Populated from the embedded
@@ -56,26 +51,36 @@ var (
 
 func loadCP() (*cpStore, error) {
 	cpOnce.Do(func() {
-		cpData, cpError = parseInseeCPCSV(bytes.NewReader(inseeCPCSV))
+		cpData, cpError = openInseeCPFxt(inseeCPFxt)
 	})
 	return cpData, cpError
 }
 
-// parseInseeCPCSV reads the `insee,cp,cps_alt` CSV embedded under
-// data/insee_cp.csv and returns the in-memory store. The first record
-// must be the header.
-func parseInseeCPCSV(r io.Reader) (*cpStore, error) {
+func openInseeCPFxt(data string) (*cpStore, error) {
+	t, err := fixtab.OpenRows[cpRow](data)
+	if err != nil {
+		return nil, fmt.Errorf("communes: open insee_cp.fxt: %w", err)
+	}
+	if t.Len() == 0 {
+		return nil, errors.New("communes: empty insee_cp.fxt")
+	}
+	return &cpStore{rows: t}, nil
+}
+
+// encodeInseeCPCSV converts an insee_cp.csv stream (header `insee,cp,cps_alt`)
+// into the prebuilt insee_cp.fxt layout. Used by the in-repo rebuild test.
+func encodeInseeCPCSV(r io.Reader, dst io.Writer) error {
 	cr := csv.NewReader(r)
 	cr.ReuseRecord = true
 	cr.FieldsPerRecord = -1
 	first, err := cr.Read()
 	if err != nil {
-		return nil, fmt.Errorf("communes: read insee_cp header: %w", err)
+		return fmt.Errorf("communes: read insee_cp header: %w", err)
 	}
 	if len(first) < 2 || first[0] != "insee" || first[1] != "cp" {
-		return nil, fmt.Errorf("communes: unexpected insee_cp header %v", first)
+		return fmt.Errorf("communes: unexpected insee_cp header %v", first)
 	}
-	rows := make(map[string]cpRow, 35000)
+	rows := make(map[string]cpRow, 35500)
 	width := 0
 	for {
 		rec, err := cr.Read()
@@ -83,7 +88,7 @@ func parseInseeCPCSV(r io.Reader) (*cpStore, error) {
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("communes: parse insee_cp row: %w", err)
+			return fmt.Errorf("communes: parse insee_cp row: %w", err)
 		}
 		if len(rec) < 2 {
 			continue
@@ -101,13 +106,9 @@ func parseInseeCPCSV(r io.Reader) (*cpStore, error) {
 		width = max(width, len(insee))
 	}
 	if len(rows) == 0 {
-		return nil, fmt.Errorf("communes: empty insee_cp CSV")
+		return errors.New("communes: empty insee_cp CSV")
 	}
-	t, err := fixtab.NewRows(width, "", rows)
-	if err != nil {
-		return nil, fmt.Errorf("communes: index insee_cp: %w", err)
-	}
-	return &cpStore{rows: t}, nil
+	return fixtab.EncodeRows(dst, width, "", rows)
 }
 
 // ZipForINSEE returns the primary 5-digit French postal code for an

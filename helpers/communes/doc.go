@@ -2,8 +2,8 @@
 // communes (INSEE code, department, lon/lat centroid, name) backed by
 // an embedded snapshot of geo.api.gouv.fr.
 //
-// Use Default for the singleton parsed from the embedded CSV. Tests can
-// supply a synthetic CSV via NewTable / ParseCSV.
+// Use Default for the singleton opened in place from the embedded france.fxt
+// table. Tests can supply synthetic rows via NewTable.
 //
 // Neighbors sweeps the WHOLE table with a haversine, behind a
 // bounding-box prefilter - fine for the 35 k corpus (tens of

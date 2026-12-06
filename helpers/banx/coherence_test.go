@@ -1,11 +1,7 @@
 package banx
 
 import (
-	"bytes"
-	"encoding/csv"
 	"errors"
-	"io"
-	"strings"
 	"sync"
 	"testing"
 
@@ -126,25 +122,16 @@ func forEachINSEEZip(t *testing.T, fn func(insee, zip string)) {
 }
 
 func eachINSEEZip(fn func(insee, zip string)) {
-	cr := csv.NewReader(bytes.NewReader(communes.InseeCPCSVBytes()))
-	cr.FieldsPerRecord = -1
-	if _, err := cr.Read(); err != nil { // header
-		return
-	}
-	for {
-		rec, err := cr.Read()
-		if errors.Is(err, io.EOF) || err != nil {
-			return
-		}
-		if len(rec) < 2 || rec[0] == "" || rec[1] == "" {
+	tbl := communes.MustDefault()
+	for _, c := range tbl.All() {
+		cp, _, ok := tbl.ZipForINSEE(c.INSEE)
+		if !ok || cp == "" {
 			continue
 		}
-		fn(rec[0], rec[1])
-		if len(rec) >= 3 && rec[2] != "" {
-			for _, alt := range strings.Split(rec[2], "|") {
-				if alt != "" {
-					fn(rec[0], alt)
-				}
+		fn(c.INSEE, cp)
+		for _, alt := range tbl.AltZipsForINSEE(c.INSEE) {
+			if alt != "" {
+				fn(c.INSEE, alt)
 			}
 		}
 	}
