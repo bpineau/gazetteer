@@ -123,3 +123,28 @@ func TestDownload_MaxBytesOverridesTheClientLimitWithACache(t *testing.T) {
 		}
 	}
 }
+
+func TestGuessExt_SanitizesImageSubtype(t *testing.T) {
+	t.Parallel()
+	cases := map[string]string{
+		"image/png":                  "png",
+		"image/jpeg; charset=binary": "jpeg",
+		"image/webp":                 "webp",
+		"image/gif":                  "gif",
+		"image/x/../../escape":       "bin",
+		"image/..":                   "bin",
+		"image/png/extra":            "bin",
+		"image/":                     "bin",
+		"image/x-icon":               "bin",
+		"image/png\\..\\escape":      "bin",
+		"application/json":           "json",
+		"image/svg+xml":              "xml",
+		"text/plain; charset=utf-8":  "txt",
+		"application/octet-stream":   "bin",
+	}
+	for ct, want := range cases {
+		if got := guessExt(ct); got != want {
+			t.Errorf("guessExt(%q) = %q, want %q", ct, got, want)
+		}
+	}
+}

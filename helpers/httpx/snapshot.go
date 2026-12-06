@@ -237,16 +237,35 @@ func guessExt(ct string) string {
 	case strings.HasPrefix(ct, "text/"):
 		return "txt"
 	case strings.HasPrefix(ct, "image/"):
-		// "image/png" -> "png"
+		// "image/png" -> "png"; restrict to plain ASCII alphanumerics so a
+		// crafted Content-Type (e.g. "image/x/../../escape") cannot escape the
+		// snapshot directory.
 		parts := strings.SplitN(ct, "/", 2)
 		if len(parts) == 2 {
-			ct2 := strings.SplitN(parts[1], ";", 2)[0]
-			return strings.TrimSpace(ct2)
+			sub := strings.TrimSpace(strings.SplitN(parts[1], ";", 2)[0])
+			if isSafeExt(sub) {
+				return sub
+			}
 		}
-		fallthrough
+		return "bin"
 	default:
 		return "bin"
 	}
+}
+
+// isSafeExt reports whether s is a non-empty, short lowercase ASCII
+// alphanumeric extension safe to append to a snapshot filename.
+func isSafeExt(s string) bool {
+	if s == "" || len(s) > 16 {
+		return false
+	}
+	for i := range len(s) {
+		c := s[i]
+		if (c < 'a' || c > 'z') && (c < '0' || c > '9') {
+			return false
+		}
+	}
+	return true
 }
 
 func isTextual(ct string) bool {
