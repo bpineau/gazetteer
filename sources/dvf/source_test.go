@@ -647,3 +647,65 @@ func TestSource_FractionalSurfaceNotTruncated(t *testing.T) {
 			*res.ValueEURCents, want)
 	}
 }
+
+// TestSource_PLMParentINSEERefusedWithoutArrondissementZip pins that passing a
+// Paris/Lyon/Marseille parent commune INSEE (75056/69123/13055) without an
+// arrondissement postal code is rejected with ErrInsufficientInputs instead of
+// hitting 404 on cadastre-etalab and falling through to the 5 km neighborhood
+// tier.
+func TestSource_PLMParentINSEERefusedWithoutArrondissementZip(t *testing.T) {
+	s := mustNewSource(t, Options{})
+	for _, parent := range []string{"75056", "69123", "13055"} {
+		t.Run(parent, func(t *testing.T) {
+			_, err := s.Query(context.Background(), gazetteer.Listing{
+				INSEE:        parent,
+				PropertyType: gazetteer.PropertyApartment,
+			})
+			if !errors.Is(err, gazetteer.ErrInsufficientInputs) {
+				t.Errorf("Query(INSEE=%s) err = %v, want ErrInsufficientInputs", parent, err)
+			}
+		})
+	}
+
+	// When paired with a valid arrondissement postal code, the parent code
+	// resolves to that arrondissement instead of failing.
+	var rows []map[string]any
+	for i := range 12 {
+		rows = append(rows, map[string]any{
+			"id_mutation":         "m" + string(rune('a'+i)),
+			"date_mutation":       "2025-01-01",
+			"nature_mutation":     "Vente",
+			"valeur_fonciere":     300000.0,
+			"type_local":          "Appartement",
+			"surface_reelle_bati": 50.0,
+			"id_parcelle":         "q_" + string(rune('a'+i)),
+		})
+	}
+	body, _ := json.Marshal(map[string]any{"data": rows})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.Contains(r.URL.Path, "/75111/") {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(body)
+	}))
+	t.Cleanup(srv.Close)
+	withBaseURL(t, srv.URL+"/mutations")
+
+	s2 := mustNewSource(t, Options{HTTP: newHTTPClient(t)})
+	if err := s2.Sections().PrimeFromList(context.Background(), "75111", []string{"000AD"}); err != nil {
+		t.Fatalf("PrimeFromList: %v", err)
+	}
+	res, err := s2.QueryResult(context.Background(), gazetteer.Listing{
+		INSEE:        "75056",
+		Zip:          "75011",
+		PropertyType: gazetteer.PropertyApartment,
+	})
+	if err != nil {
+		t.Fatalf("Query(75056 + zip 75011): %v", err)
+	}
+	if res.Evidence.PrimaryINSEE != "75111" {
+		t.Errorf("PrimaryINSEE = %q, want 75111", res.Evidence.PrimaryINSEE)
+	}
+}

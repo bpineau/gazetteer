@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 // mustReadFixture reads a captured live HTML response (Latin-1 /
@@ -148,7 +149,7 @@ func TestScoreToLabel(t *testing.T) {
 		{7, LabelTresTendu},
 		{8, LabelTresTendu},
 		{99, LabelEquilibre}, // out-of-range fallback
-		{-1, LabelTresDetendu},
+		{-1, LabelEquilibre}, // negative out-of-range fallback
 	}
 	for _, tc := range cases {
 		if got := ScoreToLabel(tc.score); got != tc.want {
@@ -256,5 +257,19 @@ func TestDialScores(t *testing.T) {
 	}
 	if _, ok := dialScores("<p>no dial</p>"); ok {
 		t.Errorf("a page without a needle must report no dial")
+	}
+}
+
+func TestFirstSentence_RuneSafeTruncation(t *testing.T) {
+	t.Parallel()
+	// 239 ASCII bytes followed by a 2-byte UTF-8 rune ('e' acute) and more text:
+	// byte slicing s[:240] splits the multi-byte rune and yields invalid UTF-8.
+	in := strings.Repeat("a", 239) + "\u00e9" + strings.Repeat("b", 50)
+	got := firstSentence(in)
+	if !utf8.ValidString(got) {
+		t.Fatalf("firstSentence produced invalid UTF-8")
+	}
+	if n := utf8.RuneCountInString(got); n != 240 {
+		t.Errorf("firstSentence rune count = %d, want 240", n)
 	}
 }

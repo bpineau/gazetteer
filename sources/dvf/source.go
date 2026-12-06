@@ -77,7 +77,12 @@ const Name = "dvf"
 //     finds no sale while fetches stayed unavailable returns a transient
 //     error (it used to land as a successful empty Result at the department
 //     tier); a nonempty Result counts them in Evidence.SectionsFailed.
-const sourceVersion = 9
+//   - v10: Paris/Lyon/Marseille parent commune codes (75056/69123/13055)
+//     resolve to the arrondissement when Listing.Zip carries a valid
+//     arrondissement postal code, and otherwise return ErrInsufficientInputs
+//     instead of hitting 404 on cadastre-etalab and silently falling through
+//     to the 5 km neighborhood tier.
+const sourceVersion = 10
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.
@@ -312,6 +317,14 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	insee, inseeSource, err := s.resolveINSEE(ctx, l)
 	if err != nil {
 		return nil, fmt.Errorf("dvf: %w: %w", gazetteer.ErrInsufficientInputs, err)
+	}
+	if communes.IsArrondissementParent(insee) {
+		if arr, ok := (*communes.Table)(nil).ResolveINSEE("", l.Zip); ok && communes.FoldArrondissement(arr) == insee {
+			insee = arr
+		} else {
+			return nil, fmt.Errorf("dvf: %w: %s is a Paris/Lyon/Marseille parent commune, which geo-dvf and cadastre-etalab key by arrondissement only; pass the arrondissement INSEE or postal code",
+				gazetteer.ErrInsufficientInputs, insee)
+		}
 	}
 
 	asOf := time.Now().UTC()

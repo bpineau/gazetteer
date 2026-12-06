@@ -165,8 +165,8 @@ catnat          v2
 cdsr            v2
 chomage         v1
 delinquance     v4
-dpedist         v1
-dvf             v9
+dpedist         v2
+dvf             v10
 dvfagg          v7
 education       v1
 encadrement     v14
@@ -177,7 +177,7 @@ gpe             v3
 ips_ecoles      v1
 iris            v2
 links           v3
-locservice      v1
+locservice      v2
 logiris         v1
 lovac           v2
 nuisances       v2

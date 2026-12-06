@@ -18,7 +18,13 @@ const Name = "locservice"
 
 // sourceVersion bumps when the Source's internal logic changes.
 // Stateful callers gate cache invalidation on it.
-const sourceVersion = 1
+//
+// History:
+//   - v1: initial LocService tensiometre parser.
+//   - v2: ScoreToLabel treats negative out-of-range scores as LabelEquilibre
+//     (matching godoc) instead of LabelTresDetendu, and firstSentence truncates
+//     at 240 runes rather than 240 bytes so multi-byte UTF-8 is never split.
+const sourceVersion = 2
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.

@@ -69,8 +69,8 @@ func Parse(body []byte) (*Result, error) {
 	for l, n := range out.Counts {
 		out.Shares[l] = stats.Round(100*float64(n)/float64(out.NbTotal), 1)
 	}
-	out.PassoireSharePct = stats.Round(out.Shares[LabelF]+out.Shares[LabelG], 1)
-	out.EfficientSharePct = stats.Round(out.Shares[LabelA]+out.Shares[LabelB], 1)
+	out.PassoireSharePct = stats.Round(100*float64(out.Counts[LabelF]+out.Counts[LabelG])/float64(out.NbTotal), 1)
+	out.EfficientSharePct = stats.Round(100*float64(out.Counts[LabelA]+out.Counts[LabelB])/float64(out.NbTotal), 1)
 	return out, nil
 }
 

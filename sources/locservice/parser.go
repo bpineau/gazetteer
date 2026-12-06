@@ -284,6 +284,8 @@ func arrowScores(s string) ([]int, bool) {
 // Out-of-range scores fall through to "equilibre" (the safe middle).
 func ScoreToLabel(s int) TensionLabel {
 	switch {
+	case s < 0 || s > ScoreMax:
+		return LabelEquilibre
 	case s <= 1:
 		return LabelTresDetendu
 	case s <= 3:
@@ -292,10 +294,8 @@ func ScoreToLabel(s int) TensionLabel {
 		return LabelEquilibre
 	case s <= 6:
 		return LabelTendu
-	case s <= ScoreMax:
-		return LabelTresTendu
 	default:
-		return LabelEquilibre
+		return LabelTresTendu
 	}
 }
 
@@ -328,7 +328,13 @@ func firstSentence(s string) string {
 		}
 	}
 	if len(s) > 240 {
-		return s[:240]
+		n := 0
+		for i := range s {
+			if n == 240 {
+				return s[:i]
+			}
+			n++
+		}
 	}
 	return s
 }

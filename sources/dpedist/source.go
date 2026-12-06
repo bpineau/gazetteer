@@ -20,7 +20,10 @@ const Name = "dpedist"
 //   - v1: initial. One data-fair `values_agg` GET per Listing,
 //     grouped by etiquette_dpe, surfaced as A..G counts + shares +
 //     headline F+G passoire share.
-const sourceVersion = 1
+//   - v2: PassoireSharePct (F+G) and EfficientSharePct (A+B) are computed from
+//     raw counts instead of summing already-rounded single-label shares,
+//     avoiding a 0.1 pp double-rounding bias.
+const sourceVersion = 2
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.

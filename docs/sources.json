@@ -182,7 +182,7 @@
   },
   {
     "name": "dpedist",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "DPE class distribution per commune (passoire F+G share, efficient A+B share).",
     "inputs": [
@@ -198,7 +198,7 @@
   },
   {
     "name": "dvf",
-    "version": 9,
+    "version": 10,
     "default": true,
     "summary": "Demandes de Valeurs Foncières — historical transaction price €/m² (median + quartiles).",
     "inputs": [
@@ -396,7 +396,7 @@
   },
   {
     "name": "locservice",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "Rental-market tension (supply tightness + tenant-budget scores, tension label).",
     "inputs": [

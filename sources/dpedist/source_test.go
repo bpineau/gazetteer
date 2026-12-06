@@ -279,6 +279,31 @@ func TestParse_EmptyBody(t *testing.T) {
 	}
 }
 
+// TestParse_CombinedSharesNoDoubleRounding pins that PassoireSharePct (F+G)
+// and EfficientSharePct (A+B) are computed from raw counts rather than summing
+// already-rounded single-label shares (e.g. 1/300 rounds to 0.3%, so 0.3+0.3=0.6
+// whereas 2/300 = 0.666...% rounds to 0.7%).
+func TestParse_CombinedSharesNoDoubleRounding(t *testing.T) {
+	t.Parallel()
+	body := []byte(`{"total":300,"total_other":0,"aggs":[
+		{"value":"A","total":1},
+		{"value":"B","total":1},
+		{"value":"D","total":296},
+		{"value":"F","total":1},
+		{"value":"G","total":1}
+	]}`)
+	got, err := Parse(body)
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if got.PassoireSharePct != 0.7 {
+		t.Errorf("PassoireSharePct = %v, want 0.7 (2/300)", got.PassoireSharePct)
+	}
+	if got.EfficientSharePct != 0.7 {
+		t.Errorf("EfficientSharePct = %v, want 0.7 (2/300)", got.EfficientSharePct)
+	}
+}
+
 func TestFoldLabel(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
