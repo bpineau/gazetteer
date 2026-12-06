@@ -23,9 +23,10 @@ var set = dataset.Set{
 	Raw:       aggloRawFiles(),
 	Transform: transform,
 	Validate:  validate,
-	// Newest observatory vintage in the snapshot (Toulouse/Montpellier 2025;
-	// most agglos 2024). OLL republishes each agglo annually.
-	Vintage:               "2025-01",
+	// Full-year 2025 observatory survey (13/18 agglos at 2025; Lyon, Lille,
+	// Grenoble, Alpes-Maritimes and Clermont-Ferrand still at 2024). OLL
+	// republishes each agglo annually.
+	Vintage:               "2025-12",
 	ExpectedCadenceMonths: 12,
 }
 

@@ -47,24 +47,24 @@ func (s aggloSpec) url() string {
 // encadrement. Extend this list (and re-run `refresh --go-embed-update`) to
 // cover more perimeters.
 var aggloSpecs = []aggloSpec{
-	{"L7502", "Agglomération parisienne hors Paris", 2024},
+	{"L7502", "Agglomération parisienne hors Paris", 2025},
 	{"L6900", "Agglomération de Lyon", 2024},
 	{"L5900", "Agglomération de Lille", 2024},
 	{"L3100", "Agglomération de Toulouse", 2025},
-	{"L3300", "Agglomération de Bordeaux", 2024},
-	{"L4400", "Agglomération de Nantes", 2024},
-	{"L6700", "Eurométropole de Strasbourg", 2024},
+	{"L3300", "Agglomération de Bordeaux", 2025},
+	{"L4400", "Agglomération de Nantes", 2025},
+	{"L6700", "Eurométropole de Strasbourg", 2025},
 	{"L3400", "Agglomération de Montpellier", 2025},
 	{"L3800", "Agglomération de Grenoble", 2024},
-	{"L3500", "Agglomération de Rennes", 2024},
+	{"L3500", "Agglomération de Rennes", 2025},
 	{"L0600", "Département des Alpes-Maritimes", 2024},
 	{"L6300", "Agglomération de Clermont-Ferrand", 2024},
-	{"L5400", "Agglomération de Nancy", 2024},
-	{"L3700", "Agglomération de Tours", 2024},
-	{"L1700", "Agglomération de La Rochelle", 2024},
-	{"L2500", "Agglomération de Besançon", 2024},
-	{"L6400", "Pays Basque et Sud Landes", 2024},
-	{"L9740", "Île de La Réunion", 2024},
+	{"L5400", "Agglomération de Nancy", 2025},
+	{"L3700", "Agglomération de Tours", 2025},
+	{"L1700", "Agglomération de La Rochelle", 2025},
+	{"L2500", "Agglomération de Besançon", 2025},
+	{"L6400", "Pays Basque et Sud Landes", 2025},
+	{"L9740", "Île de La Réunion", 2025},
 }
 
 // transform rebuilds the embedded snapshot: for each configured agglomeration it

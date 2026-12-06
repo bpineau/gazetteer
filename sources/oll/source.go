@@ -24,7 +24,11 @@ const Name = "oll"
 // v3 refuses a house (ErrUnsupportedPropertyType). The cells are apartment
 // rents, and v2 answered a house with them, which appraisal.RentValue then
 // blended into the house's rent next to carteloyers' house typology.
-const sourceVersion = 3
+//
+// v4 refreshes 11 agglomerations (including Parisienne hors Paris, Bordeaux,
+// Nantes, Strasbourg, Rennes, Nancy, Tours, La Rochelle, Besançon, Pays Basque
+// and La Réunion) from the 2024 survey to the 2025 survey.
+const sourceVersion = 4
 
 // Version exposes sourceVersion so callers that wrap the Source can mirror it.
 const Version = sourceVersion

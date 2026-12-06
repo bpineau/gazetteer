@@ -468,7 +468,7 @@
   },
   {
     "name": "oll",
-    "version": 3,
+    "version": 4,
     "default": true,
     "summary": "Observed market rents (Observatoires Locaux des Loyers), median €/m²/month by zone × rooms.",
     "inputs": [

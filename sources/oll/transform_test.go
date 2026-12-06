@@ -38,7 +38,7 @@ func TestTransform_Golden(t *testing.T) {
 		t.Fatalf("agglos = %d, want 1", len(p.Agglos))
 	}
 	a := p.Agglos[0]
-	if a.Code != "L7502" || a.Year != 2024 || a.Name != "Agglomération parisienne hors Paris" {
+	if a.Code != "L7502" || a.Year != aggloSpecs[0].year || a.Name != "Agglomération parisienne hors Paris" {
 		t.Errorf("agglo meta = %q/%d/%q", a.Code, a.Year, a.Name)
 	}
 	if len(a.Zones) != 2 {
