@@ -18,7 +18,10 @@ const Name = "filoiris"
 // v1 exposes the per-IRIS Filosofi 2021 disposable-income indicators
 // (median + taux de pauvreté + Gini). Risk thresholds are calibrated
 // against the 2021 IRIS distribution.
-const sourceVersion = 1
+// v2 consults the 1-to-1 IRIS merger crosswalk when a post-merger code is
+// absent from the embedded vintage (recovering Pierrefitte-sur-Seine
+// 930661601..930661609 -> 930590101..930590109).
+const sourceVersion = 2
 
 // Version exposes sourceVersion so callers that wrap the Source can mirror
 // it without reaching into the package internals.

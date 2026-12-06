@@ -284,7 +284,7 @@
   },
   {
     "name": "filoiris",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "INSEE Filosofi income at IRIS (sub-commune) level — median + taux de pauvreté + Gini.",
     "inputs": [
@@ -416,7 +416,7 @@
   },
   {
     "name": "logiris",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "INSEE census housing structure at IRIS — renter share, social-housing share, vacancy.",
     "inputs": [

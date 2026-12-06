@@ -17,7 +17,10 @@ const Name = "logiris"
 //
 // v1 exposes the per-IRIS census housing structure (renter share, social
 // housing share, vacancy rate) for Île-de-France.
-const sourceVersion = 1
+// v2 consults the 1-to-1 IRIS merger crosswalk when a post-merger code is
+// absent from the embedded vintage (recovering Pierrefitte-sur-Seine
+// 930661601..930661609 -> 930590101..930590109).
+const sourceVersion = 2
 
 // Version exposes sourceVersion so callers that wrap the Source can mirror it.
 const Version = sourceVersion

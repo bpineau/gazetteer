@@ -10,6 +10,7 @@ import (
 
 	"github.com/bpineau/gazetteer/dataset"
 	"github.com/bpineau/gazetteer/helpers/fixtab"
+	"github.com/bpineau/gazetteer/internal/iriscrosswalk"
 )
 
 //go:embed data/logiris.fxt
@@ -83,8 +84,10 @@ func parseIndex(r io.Reader) (*Index, error) {
 	return parseTable(string(b))
 }
 
-// Lookup returns the housing entry for the given IRIS code. ok is false
-// when the IRIS is absent (outside the IDF scope, or no résidences
+// Lookup returns the housing entry for the given IRIS code, falling back to a
+// verified 1-to-1 pre-merger IRIS code when the current code is absent from an
+// older INSEE vintage (e.g. Pierrefitte-sur-Seine merged into Saint-Denis).
+// ok is false when the IRIS is absent (outside the IDF scope, or no résidences
 // principales).
 func (idx *Index) Lookup(iris string) (Entry, bool) {
 	if idx == nil {
@@ -94,7 +97,13 @@ func (idx *Index) Lookup(iris string) (Entry, bool) {
 	if iris == "" {
 		return Entry{}, false
 	}
-	return idx.rows.Lookup(iris)
+	if e, ok := idx.rows.Lookup(iris); ok {
+		return e, true
+	}
+	if old, ok := iriscrosswalk.Legacy(iris); ok {
+		return idx.rows.Lookup(old)
+	}
+	return Entry{}, false
 }
 
 // Count returns the number of IRIS in the index.

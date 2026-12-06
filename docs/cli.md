@@ -170,7 +170,7 @@ dvf             v10
 dvfagg          v9
 education       v1
 encadrement     v14
-filoiris        v1
+filoiris        v2
 filosofi        v1
 georisques      v3
 gpe             v4
@@ -178,7 +178,7 @@ ips_ecoles      v1
 iris            v3
 links           v3
 locservice      v2
-logiris         v1
+logiris         v2
 lovac           v2
 nuisances       v2
 oll             v4
