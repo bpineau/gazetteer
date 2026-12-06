@@ -526,7 +526,7 @@
   },
   {
     "name": "rnc",
-    "version": 4,
+    "version": 5,
     "default": true,
     "summary": "Copropriété context from the Registre National d'Immatriculation (syndic type, mandate status, lots, construction period, cadastral parcelles, QPV, ANAH-aided, ACV/PVD programme perimeters). Low-confidence 'à vérifier' triage hint (governance vacuum, non-pro syndic on a large copro, large+old+QPV fragile archetype); NO hard distress flag — financials/procedures/arrêtés are redacted upstream.",
     "inputs": [

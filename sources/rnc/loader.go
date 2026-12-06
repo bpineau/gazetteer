@@ -26,7 +26,9 @@ const Name = "rnc"
 // v4: normVoie and voieMatches fold case, French accents and hyphens on both
 // sides of the street comparison so mixed-case / accented BAN addresses agree
 // with archive VoieNorm and VoiesComp rows.
-const Version = 4
+// v5: refreshes the embedded RNIC extract to 2026-12 (with v2 columnar binary
+// archive members and pre-normalized VoieNorm / VoiesComp).
+const Version = 5
 
 // set binds the embedded artifact to the datadir/refresh pipeline. Refresh
 // downloads the upstream daily CSV and rebuilds the commune archive via
