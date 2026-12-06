@@ -221,52 +221,83 @@ func TestQuery_V1FallbackCarriesNoEstimate(t *testing.T) {
 	}
 }
 
-// TestQuery_V2ExcludedTFPBFallsBackToDept pins that a commune whose voted TFPB
-// rate was excluded by transformV2 (taux_global_tfb > 100%, stored as 0 in the
-// V2 table while retaining its TEOM) falls back to the department median TFPB
-// at ConfidenceMedium instead of returning 0 EUR/year at ConfidenceHigh.
-func TestQuery_V2ExcludedTFPBFallsBackToDept(t *testing.T) {
+// TestQuery_V2HighRatesKeptAndMissingTFPBFallsBackToDept pins two invariants:
+// (1) genuine >100% voted TFPB rates (11360 at 101.13%, 11369 at 100.83%) are
+// preserved in the embedded V2 table and returned at ConfidenceHigh, and
+// (2) when a commune row carries no TFPB rate (TFPBPct <= 0), LookupV2 falls
+// back to the department median TFPB at ConfidenceMedium while keeping the
+// commune's own TEOM, instead of returning 0 EUR/year at ConfidenceHigh.
+func TestQuery_V2HighRatesKeptAndMissingTFPBFallsBackToDept(t *testing.T) {
 	t.Parallel()
 	surf := 60.0
-	for _, insee := range []string{"11360", "11369"} {
-		t.Run(insee, func(t *testing.T) {
+	for _, tc := range []struct {
+		insee    string
+		wantTFPB float64
+	}{
+		{"11360", 101.13},
+		{"11369", 100.83},
+	} {
+		t.Run(tc.insee, func(t *testing.T) {
 			res, err := Query(context.Background(), Options{}, gazetteer.Listing{
-				INSEE:     insee,
+				INSEE:     tc.insee,
 				SurfaceM2: &surf,
 			})
 			if err != nil {
-				t.Fatalf("Query(%s): %v", insee, err)
+				t.Fatalf("Query(%s): %v", tc.insee, err)
 			}
-			if !res.UsedDeptFallback {
-				t.Errorf("UsedDeptFallback = false, want true")
+			if res.UsedDeptFallback {
+				t.Errorf("UsedDeptFallback = true, want false")
 			}
-			if res.Confidence != ConfidenceMedium {
-				t.Errorf("Confidence = %q, want %q", res.Confidence, ConfidenceMedium)
+			if res.Confidence != ConfidenceHigh {
+				t.Errorf("Confidence = %q, want %q", res.Confidence, ConfidenceHigh)
 			}
-			if res.Evidence.PathUsed != "v2_dept" {
-				t.Errorf("PathUsed = %q, want v2_dept", res.Evidence.PathUsed)
+			if res.Evidence.PathUsed != "v2_commune" {
+				t.Errorf("PathUsed = %q, want v2_commune", res.Evidence.PathUsed)
 			}
-			if res.TauxTFPBApplied <= 0 || res.EstimatedEURPerYear <= 0 {
-				t.Errorf("TauxTFPBApplied = %v, EstimatedEURPerYear = %v; want > 0 (dept fallback)",
-					res.TauxTFPBApplied, res.EstimatedEURPerYear)
+			if res.TauxTFPBApplied != tc.wantTFPB {
+				t.Errorf("TauxTFPBApplied = %v, want %v", res.TauxTFPBApplied, tc.wantTFPB)
 			}
 			if res.TauxTEOMApplied != 17.1 {
-				t.Errorf("TauxTEOMApplied = %v, want 17.1 (commune TEOM preserved)", res.TauxTEOMApplied)
+				t.Errorf("TauxTEOMApplied = %v, want 17.1", res.TauxTEOMApplied)
+			}
+			if res.EstimatedEURPerYear <= 0 {
+				t.Errorf("EstimatedEURPerYear = %v, want > 0", res.EstimatedEURPerYear)
 			}
 		})
 	}
 
-	// When neither commune nor department has a positive TFPB rate, V2 must
-	// not publish a 0 EUR/year estimate at ConfidenceHigh.
+	// Synthetic row with absent TFPB (0) and present TEOM falls back to dept
+	// median TFPB at ConfidenceMedium while preserving the commune's TEOM.
 	meta := V2Meta{VLCTariffEURPerM2: 90, VLCAbattement: 0.5}
-	idx := &Index{
+	idxFallback := &Index{
 		V1: &V1Index{},
 		V2: NewV2Index(meta,
-			map[string]V2Entry{"11360": {TEOMPct: 17.1}},
+			map[string]V2Entry{"11999": {TEOMPct: 14.5}},
+			map[string]V2Entry{"11": {TFPBPct: 62.31, TEOMPct: 17.78}},
+		),
+	}
+	resFb, err := Query(context.Background(), Options{Index: idxFallback}, gazetteer.Listing{INSEE: "11999", SurfaceM2: &surf})
+	if err != nil {
+		t.Fatalf("Query(missing-tfpb-with-dept): %v", err)
+	}
+	if !resFb.UsedDeptFallback || resFb.Confidence != ConfidenceMedium || resFb.Evidence.PathUsed != "v2_dept" {
+		t.Errorf("missing-tfpb fallback: fb=%v conf=%q path=%q; want true, medium, v2_dept",
+			resFb.UsedDeptFallback, resFb.Confidence, resFb.Evidence.PathUsed)
+	}
+	if resFb.TauxTFPBApplied != 62.31 || resFb.TauxTEOMApplied != 14.5 {
+		t.Errorf("missing-tfpb rates: tfpb=%v teom=%v; want 62.31, 14.5", resFb.TauxTFPBApplied, resFb.TauxTEOMApplied)
+	}
+
+	// When neither commune nor department has a positive TFPB rate, V2 must
+	// not publish a 0 EUR/year estimate at ConfidenceHigh.
+	idxNone := &Index{
+		V1: &V1Index{},
+		V2: NewV2Index(meta,
+			map[string]V2Entry{"11999": {TEOMPct: 17.1}},
 			map[string]V2Entry{"11": {TEOMPct: 17.1}},
 		),
 	}
-	res, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{INSEE: "11360", SurfaceM2: &surf})
+	res, err := Query(context.Background(), Options{Index: idxNone}, gazetteer.Listing{INSEE: "11999", SurfaceM2: &surf})
 	if err != nil {
 		t.Fatalf("Query(no-tfpb): %v", err)
 	}

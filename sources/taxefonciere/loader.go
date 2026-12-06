@@ -314,10 +314,11 @@ func (idx *V1Index) LookupV1(insee string) (vl float64, usedFallback bool, ok bo
 }
 
 // LookupV2 returns the (TFPB, TEOM) couple for the commune, falling back
-// to the department median when the commune is missing or carries no usable
-// TFPB rate (TFPBPct <= 0, e.g. dropped above tfpbMaxPct). On a partial
-// commune hit (TEOM present, TFPB absent), the commune's own TEOM is
-// preserved alongside the department median TFPB and usedFallback is true.
+// to the department median when the commune is missing or carries no voted
+// TFPB rate (TFPBPct <= 0; since 2021 no French commune has a 0 % global
+// TFPB rate, so 0 always means absent). On a partial commune hit (TEOM
+// present, TFPB absent), the commune's own TEOM is preserved alongside the
+// department median TFPB and usedFallback is true.
 func (idx *V2Index) LookupV2(insee string) (entry V2Entry, usedFallback bool, ok bool) {
 	if idx == nil {
 		return V2Entry{}, false, false

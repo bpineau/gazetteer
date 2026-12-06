@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -51,11 +52,6 @@ const (
 	v2Exercice     = 2025
 	v2MetaNote     = "TFPB = taux_global_tfb (taux voté commune + EPCI + syndicats). TEOM = taux_plein_teom (taux d'imposition global). Lookup multiplies tfpb_pct/100 × VLC × surface × 0.5 abattement to estimate TF €/an. Paris/Lyon/Marseille arrondissements aliased to the commune mère (75056/69123/13055) since DGFiP collects only at commune-mère level."
 	v2RoundDecimal = 2
-
-	// tfpbMaxPct drops implausibly high voted TFPB rates (a handful of
-	// communes carry a taux_global_tfb above 100 %, kept out of both the
-	// per-commune value and the dept median; their TEOM is still kept).
-	tfpbMaxPct = 100.0
 )
 
 // transformV1 rebuilds the taxe_fonciere_ratios table from the V1 Opendatasoft
@@ -123,11 +119,12 @@ func transformV1(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 
 // transformV2 rebuilds the fiscalite_locale table from the V2 Opendatasoft JSON
 // export (filtered to v2Exercice). Each row carries the voted TFPB rate
-// (taux_global_tfb, dropped when above tfpbMaxPct) and the plain TEOM rate
-// (taux_plein_teom, omitted when absent/zero). Paris/Lyon/Marseille
-// arrondissements are aliased to their commune mère. The dept fallback is
-// the per-department median of each rate, rounded to 2 decimals; the
-// arrondissement aliases are excluded from that median.
+// (taux_global_tfb, omitted when absent, non-positive or non-finite; genuine
+// rates above 100 % such as Aude's 100.83 % / 101.13 % are kept) and the plain
+// TEOM rate (taux_plein_teom, omitted when absent, non-positive or non-finite).
+// Paris/Lyon/Marseille arrondissements are aliased to their commune mère. The
+// dept fallback is the per-department median of each rate, rounded to 2
+// decimals; the arrondissement aliases are excluded from that median.
 func transformV2(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawV2Name)
 	if err != nil {
@@ -155,10 +152,10 @@ func transformV2(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 			continue
 		}
 		var e V2Entry
-		if r.TauxTFB != nil && *r.TauxTFB <= tfpbMaxPct {
+		if r.TauxTFB != nil && *r.TauxTFB > 0 && !math.IsNaN(*r.TauxTFB) && !math.IsInf(*r.TauxTFB, 0) {
 			e.TFPBPct = *r.TauxTFB
 		}
-		if r.TauxTEOM != nil && *r.TauxTEOM != 0 {
+		if r.TauxTEOM != nil && *r.TauxTEOM > 0 && !math.IsNaN(*r.TauxTEOM) && !math.IsInf(*r.TauxTEOM, 0) {
 			e.TEOMPct = *r.TauxTEOM
 		}
 		communes[insee] = e

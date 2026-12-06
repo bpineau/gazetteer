@@ -24,11 +24,13 @@ const Name = "taxefonciere"
 // and abattement; the branch now reports that tariff in VLEURPerM2 with no
 // estimate (IsEmpty, ConfidenceNone).
 //
-// v3: LookupV2 falls back to the department median TFPB (ConfidenceMedium,
-// preserving the commune's TEOM if present) when a commune row has TFPBPct <= 0
-// (e.g. rates above tfpbMaxPct dropped by transformV2) instead of returning
-// 0 EUR/year at ConfidenceHigh; transformV1 and the embedded V1 table now key
-// DeptFallback with deptFromInsee (2A/2B, 971..976) to match LookupV1.
+// v3: transformV2 no longer drops valid >100% voted TFPB rates (restoring
+// 11360 at 101.13% and 11369 at 100.83% in the embedded V2 table and updating
+// dept 11's median); LookupV2 falls back to the department median TFPB
+// (ConfidenceMedium, keeping the commune's TEOM if present) whenever a row has
+// TFPBPct <= 0 (absent rate) instead of returning 0 EUR/year at ConfidenceHigh;
+// transformV1 and the embedded V1 table now key DeptFallback with deptFromInsee
+// (2A/2B, 971..976) to match LookupV1.
 const sourceVersion = 3
 
 // Version exposes sourceVersion so callers that wrap the Source can

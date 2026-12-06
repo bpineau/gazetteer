@@ -138,16 +138,17 @@ func TestTransformV2_Golden(t *testing.T) {
 	}
 	idx := decodeV2(t, buf.Bytes())
 
-	// Per-commune: tfpb_pct = taux_global_tfb (dropped when > 100),
-	// teom_pct = taux_plein_teom (omitted when null or zero).
+	// Per-commune: tfpb_pct = taux_global_tfb (valid >100 % rates kept;
+	// absent/non-positive omitted), teom_pct = taux_plein_teom (omitted when
+	// null or non-positive).
 	wantCommunes := map[string]V2Entry{
-		"12003": {TFPBPct: 38.64},                // teom null -> omitted
-		"12007": {TFPBPct: 37.2, TEOMPct: 12.0},  //
-		"13055": {TFPBPct: 47.87, TEOMPct: 18.1}, // Marseille commune-mère
-		"13046": {TFPBPct: 46.56, TEOMPct: 14.0}, //
-		"11360": {TEOMPct: 17.1},                 // tfpb 101.13 > 100 -> dropped
-		"33000": {TFPBPct: 40.0},                 // teom 0 -> omitted
-		"97411": {TFPBPct: 30.0, TEOMPct: 9.0},   // DOM
+		"12003": {TFPBPct: 38.64},                 // teom null -> omitted
+		"12007": {TFPBPct: 37.2, TEOMPct: 12.0},   //
+		"13055": {TFPBPct: 47.87, TEOMPct: 18.1},  // Marseille commune-mère
+		"13046": {TFPBPct: 46.56, TEOMPct: 14.0},  //
+		"11360": {TFPBPct: 101.13, TEOMPct: 17.1}, // genuine >100 % voted rate kept
+		"33000": {TFPBPct: 40.0},                  // teom 0 -> omitted
+		"97411": {TFPBPct: 30.0, TEOMPct: 9.0},    // DOM
 	}
 	for insee, want := range wantCommunes {
 		if got := idx.Communes[insee]; got != want {
@@ -177,7 +178,7 @@ func TestTransformV2_Golden(t *testing.T) {
 	wantDept := map[string]V2Entry{
 		"12":  {TFPBPct: 37.92, TEOMPct: 12.0},  // median(38.64,37.2) ; teom median(12.0)
 		"13":  {TFPBPct: 47.22, TEOMPct: 16.05}, // median(47.87,46.56) ; median(18.1,14.0)
-		"11":  {TEOMPct: 17.1},                  // tfpb dropped -> no tfpb median
+		"11":  {TFPBPct: 101.13, TEOMPct: 17.1}, // genuine >100 % rate kept in median
 		"33":  {TFPBPct: 40.0},                  // teom omitted -> no teom median
 		"974": {TFPBPct: 30.0, TEOMPct: 9.0},    // DOM 3-char dept key
 	}
