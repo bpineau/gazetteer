@@ -52,7 +52,7 @@ const (
 )
 
 // metaSource is the provenance string recorded in the rebuilt artifact.
-const metaSource = "data.gouv.fr ANCT — Action Coeur de Ville + Petites Villes de Demain + ORT"
+const metaSource = "data.gouv.fr ANCT - Action Coeur de Ville + Petites Villes de Demain + ORT"
 
 // metaNote documents the row semantics in the rebuilt artifact.
 const metaNote = "One row per commune participating in at least one programme."

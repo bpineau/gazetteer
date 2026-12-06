@@ -26,7 +26,7 @@ func TestLoad(t *testing.T) {
 	}
 }
 
-// TestQuery_HighCount pins Marseille (13055) — known multi-site
+// TestQuery_HighCount pins Marseille (13055) - known multi-site
 // commune.
 func TestQuery_HighCount(t *testing.T) {
 	t.Parallel()
@@ -55,7 +55,7 @@ func TestQuery_HighCount(t *testing.T) {
 // TestQuery_LowCount exercises a rural single-site commune.
 func TestQuery_LowCount(t *testing.T) {
 	t.Parallel()
-	l := gazetteer.Listing{INSEE: "01135"} // Crozet — 1 friche carrière.
+	l := gazetteer.Listing{INSEE: "01135"} // Crozet - 1 friche carrière.
 	res, err := Query(context.Background(), Options{}, l)
 	if err != nil {
 		t.Fatalf("Query: %v", err)

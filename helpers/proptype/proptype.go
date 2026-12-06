@@ -9,7 +9,7 @@ import "strings"
 type PropertyType string
 
 // Canonical property-type values. The empty string Unknown denotes a
-// non-detected / non-classifiable input — callers typically treat it as
+// non-detected / non-classifiable input - callers typically treat it as
 // a wildcard ("don't filter on this field").
 const (
 	Apartment  PropertyType = "apartment"
@@ -30,7 +30,7 @@ func (p PropertyType) String() string { return string(p) }
 
 // IsKnown reports whether p is one of the named canonical values (not
 // Unknown). Exported for callers that want to distinguish a parsed-but-
-// unsupported input from an absent one — though in practice Normalize
+// unsupported input from an absent one - though in practice Normalize
 // already collapses unknown inputs to Unknown.
 func (p PropertyType) IsKnown() bool {
 	switch p {
@@ -80,7 +80,7 @@ var aliases = map[string]PropertyType{
 	// and Cave canonicals when reading those rows ; new classifications
 	// from current scrapers emit "parking" for vehicle storage.
 	"parking": Parking,
-	// "place de parking" is two tokens — Normalize sees it as a single
+	// "place de parking" is two tokens - Normalize sees it as a single
 	// trimmed/lowered string. Map the full phrase plus the common short
 	// forms.
 	"place de parking": Parking,

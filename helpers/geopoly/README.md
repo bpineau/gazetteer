@@ -1,4 +1,4 @@
-# geopoly — point-in-polygon geometry kernel
+# geopoly - point-in-polygon geometry kernel
 
 A small, dependency-free geometry kernel for GeoJSON-style geometries in
 (lon, lat) decimal degrees. Its primary question is "is this point

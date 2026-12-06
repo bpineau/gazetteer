@@ -11,7 +11,7 @@ import (
 )
 
 // Confidence values stamped into Result.Confidence by PickConfidence.
-// Stable wire-format strings — downstream consumers (appraisers,
+// Stable wire-format strings - downstream consumers (appraisers,
 // dashboards) compare against these without importing the package.
 const (
 	ConfidenceHigh   = "high"
@@ -25,7 +25,7 @@ const (
 	MinSampleSize    = 10 // explicit minimum
 
 	// MinSampleSizeAddressRadius is the tighter floor for the
-	// `address_radius` tier — a sub-commune disk pulls fewer
+	// `address_radius` tier - a sub-commune disk pulls fewer
 	// mutations than the commune-wide fan-out, so we lower the
 	// MinSample bar a notch to make the tier publishable. Empirically
 	// chosen so the tier clears in ≈89 % of probed Paris/IDF/Lyon
@@ -62,12 +62,12 @@ const (
 )
 
 // NatureMutationVente is the only nature_mutation value we accept by
-// default — i.e. an ordinary resale of an existing dwelling, which is
+// default - i.e. an ordinary resale of an existing dwelling, which is
 // what MeilleursAgents and Pappersimmo measure street-level. Excluding
 // the other DVF natures keeps the comparable cohort homogeneous:
 //
 //   - "Vente en l'état futur d'achèvement" (VEFA) is new-build sold off-plan
-//     at developer pricing, typically 30-60 % above the local ancien — its
+//     at developer pricing, typically 30-60 % above the local ancien - its
 //     inclusion was the documented root cause of an apparent -20 %+ bias in
 //     VEFA-heavy departments versus alternate street-level €/m² sources.
 //   - "Adjudication" duplicates the population we are scoring (forced
@@ -111,7 +111,7 @@ type Window struct {
 	To   time.Time
 }
 
-// WindowEndingAt returns the CutoffYears-long window that ends at asOf — the
+// WindowEndingAt returns the CutoffYears-long window that ends at asOf - the
 // window Source.Query runs, and the one a caller replaying an appraisal at a
 // past date wants.
 func WindowEndingAt(asOf time.Time) Window {
@@ -232,7 +232,7 @@ func builtLocalsPerMutation(in []Mutation) map[string]int {
 // `id_parcelle`. This protects every downstream tier (commune, …,
 // address_radius) against the "one tower with 30 same-floor resales"
 // anomaly that would otherwise drag the median toward one building's
-// pricing. Mutations are kept in encounter order — the DVF API already
+// pricing. Mutations are kept in encounter order - the DVF API already
 // biases newer-first so a stable first-N cap retains the freshest sales.
 // Rows whose `id_parcelle` is empty (pre-2018 DVF rows are the typical
 // case) are treated as their own unique parcelle, i.e. never grouped
@@ -353,7 +353,7 @@ func PerM2Quartiles(in []Mutation) (p25, p50, p75 float64) {
 }
 
 // quartiles returns (p25, median, p75) of the input float64 slice via
-// stats.Percentile (numpy "linear" semantics — identical to the local
+// stats.Percentile (numpy "linear" semantics - identical to the local
 // percentile helper it replaced). The input is sorted in place.
 // Returns (0, 0, 0) when empty.
 func quartiles(values []float64) (p25, median, p75 float64) {

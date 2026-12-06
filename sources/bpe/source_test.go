@@ -34,7 +34,7 @@ func TestLoad(t *testing.T) {
 	}
 }
 
-// TestQuery_HappyPath_Paris pins Paris (75056) — aggregated at the
+// TestQuery_HappyPath_Paris pins Paris (75056) - aggregated at the
 // parent commune level, so the global INSEE carries every facility
 // (BPE does not split Paris into arrondissements).
 func TestQuery_HappyPath_Paris(t *testing.T) {
@@ -71,7 +71,7 @@ func TestQuery_HappyPath_Paris(t *testing.T) {
 // communes > 100 hab).
 func TestQuery_RuralCommune(t *testing.T) {
 	t.Parallel()
-	// 01053 Bourg-en-Bresse — preset large enough to carry every
+	// 01053 Bourg-en-Bresse - preset large enough to carry every
 	// bucket.
 	res, err := Query(context.Background(), Options{}, gazetteer.Listing{INSEE: "01053"})
 	if err != nil {
@@ -177,7 +177,7 @@ func TestSource_NameVersion(t *testing.T) {
 }
 
 // TestAllBucketsCoverage ensures the AllBuckets slice stays in sync
-// with the public Bucket constants — drift would silently exclude a
+// with the public Bucket constants - drift would silently exclude a
 // bucket from any renderer that iterates the list.
 func TestAllBucketsCoverage(t *testing.T) {
 	t.Parallel()

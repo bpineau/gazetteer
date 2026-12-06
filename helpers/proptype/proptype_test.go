@@ -8,7 +8,7 @@ import (
 )
 
 // TestNormalize_RoundTrip checks that every canonical output value
-// re-normalises back to itself — i.e. the alias table includes its own
+// re-normalises back to itself - i.e. the alias table includes its own
 // canonical strings. Catches a future drift where a canonical is renamed
 // without updating the alias map (the most insidious silent-leak class).
 func TestNormalize_RoundTrip(t *testing.T) {
@@ -36,7 +36,7 @@ func TestNormalize_AliasCoverage(t *testing.T) {
 		in   string
 		want proptype.PropertyType
 	}{
-		// Apartment — French + English + abbreviations + flat/loft/studio
+		// Apartment - French + English + abbreviations + flat/loft/studio
 		{"apartment", proptype.Apartment},
 		{"appartement", proptype.Apartment},
 		{"appart", proptype.Apartment},
@@ -47,7 +47,7 @@ func TestNormalize_AliasCoverage(t *testing.T) {
 		{"studio", proptype.Apartment},
 		{"studette", proptype.Apartment},
 
-		// House — maison/villa/pavillon
+		// House - maison/villa/pavillon
 		{"house", proptype.House},
 		{"maison", proptype.House},
 		{"villa", proptype.House},
@@ -59,7 +59,7 @@ func TestNormalize_AliasCoverage(t *testing.T) {
 		{"parcelle", proptype.Land},
 		{"land_only", proptype.Land},
 
-		// Parking — distinct from Garage in this normaliser
+		// Parking - distinct from Garage in this normaliser
 		{"parking", proptype.Parking},
 		{"place de parking", proptype.Parking},
 
@@ -170,7 +170,7 @@ func TestIsKnown(t *testing.T) {
 }
 
 // TestCanonicalSlugs_DoNotChange pins the wire format. Mutating any
-// canonical slug breaks `auctions.property_type` reads — the test is a
+// canonical slug breaks `auctions.property_type` reads - the test is a
 // deliberate canary.
 func TestCanonicalSlugs_DoNotChange(t *testing.T) {
 	t.Parallel()
@@ -191,7 +191,7 @@ func TestCanonicalSlugs_DoNotChange(t *testing.T) {
 		if string(got) != want {
 			t.Errorf("canonical slug drift: %q ≠ %q", got, want)
 		}
-		// Belt-and-braces — also pin String().
+		// Belt-and-braces - also pin String().
 		if got.String() != want {
 			t.Errorf("String() drift: %q.String() = %q ; want %q",
 				string(got), got.String(), want)
@@ -201,7 +201,7 @@ func TestCanonicalSlugs_DoNotChange(t *testing.T) {
 
 // TestNormalize_NoLeadingDashOrNoise pins the "genuinely unrecognisable"
 // behaviour for inputs licitor's `classifyTitle` returns "" for. The
-// package must NOT attempt fuzzy substring matches — only exact lookup
+// package must NOT attempt fuzzy substring matches - only exact lookup
 // on the normalised key.
 func TestNormalize_NoFuzzyMatch(t *testing.T) {
 	t.Parallel()
@@ -219,7 +219,7 @@ func TestNormalize_NoFuzzyMatch(t *testing.T) {
 		}
 	}
 	// Make sure the package does not import a regex / strings.Contains
-	// codepath by accident — we only assert the table-lookup semantics
+	// codepath by accident - we only assert the table-lookup semantics
 	// here.
 	if !strings.EqualFold("apartment", string(proptype.Apartment)) {
 		t.Fatalf("canary failed: Apartment slug drifted")

@@ -6,14 +6,14 @@
 //
 // Proximity to a future GPE station is a major rental-demand and
 // capital-appreciation driver for an IDF investor whose thesis is "near a
-// station, not Paris". The Source answers the accurate, durable question —
-// which station, which line, how far — and deliberately does NOT assert an
+// station, not Paris". The Source answers the accurate, durable question -
+// which station, which line, how far - and deliberately does NOT assert an
 // opening year: the published calendar shifts and a single line label (e.g.
 // "L15") spans sections opening years apart, so a per-station date would be
 // guesswork. Look up the section's phase from the line.
 //
 // Fully offline: the station catalog (Société du Grand Paris) ships
-// embedded under `data/`. Spatial — needs the listing's coordinates.
+// embedded under `data/`. Spatial - needs the listing's coordinates.
 package gpe
 
 // Confidence values returned in Result.Confidence.
@@ -30,7 +30,7 @@ type Station struct {
 	// Name is the station name (e.g. "Nanterre La Boule").
 	Name string `json:"name"`
 
-	// Line is the GPE line label, verbatim — a single line ("L15") or, at an
+	// Line is the GPE line label, verbatim - a single line ("L15") or, at an
 	// interchange, several ("L16/L17").
 	Line string `json:"line"`
 
@@ -45,7 +45,7 @@ type Result struct {
 	Nearest *Station `json:"nearest,omitempty"`
 
 	// Within1500m / Within3000m count the future GPE stations within those
-	// radii — a walkable station vs a broader catchment.
+	// radii - a walkable station vs a broader catchment.
 	Within1500m int `json:"within_1500m"`
 	Within3000m int `json:"within_3000m"`
 
@@ -53,7 +53,7 @@ type Result struct {
 	// otherwise.
 	Confidence string `json:"confidence,omitempty"`
 
-	// Evidence captures reproducibility metadata. Sidecar — not wire data.
+	// Evidence captures reproducibility metadata. Sidecar - not wire data.
 	Evidence Evidence `json:"-"`
 }
 

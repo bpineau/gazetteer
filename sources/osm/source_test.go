@@ -111,7 +111,7 @@ func TestSource_HappyPath_Paris15Lourmel(t *testing.T) {
 }
 
 // TestSource_CommercialNoSurface verifies that a commercial listing with no
-// surface_m2 is not rejected by OSM — the source has no property-type gate
+// surface_m2 is not rejected by OSM - the source has no property-type gate
 // and only requires lat/lon coordinates.
 func TestSource_CommercialNoSurface(t *testing.T) {
 	s := NewSource(Options{Catalog: newTestCatalog(t)})
@@ -171,7 +171,7 @@ func TestSource_NoCatalog_ReturnsErrNoCatalog(t *testing.T) {
 
 func TestSource_EmptyCatalogOptions_TreatedAsNoCatalog(t *testing.T) {
 	// Passing an empty (non-nil) catalog must be treated as "no catalog"
-	// — Query returns ErrNoCatalog. This matches the behaviour a hot-swap
+	// - Query returns ErrNoCatalog. This matches the behaviour a hot-swap
 	// boot sequence relies on: register the Source with an empty catalog
 	// and start a background refresh that calls UpdateCatalog later.
 	s := NewSource(Options{Catalog: &Catalog{}})
@@ -186,7 +186,7 @@ func TestSource_EmptyCatalogOptions_TreatedAsNoCatalog(t *testing.T) {
 
 func TestSource_OutOfRange_ReturnsSkippedResult(t *testing.T) {
 	s := NewSource(Options{Catalog: newTestCatalog(t)})
-	// Pointe-à-Pitre — Guadeloupe, ~6 700 km from the Paris XV catalog.
+	// Pointe-à-Pitre - Guadeloupe, ~6 700 km from the Paris XV catalog.
 	data, err := s.Query(context.Background(), gazetteer.Listing{
 		Lat: ptrF64(16.2415),
 		Lon: ptrF64(-61.5328),
@@ -346,7 +346,7 @@ func contains(s, substr string) bool {
 }
 
 // TestSource_PopulatesEvidence pins the contract that Source.Query
-// stamps Evidence on every returned Result — both happy-path and
+// stamps Evidence on every returned Result - both happy-path and
 // out-of-range path.
 func TestSource_PopulatesEvidence(t *testing.T) {
 	s := NewSource(Options{Catalog: newTestCatalog(t)})

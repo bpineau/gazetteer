@@ -10,7 +10,7 @@ import (
 // TestEmbedded_KeyedByCOGNotPostal guards the most damaging RNC footgun: the
 // upstream "code_officiel_commune" column actually holds the POSTAL code, while
 // the true INSEE (COG) lives in "code_officiel_arrondissement_commune". The
-// transform must key on the latter — otherwise ~62 % of copropriétés sit under
+// transform must key on the latter - otherwise ~62 % of copropriétés sit under
 // a postal code no query ever supplies, and every commune whose code postal
 // differs from its code INSEE (the vast majority, incl. all of Paris/Lyon/
 // Marseille intra-muros) silently returns "no copropriété matched".
@@ -18,7 +18,7 @@ import (
 // We assert the embedded national artifact buckets a handful of well-known
 // communes under their COG INSEE and NOT under their postal code.
 func TestEmbedded_KeyedByCOGNotPostal(t *testing.T) {
-	idx, err := Load("") // embedded artifact — same path the CLI binary takes
+	idx, err := Load("") // embedded artifact - same path the CLI binary takes
 	if err != nil {
 		t.Fatalf("Load: %v", err)
 	}
@@ -36,10 +36,10 @@ func TestEmbedded_KeyedByCOGNotPostal(t *testing.T) {
 	}
 	for _, c := range cases {
 		if len(idx.ByInsee[c.cog]) == 0 {
-			t.Errorf("%s: ByInsee[%q] (COG) is empty — transform is keying on the wrong column", c.name, c.cog)
+			t.Errorf("%s: ByInsee[%q] (COG) is empty - transform is keying on the wrong column", c.name, c.cog)
 		}
 		if n := len(idx.ByInsee[c.postal]); n != 0 {
-			t.Errorf("%s: ByInsee[%q] (postal) has %d rows — should be keyed by COG, not code postal", c.name, c.postal, n)
+			t.Errorf("%s: ByInsee[%q] (postal) has %d rows - should be keyed by COG, not code postal", c.name, c.postal, n)
 		}
 	}
 }

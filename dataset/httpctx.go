@@ -14,7 +14,7 @@ const clientKey ctxKey = 0
 // WithHTTPClient returns a context carrying c. Refresh uses it to make the
 // batch's HTTP client available to Transforms that fetch their own inputs
 // from a live API (rather than declaring static Raw URLs the engine
-// downloads) — e.g. a Source whose dataset is built from per-area API
+// downloads) - e.g. a Source whose dataset is built from per-area API
 // queries. Transforms over plain downloaded files never need it.
 func WithHTTPClient(ctx context.Context, c *httpx.Client) context.Context {
 	return context.WithValue(ctx, clientKey, c)

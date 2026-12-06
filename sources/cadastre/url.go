@@ -10,7 +10,7 @@ import (
 
 // BaseURL is the API Carto IGN cadastre-parcelle endpoint root.
 // Variable (not const) so tests can swap it with httptest.NewServer.URL
-// — same pattern as the other HTTP-backed Sources.
+// - same pattern as the other HTTP-backed Sources.
 var BaseURL = "https://apicarto.ign.fr/api/cadastre/parcelle"
 
 // BatiBaseURL is the cadastre.data.gouv.fr Etalab bundler root for
@@ -20,7 +20,7 @@ var BaseURL = "https://apicarto.ign.fr/api/cadastre/parcelle"
 var BatiBaseURL = "https://cadastre.data.gouv.fr/bundler/cadastre-etalab/communes"
 
 // LatLonDecimals is the precision (in decimal places) we encode in the
-// GeoJSON Point. 6 decimals ≈ 10 cm — more than enough to land on the
+// GeoJSON Point. 6 decimals ≈ 10 cm - more than enough to land on the
 // correct parcel and cheap to log.
 const LatLonDecimals = 6
 
@@ -48,7 +48,7 @@ func URLForLatLon(lat, lon float64) (string, error) {
 		return "", fmt.Errorf("%w: lon=%v out of range", ErrInsufficientFilter, lon)
 	}
 	// (0,0) is a sentinel for "unset" coordinates (typical of a
-	// geocoder that returned a zero struct). Refuse it — sending the
+	// geocoder that returned a zero struct). Refuse it - sending the
 	// request would burn time on a guaranteed-empty FeatureCollection.
 	if lat == 0 && lon == 0 {
 		return "", fmt.Errorf("%w: lat=lon=0", ErrInsufficientFilter)
@@ -56,7 +56,7 @@ func URLForLatLon(lat, lon float64) (string, error) {
 	lonS := clampDecimals(strconv.FormatFloat(lon, 'f', -1, 64), LatLonDecimals)
 	latS := clampDecimals(strconv.FormatFloat(lat, 'f', -1, 64), LatLonDecimals)
 	// We embed the JSON literally rather than json.Marshal-ing a struct
-	// — the shape is fixed and the literal keeps URLs grep-friendly in
+	// - the shape is fixed and the literal keeps URLs grep-friendly in
 	// logs (`coordinates":[2.35,48.85]` is the canonical form).
 	geom := `{"type":"Point","coordinates":[` + lonS + `,` + latS + `]}`
 	q := url.Values{}
@@ -67,7 +67,7 @@ func URLForLatLon(lat, lon float64) (string, error) {
 // BatimentsURLForINSEE builds the per-commune building dump URL.
 // INSEE is the 5-digit commune code; for Paris / Lyon / Marseille
 // callers MUST pass the arrondissement code (75104, 69383, 13208, ...)
-// — that's what the cadastre.data.gouv.fr bundler indexes on, the
+// - that's what the cadastre.data.gouv.fr bundler indexes on, the
 // parent INSEE returns an empty body. Inputs that are not 5
 // digits-only are rejected with ErrInsufficientFilter.
 func BatimentsURLForINSEE(insee string) (string, error) {
@@ -76,7 +76,7 @@ func BatimentsURLForINSEE(insee string) (string, error) {
 	}
 	for i := 0; i < len(insee); i++ {
 		c := insee[i]
-		// 2A / 2B (Corsica) — INSEE allows one letter at position 1.
+		// 2A / 2B (Corsica) - INSEE allows one letter at position 1.
 		if c >= '0' && c <= '9' {
 			continue
 		}

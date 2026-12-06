@@ -17,11 +17,11 @@
 //
 // 4-tier zoom-out ladder:
 //
-//  1. address_radius — primary INSEE, kept to a 500 m disk around the
+//  1. address_radius - primary INSEE, kept to a 500 m disk around the
 //     auction's (lat, lon).
-//  2. commune        — primary INSEE only.
-//  3. neighborhood   — communes within 5 km of the primary.
-//  4. department     — every commune in primary's department.
+//  2. commune        - primary INSEE only.
+//  3. neighborhood   - communes within 5 km of the primary.
+//  4. department     - every commune in primary's department.
 //
 // Each tier fetches every cadastral section's mutations, filters them
 // with the anti-anomaly rules in matcher.go, and stops as soon as the
@@ -30,7 +30,7 @@
 // # Section catalog cache
 //
 // Cadastral sections (per INSEE) are looked up via cadastre.data.gouv.fr
-// once and persisted in a kvcache.Cache — both the section-code list and
+// once and persisted in a kvcache.Cache - both the section-code list and
 // the reduced per-section geometry (code + bbox) the address_radius
 // prefilter needs, so a warm cache serves coordinate-bearing queries
 // with zero cadastre downloads. The package's SectionDiscoverer
@@ -42,7 +42,7 @@
 // fallback tiers overlap. Across concurrent Queries on the shared
 // Source, a singleflight.Group coalesces overlapping (insee, section)
 // mutation fetches so two Collects for nearby addresses pay for a
-// section once while it is in flight (in-flight dedup only — no caching,
+// section once while it is in flight (in-flight dedup only - no caching,
 // no staleness; see Source.fetchMutations).
 //
 // # Rhythm

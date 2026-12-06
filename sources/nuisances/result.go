@@ -10,17 +10,17 @@ const (
 	TierCalme      = "calme"       // 0 overlapping nuisances
 	TierModere     = "modéré"      // 1
 	TierExpose     = "exposé"      // 2
-	TierTresExpose = "très exposé" // 3–4
+	TierTresExpose = "très exposé" // 3-4
 )
 
 // Result is the typed payload returned by Source.Query: the listing cell's
 // cumulative environmental-nuisance exposure.
 type Result struct {
 	// NuisanceCount is the number of overlapping environmental nuisances on the
-	// cell (0–4): road/rail/air-traffic noise and air pollution.
+	// cell (0-4): road/rail/air-traffic noise and air pollution.
 	NuisanceCount int `json:"nuisance_count"`
 
-	// PointNoir flags a "point noir environnemental" — a cell where several
+	// PointNoir flags a "point noir environnemental" - a cell where several
 	// nuisances saturate, the worst cadre-de-vie spots.
 	PointNoir bool `json:"point_noir"`
 
@@ -30,7 +30,7 @@ type Result struct {
 	// Confidence is "high" on a resolved cell, empty otherwise.
 	Confidence string `json:"confidence,omitempty"`
 
-	// Evidence captures reproducibility metadata. Sidecar — not wire data.
+	// Evidence captures reproducibility metadata. Sidecar - not wire data.
 	Evidence Evidence `json:"-"`
 }
 
@@ -49,7 +49,7 @@ type Evidence struct {
 
 // IsEmpty satisfies gazetteer.EmptyReporter: true when no grid cell covers the
 // listing (outside the Île-de-France perimeter). A resolved calm cell
-// (NuisanceCount 0) is NOT empty — "no nuisance here" is a real, useful reading.
+// (NuisanceCount 0) is NOT empty - "no nuisance here" is a real, useful reading.
 func (r *Result) IsEmpty() bool {
 	return r == nil || r.Tier == ""
 }

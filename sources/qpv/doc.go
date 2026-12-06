@@ -1,5 +1,5 @@
 // Package qpv is a gazetteer.Source that answers whether a listing sits
-// inside a Quartier Prioritaire de la Politique de la Ville (QPV) — by
+// inside a Quartier Prioritaire de la Politique de la Ville (QPV) - by
 // point-in-polygon when the listing has coordinates, falling back to
 // commune-level membership otherwise.
 //
@@ -34,10 +34,10 @@
 //
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
-//   - Lat/Lon (optional but strongly recommended) — unlocks the
+//   - Lat/Lon (optional but strongly recommended) - unlocks the
 //     point-in-polygon path; without them the answer is commune-level only.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := qpv.NewSource(qpv.Options{})
@@ -51,6 +51,6 @@
 //	    return
 //	}
 //	for _, q := range r.QPVs {
-//	    fmt.Printf("  %s — %s\n", q.Code, q.Label)
+//	    fmt.Printf("  %s - %s\n", q.Code, q.Label)
 //	}
 package qpv

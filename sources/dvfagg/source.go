@@ -46,7 +46,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{theSet} }
 //
 // A Paris / Lyon / Marseille PARENT code (75056, 69123, 13055) also emits
 // ErrInsufficientInputs rather than an empty Result. geo-dvf keys those three
-// communes by arrondissement only, so the parent code matches no row — and
+// communes by arrondissement only, so the parent code matches no row - and
 // answering "no qualifying sale in Paris" for the country's deepest market is
 // the kind of wrong that gets believed. communes.ResolveINSEE("Paris",
 // "75000") returns exactly that parent code, so the case is reachable from
@@ -105,7 +105,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

@@ -37,7 +37,7 @@ func TestQuery_HappyPath(t *testing.T) {
 		t.Fatalf("nil result")
 	}
 	if res.IsEmpty() {
-		t.Fatalf("empty result for Paris 11e — LOVAC should cover it")
+		t.Fatalf("empty result for Paris 11e - LOVAC should cover it")
 	}
 	if res.VacancePct < 0 || res.VacancePct > 50 {
 		t.Errorf("VacancePct = %.2f, want in [0, 50]", res.VacancePct)

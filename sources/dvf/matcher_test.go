@@ -17,7 +17,7 @@ func mkMut(nature, typeLocal, date string, surface, valeur float64) Mutation {
 	return m
 }
 
-// mkLot builds one row of the mutation named by id — the shape geo-dvf uses
+// mkLot builds one row of the mutation named by id - the shape geo-dvf uses
 // for a sale bundling several locals, where valeur_fonciere is the price of
 // the WHOLE mutation repeated on every row.
 func mkLot(id, nature, typeLocal, date string, surface, valeur float64) Mutation {

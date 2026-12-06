@@ -1,4 +1,4 @@
-# proptype — canonical property-type normalisation
+# proptype - canonical property-type normalisation
 
 The single source of truth mapping raw property-type strings (any case,
 any language, stray whitespace) onto the canonical enum Sources use to

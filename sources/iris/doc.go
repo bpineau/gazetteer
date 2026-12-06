@@ -1,4 +1,4 @@
-// Package iris resolves a coordinate to its INSEE IRIS — the sub-commune
+// Package iris resolves a coordinate to its INSEE IRIS - the sub-commune
 // statistical zone (≈ 2 000 inhabitants) that is the finest official mesh for
 // census, income and many other datasets.
 //

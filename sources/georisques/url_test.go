@@ -21,7 +21,7 @@ func TestURLForLatLon_Happy(t *testing.T) {
 }
 
 // TestURLForLatLon_OrderIsLonLat locks the ORDER of the latlon
-// parameter to lon,lat — see url.go for the rationale. Inverting
+// parameter to lon,lat - see url.go for the rationale. Inverting
 // silently returns an empty rapport from the live API, which is the
 // kind of bug you only catch in production. Lock it here.
 func TestURLForLatLon_OrderIsLonLat(t *testing.T) {
@@ -37,7 +37,7 @@ func TestURLForLatLon_OrderIsLonLat(t *testing.T) {
 		t.Errorf("URLForLatLon ordered lat,lon instead of lon,lat: %q", got)
 	}
 	if strings.Contains(got, "latlon=10,99") {
-		t.Errorf("URLForLatLon emitted lat,lon — A23b inversion regression: %q", got)
+		t.Errorf("URLForLatLon emitted lat,lon - A23b inversion regression: %q", got)
 	}
 }
 

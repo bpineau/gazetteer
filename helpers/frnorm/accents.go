@@ -4,17 +4,17 @@ import "strings"
 
 // StripAccents folds Latin-1 / Latin-Extended-A diacritics onto their
 // base ASCII letter. The input case is preserved (A → A, a → a). Unknown
-// runes — emoji, punctuation, CJK, anything not in the fold table — are
+// runes - emoji, punctuation, CJK, anything not in the fold table - are
 // preserved as-is.
 //
 // Convention pinned by this package :
 //
 //   - Case-preserving (lawyer/avoventes parity ; the vench slug helper
-//     lowercases first BEFORE calling — that's a slug concern, not an
+//     lowercases first BEFORE calling - that's a slug concern, not an
 //     accent-folding concern).
 //   - "œ" → "oe", "Œ" → "OE", "æ" → "ae", "Æ" → "AE" (digraph expansion).
 //   - "ç" → "c", "Ç" → "C".
-//   - Apostrophes (', ’, `) and quotes are PRESERVED. Vench's slug
+//   - Apostrophes (', U+2019, `) and quotes are PRESERVED. Vench's slug
 //     helper drops them via its own dedicated rule ; general callers
 //     (lawyer / avoventes substring matching) need them preserved so
 //     "l'Etoile" doesn't collapse into "lEtoile" silently.
@@ -35,7 +35,7 @@ func StripAccents(s string) string {
 		// Drop NFD combining marks (U+0300..U+036F) so a decomposed
 		// "e + COMBINING ACUTE" folds to the same "e" as the precomposed
 		// "é". Without this guard, NFD-encoded inputs would survive the
-		// fold pass with stray combining bytes attached — silently
+		// fold pass with stray combining bytes attached - silently
 		// diverging from NFC outputs in downstream comparisons.
 		if r >= 0x0300 && r <= 0x036F {
 			continue

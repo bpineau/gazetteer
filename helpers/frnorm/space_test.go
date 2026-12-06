@@ -37,7 +37,7 @@ func TestNormaliseSpace(t *testing.T) {
 	}
 }
 
-// TestNormaliseSpace_PropertyIdempotent — applying twice = applying
+// TestNormaliseSpace_PropertyIdempotent - applying twice = applying
 // once. Guards against any future "trim only trailing" / "preserve a
 // trailing run" regression.
 func TestNormaliseSpace_PropertyIdempotent(t *testing.T) {
@@ -53,7 +53,7 @@ func TestNormaliseSpace_PropertyIdempotent(t *testing.T) {
 	}
 }
 
-// TestNormaliseSpace_PropertyNoDoubleSpace — output must never
+// TestNormaliseSpace_PropertyNoDoubleSpace - output must never
 // contain two consecutive ASCII spaces.
 func TestNormaliseSpace_PropertyNoDoubleSpace(t *testing.T) {
 	prop := func(s string) bool {
@@ -67,7 +67,7 @@ func TestNormaliseSpace_PropertyNoDoubleSpace(t *testing.T) {
 	}
 }
 
-// TestNormaliseSpace_PropertyTrimmed — output must not start nor end
+// TestNormaliseSpace_PropertyTrimmed - output must not start nor end
 // with whitespace (under our recognised whitespace set: space, tab,
 // newline, CR, NBSP).
 func TestNormaliseSpace_PropertyTrimmed(t *testing.T) {

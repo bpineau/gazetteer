@@ -49,7 +49,7 @@ type Options struct {
 	BaseURL string
 
 	// Geocoder is consulted to resolve the listing's address into a
-	// 5-digit INSEE — required by BDNB's PostgREST filter to avoid
+	// 5-digit INSEE - required by BDNB's PostgREST filter to avoid
 	// 57014 timeouts. Mandatory in practice unless the Listing already
 	// carries a usable Listing.INSEE. If the Geocoder also implements
 	// banx.ReverseGeocoder, the Source uses the standard
@@ -62,12 +62,12 @@ type Options struct {
 	HTTPClient *http.Client
 
 	// Fetcher, when non-nil, replaces the built-in HTTP fetch path for
-	// every upstream GET — the seam for injecting circuit breakers, quota
+	// every upstream GET - the seam for injecting circuit breakers, quota
 	// trippers or recorded fixtures (helpers/circuit.HTTPFetcher implements
 	// it). NOTE: an injected Fetcher takes over the whole fetch contract,
 	// including this source's 404→empty-payload default (the empty
 	// PostgREST list `[]`, rendered as SkipReasonNoMatch) and the Accept
-	// header — see gazetteer.Fetcher for the full contract.
+	// header - see gazetteer.Fetcher for the full contract.
 	Fetcher gazetteer.Fetcher
 }
 
@@ -251,13 +251,13 @@ func (s *Source) fetch(ctx context.Context, u string) ([]byte, error) {
 // Listing.INSEE when set, else run the canonical BAN cascade
 // (banx.ResolveINSEE → INSEEResolver):
 //
-//  1. BAN forward on the free-form address — used only when
+//  1. BAN forward on the free-form address - used only when
 //     score ≥ 0.7 AND citycode is non-empty. The score gate is the bug
 //     fix: prior to this, BDNB silently accepted any positive BAN match
 //     (audit #124: 41 enrichments resolved to wrong departements, e.g.
 //     zip 22680 Etables-sur-Mer → 75117 Paris on a 0.32-score match).
 //  2. BAN reverse on listing.lat/lon when the structured coords are
-//     present — by construction in the correct commune, independent of
+//     present - by construction in the correct commune, independent of
 //     address-text matching. Enabled when the Geocoder also implements
 //     banx.ReverseGeocoder.
 //
@@ -290,7 +290,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

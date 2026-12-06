@@ -36,7 +36,7 @@ func HaversineMeters(lat1, lon1, lat2, lon2 float64) float64 {
 }
 
 // WalkingMetersFromHaversine returns the haversine distance scaled up
-// by the urban sinuosity multiplier. Rounds to the nearest metre —
+// by the urban sinuosity multiplier. Rounds to the nearest metre -
 // downstream consumers typically render a UI label ("~8 min à pied"),
 // where sub-metre precision is meaningless.
 func WalkingMetersFromHaversine(haversineMeters float64) int {
@@ -49,7 +49,7 @@ func WalkingMetersFromHaversine(haversineMeters float64) int {
 
 // WalkMinutes converts metres-walked to integer minutes at the
 // canonical walking speed. Floors below 1 minute to 1 so the UI never
-// renders "0 min à pied" — the floor is more honest at MVP precision
+// renders "0 min à pied" - the floor is more honest at MVP precision
 // than a fake fractional value.
 func WalkMinutes(walkMeters int) int {
 	m := float64(walkMeters) / WalkSpeedMetersPerMinute

@@ -16,7 +16,7 @@ import (
 //
 // Special markers ("NA", "s", "n.d."…) vary per producer; callers screen
 // them before calling (they all fail to parse, so the ok=false fallback
-// is already correct — screening just makes intent explicit).
+// is already correct - screening just makes intent explicit).
 func ParseFRFloat(s string) (float64, bool) {
 	s = strings.Map(func(r rune) rune {
 		if unicode.IsSpace(r) {

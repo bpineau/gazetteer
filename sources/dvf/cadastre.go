@@ -30,14 +30,14 @@ import (
 // This is the same endpoint that app.dvf.etalab.gouv.fr's webapp uses to
 // populate its sections layer (cf. js/data.js → getCadastreLayer). Using
 // it here lets us know the *exact* list of sections that exist for a
-// commune without brute-forcing the 26×26 namespace — critical for
+// commune without brute-forcing the 26×26 namespace - critical for
 // communes whose section codes are 1-letter (e.g. Stains 93072 = A,B,C…)
 // which the existing 000AA..000ZZ walker can never discover.
 var CadastreSectionsBaseURL = "https://cadastre.data.gouv.fr/bundler/cadastre-etalab/communes"
 
 // ErrCadastreCommuneNotFound is returned when the cadastre-etalab API has
 // no sections file for the given INSEE (typically the umbrella codes
-// `75056`, `13055`, `69123` of Paris/Marseille/Lyon — our pipeline never
+// `75056`, `13055`, `69123` of Paris/Marseille/Lyon - our pipeline never
 // resolves to those, but defensive nonetheless).
 var ErrCadastreCommuneNotFound = errors.New("dvf: cadastre commune not found")
 
@@ -133,7 +133,7 @@ func FetchCadastreSections(ctx context.Context, http *httpx.Client, insee string
 // FetchCadastreSectionGeos is FetchCadastreSections plus each section's
 // bounding box, parsed from the same cadastre-etalab GeoJSON. Sections whose
 // geometry is empty/unparseable are returned with their (inverted-infinity)
-// zero box — callers should treat that as "everywhere" or skip it, never as a
+// zero box - callers should treat that as "everywhere" or skip it, never as a
 // tight box at (0,0). On a 404, returns ErrCadastreCommuneNotFound.
 //
 // Used by the DVF address_radius tier to fetch only the handful of sections
@@ -225,7 +225,7 @@ func accumulateBBox(raw json.RawMessage, b *geopoly.BBox) {
 
 // accumulateBBoxTree recursively widens b over a decoded GeoJSON
 // coordinates tree ([]any nesting with float64 leaves). Non-array,
-// non-pair shapes are ignored — same tolerance as the trial-decode
+// non-pair shapes are ignored - same tolerance as the trial-decode
 // approach it replaces.
 func accumulateBBoxTree(v any, b *geopoly.BBox) {
 	arr, ok := v.([]any)
@@ -259,14 +259,14 @@ func accumulateBBoxTree(v any, b *geopoly.BBox) {
 //
 //	("000", "AA") → "000AA"   (typical Paris arrondissement)
 //	("000", "A")  → "0000A"   (typical small commune, e.g. Stains 93072)
-//	("050", "AB") → "050AB"   (rare — non-default prefix)
+//	("050", "AB") → "050AB"   (rare - non-default prefix)
 func dvfSectionCode(prefixe, code string) string {
 	if prefixe == "" || code == "" {
 		return ""
 	}
 	combined := prefixe + code
 	if len(combined) >= 5 {
-		// Already wide enough — the API path uses the last 5 chars of
+		// Already wide enough - the API path uses the last 5 chars of
 		// the cadastre id (cf. dvf-app js/index.js idSectionToCode).
 		return combined[len(combined)-5:]
 	}

@@ -42,43 +42,43 @@ $ gazetteer query --source dvf,osm_transit "10 rue Dareau, 75014 Paris"
 $ gazetteer query --json "1 rue de Rivoli, 75001 Paris" | jq .
 ```
 
-- `--property-type apartment|house|land|commercial` — drives Source
+- `--property-type apartment|house|land|commercial` - drives Source
   eligibility (DVF, encadrement, taxe-foncière). Default: `apartment`.
-- `--surface <m²>` — habitable surface. Required by DVF and taxe-foncière
+- `--surface <m²>` - habitable surface. Required by DVF and taxe-foncière
   to produce a useful answer; ADEME also uses it to pick the right dwelling
   when an address carries several DPE rows. (encadrement publishes a per-m²
   cap and does not read it.)
-- `--rooms <N>` — room count. Required by carteloyers, encadrement and
+- `--rooms <N>` - room count. Required by carteloyers, encadrement and
   locservice to pick the typology bucket. Without it, encadrement spans
   every bucket of the grille and returns a low-confidence reading.
-- `--build-year <YYYY>` — construction year. Picks the époque cell of the
+- `--build-year <YYYY>` - construction year. Picks the époque cell of the
   encadrement grille; without it the cap spans every construction period.
   `compare` takes it too, applied to every candidate.
 - `--` ends the options: everything after it is an address, even a token
   that looks like a flag.
-- `--source` — comma-separated Source names. Default: every Source
+- `--source` - comma-separated Source names. Default: every Source
   the CLI knows how to instantiate (every `Default: true` entry in the
-  registry — only `bdnb` is opt-in, see below).
-- `--json` — emit the full Dossier as indented JSON instead of the
+  registry - only `bdnb` is opt-in, see below).
+- `--json` - emit the full Dossier as indented JSON instead of the
   human summary.
-- `--profile` — (appraise / compare only) the ZoneScore weight preset:
+- `--profile` - (appraise / compare only) the ZoneScore weight preset:
   `yield` (default, yield-first) | `balanced` | `patrimoine`
   (capital-appreciation / low-hassle) | `transport` (heavily up-weights
-  walk-to-station — for a "near a station, not Paris" thesis). The printed
+  walk-to-station - for a "near a station, not Paris" thesis). The printed
   header names the preset in force (`zone_score (patrimoine):`), so the
   label can never contradict the weights the score was computed with.
 - `--explain` (query / appraise) - diagnose, per source that returned
   nothing, *why*: a missing required input vs no data for this address. The
   first move for a mostly-empty Dossier. It replaces the per-Source table;
   on `appraise` the synthesis still prints under it.
-- `--timeout <duration>` — overall budget for the Collect (default 30s;
+- `--timeout <duration>` - overall budget for the Collect (default 30s;
   `0` disables it). A Source cut by the deadline degrades to a transient
   failure while its siblings still land.
-- `--verbose` — DEBUG-level slog output to stderr.
+- `--verbose` - DEBUG-level slog output to stderr.
 
 Every Source prints a compact, human-readable one-line summary of what
 it found (e.g. `dvf  10132 €/m², 1645 sales, tier=address_radius`;
-`oll  loyer observé 18.0 €/m²/mois (IQR 15.7–20.5, 898 obs, Zone 5)`).
+`oll  loyer observé 18.0 €/m²/mois (IQR 15.7-20.5, 898 obs, Zone 5)`).
 Empty results say why where it helps (e.g. `oll  no observed-rent cell
 (Paris intra-muros is out of OLL scope)`).
 
@@ -94,7 +94,7 @@ and is never masked by a geocoding error.
 Same pipeline as `query`, plus the appraisal synthesisers
 (`appraisal.PricePerM2`, `appraisal.RentValue`,
 `appraisal.HazardProfile`) and the yield-first **zone score**
-(`appraisal/zonescore`, a 0–100 composite with a per-axis breakdown:
+(`appraisal/zonescore`, a 0-100 composite with a per-axis breakdown:
 rendement, tension, solvabilité, sécurité, fiscalité, accès) printed
 under the per-Source summary.
 
@@ -129,7 +129,7 @@ are printed as a ranked table plus the winner's axis breakdown.
 by walk-to-station as much as yield). A candidate whose yield is
 **known** (the rendement axis is present)
 always outranks one whose yield is unknown (e.g. DVF found no
-comparables) — a yield-first ranking must not be won by a zone with no
+comparables) - a yield-first ranking must not be won by a zone with no
 yield data. `--json` emits the full `Comparison`.
 
 ### `normalize`
@@ -223,7 +223,7 @@ The complete capability map of every source in one shot: its inputs,
 coverage, what it returns, which appraisal/zonescore axis it feeds, and
 whether it has a batch-read path (`batch: true` ⇒ a `Load(dir)` helper
 for whole-territory screening, see [helpers.md](helpers.md)).
-`--json` is the form an AI agent should ingest — the same content is
+`--json` is the form an AI agent should ingest - the same content is
 committed at [sources.json](sources.json) so it can be read straight from
 the repo. A build-failing test keeps both in sync with the registry.
 
@@ -234,7 +234,7 @@ $ gazetteer sources catalog --json | jq '.[] | select(.name=="filoiris")'
 ### `sources dimensions`
 
 The sources grouped by the investor-evaluation **dimension** they inform
-(price, rents, demand, solvency, fiscalité, transport, hazards, …) — discovery
+(price, rents, demand, solvency, fiscalité, transport, hazards, …) - discovery
 by intent, the inverse of the by-source `catalog`. Every source belongs to
 exactly one dimension (a test enforces it).
 
@@ -271,20 +271,20 @@ Prints the binary's build version (from
 
 ## Exit codes
 
-- `0` — success
-- `1` — any error (Source failure, address could not be normalised,
+- `0` - success
+- `1` - any error (Source failure, address could not be normalised,
   unknown sub-command, …). Errors are printed on stderr.
 
 ## Environment
 
-- `GAZETTEER_DATA_DIR` — overrides the data directory the offline Sources
+- `GAZETTEER_DATA_DIR` - overrides the data directory the offline Sources
   read refreshed datasets from (default `~/.cache/gazetteer`). The
   `--data-dir` flag on `refresh` takes precedence over it. When unset and
   absent, Sources fall back to their embedded datasets.
 
 HTTP behaviour is `httpx.New` with a polite per-host rate limit of
 2 req/s by default, overridden per upstream by the production-tuned
-`factory.HostRateLimits()` table (DVF/cadastre 10 req/s — DVF fans out
-one call per cadastral section — BAN 20, locservice 5, polite .gouv.fr
+`factory.HostRateLimits()` table (DVF/cadastre 10 req/s - DVF fans out
+one call per cadastral section - BAN 20, locservice 5, polite .gouv.fr
 APIs 2, bdnb and Overpass 1). No HTTP cache directory, no snapshot
 directory.

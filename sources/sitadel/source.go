@@ -72,7 +72,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 //  4. Communes absent (or with no non-zero authorised data) surface as
 //     IsEmpty() == true.
 //
-// Property type and surface are irrelevant — construction dynamics are a
+// Property type and surface are irrelevant - construction dynamics are a
 // commune-wide attribute.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	_ = ctx
@@ -131,7 +131,7 @@ func project(e Entry) *Result {
 	}
 
 	// Confidence is "high" only when the commune carries a non-zero
-	// authorised value somewhere in the series — a populated supply signal.
+	// authorised value somewhere in the series - a populated supply signal.
 	// An all-zero/all-missing series stays IsEmpty (the transform drops these,
 	// but project must agree).
 	if anyPositive(e.Auth) {
@@ -229,7 +229,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

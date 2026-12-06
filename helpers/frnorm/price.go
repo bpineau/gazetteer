@@ -21,7 +21,7 @@ import (
 //  4. If a comma is present, the comma is the decimal separator and every
 //     '.' in the string is a thousand separator (stripped).
 //  5. If no comma is present, '.' is *thousand-separator-y* iff its tail
-//     (everything after the last dot) is exactly three digits — that's
+//     (everything after the last dot) is exactly three digits - that's
 //     the unambiguous FR convention ("80.000" → 80 000 euros). Otherwise
 //     the last dot is treated as a decimal point ("150.50" → 150.50 €,
 //     "1.5" → 1.50 €) and any earlier dots collapse into thousand seps.
@@ -29,7 +29,7 @@ import (
 // Anglo-style numbers like "150,000.50" are rejected by rule 4 (the
 // comma forces decimal interpretation, yielding 150.0005 → 15000 cents
 // = 150.00 €, which is *defensibly garbage* versus the intended
-// 150 000.50 — the caller is expected to supply FR-formatted text).
+// 150 000.50 - the caller is expected to supply FR-formatted text).
 // Empty / non-numeric input returns 0.
 //
 // Edge cases covered by TestParseFRPriceToCentimes :
@@ -68,19 +68,19 @@ func ParseFRPriceToCentimes(s string) int64 {
 		s = strings.ReplaceAll(s, ".", "")
 		s = strings.Replace(s, ",", ".", 1)
 	} else if i := strings.LastIndex(s, "."); i >= 0 {
-		// No comma — disambiguate the last dot.
+		// No comma - disambiguate the last dot.
 		tail := s[i+1:]
 		switch {
 		case len(tail) == 3 && allDigits(tail):
-			// "80.000" / "1.336.500" — every dot is thousand-sep.
+			// "80.000" / "1.336.500" - every dot is thousand-sep.
 			s = strings.ReplaceAll(s, ".", "")
 		case allDigits(tail):
-			// "150.50" / "1.5" — last dot is the decimal point.
+			// "150.50" / "1.5" - last dot is the decimal point.
 			// Earlier dots (rare in practice) collapse to thousand-sep.
 			head := strings.ReplaceAll(s[:i], ".", "")
 			s = head + "." + tail
 		default:
-			// Non-digit tail (rare — defensive). Strip every dot and
+			// Non-digit tail (rare - defensive). Strip every dot and
 			// let ParseFloat fail loud.
 			s = strings.ReplaceAll(s, ".", "")
 		}

@@ -30,10 +30,10 @@ func TestDimensionsComplete(t *testing.T) {
 	for name := range registered {
 		switch seen[name] {
 		case 0:
-			t.Errorf("registered source %q is in no dimension — add it in dimensions.go", name)
+			t.Errorf("registered source %q is in no dimension - add it in dimensions.go", name)
 		case 1:
 		default:
-			t.Errorf("source %q is in %d dimensions — each belongs to exactly one", name, seen[name])
+			t.Errorf("source %q is in %d dimensions - each belongs to exactly one", name, seen[name])
 		}
 	}
 }

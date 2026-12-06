@@ -11,9 +11,9 @@ var MapBaseURL = "https://cadastre.data.gouv.fr/map"
 // ParcelID composes the 14-char Etalab id from its four components:
 //
 //	INSEE   - 5 chars (commune or arrondissement code, "2A"/"2B" for Corsica).
-//	Prefixe — 3 chars (usually "000"; the API exposes it as "com_abs").
-//	Section — 2 chars (left-zero-padded if 1-char source).
-//	Numero  — 4 chars (left-zero-padded if shorter).
+//	Prefixe - 3 chars (usually "000"; the API exposes it as "com_abs").
+//	Section - 2 chars (left-zero-padded if 1-char source).
+//	Numero  - 4 chars (left-zero-padded if shorter).
 //
 // The three trailing components are padded on the LEFT, and truncated
 // from the left when too long - the cadastre id semantics define the
@@ -47,7 +47,7 @@ func MapURL(id string) string {
 }
 
 // leftZeroPad pads s with leading '0' to reach exactly width. When s
-// is longer than width, returns the LAST width chars — the cadastre
+// is longer than width, returns the LAST width chars - the cadastre
 // id convention treats the trailing N chars as the canonical payload.
 func leftZeroPad(s string, width int) string {
 	if len(s) == width {

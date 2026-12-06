@@ -10,7 +10,7 @@ import (
 // TestQuery_ResultMutationDoesNotCorruptIndex verifies that mutating a
 // returned Result does not leak back into the singleton index. Result
 // is a scalar payload (no shared slice / map), so this is a smoke
-// check — the protection comes from the value-type Result being
+// check - the protection comes from the value-type Result being
 // constructed fresh on every Query.
 func TestQuery_ResultMutationDoesNotCorruptIndex(t *testing.T) {
 	t.Parallel()

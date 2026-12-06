@@ -52,14 +52,14 @@ const (
 // loyer médian + lo/hi prediction interval + typology + confidence +
 // sample size for the commune × typology bucket.
 //
-// Loyers are in EUR/m²/month "charges comprises" (CC) — the source
+// Loyers are in EUR/m²/month "charges comprises" (CC) - the source
 // dataset publishes them CC and the Result fields keep that native
 // convention. A caller reading the fields directly applies its own
 // CC→HC factor if needed; the appraisal path (RentEstimate) already
 // converts via ccToHCFactor so it blends hors-charges with oll/encadrement.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// LoyerMedEURPerM2CC is the median rent EUR/m²/month CC for the
@@ -87,7 +87,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived (e.g.
 	// a downstream payload's method params).
@@ -98,7 +98,7 @@ type Result struct {
 // produced a Result. Consumers that need to log or audit how the answer
 // was derived read these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on. Drawn
@@ -111,8 +111,8 @@ type Evidence struct {
 	PropertyType string `json:"property_type,omitempty"`
 
 	// PredType is the carte des loyers prediction-quality tag
-	// ("commune" — fitted against ≥ N observations of the commune
-	// itself, or "maille" — borrowed from neighbouring communes). Drives
+	// ("commune" - fitted against ≥ N observations of the commune
+	// itself, or "maille" - borrowed from neighbouring communes). Drives
 	// the Confidence classification.
 	PredType string `json:"pred_type,omitempty"`
 
@@ -127,7 +127,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// source found no row for the listing — the framework records
+// source found no row for the listing - the framework records
 // Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {
@@ -156,7 +156,7 @@ func (r Row) HCEURPerM2() float64 { return r.LoyerMedCC * ccToHCFactor }
 // CC vs HC: carte des loyers publishes rents charges-comprises while the
 // blend is hors-charges; RentEstimate applies ccToHCFactor so carteloyers
 // joins oll/encadrement (both HC) without a unit mismatch. The stored
-// Result.LoyerMedEURPerM2CC keeps the source's native CC basis untouched —
+// Result.LoyerMedEURPerM2CC keeps the source's native CC basis untouched -
 // only the appraisal contribution is converted.
 //
 // Method follows the "carteloyers_<typology>" convention so downstream

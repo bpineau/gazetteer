@@ -9,7 +9,7 @@ import (
 )
 
 // mustReadFixture reads a captured live HTML response (Latin-1 /
-// ISO-8859-1 raw bytes — same as LocService serves).
+// ISO-8859-1 raw bytes - same as LocService serves).
 func mustReadFixture(t *testing.T, name string) []byte {
 	t.Helper()
 	b, err := os.ReadFile(filepath.Join("testdata", name))

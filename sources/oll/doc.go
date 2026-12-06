@@ -1,10 +1,10 @@
 // Package oll is a gazetteer.Source for observed market rents from the
-// Observatoires Locaux des Loyers (OLL) — the network of approved local rent
+// Observatoires Locaux des Loyers (OLL) - the network of approved local rent
 // observatories. Unlike encadrement (the legal rent cap) or carteloyers (a
 // national model), OLL publishes rents actually observed in the field, so it is
 // the most representative "what does this let for?" signal.
 //
-// Scope: the major French agglomerations covered by the OLL network — the Paris
+// Scope: the major French agglomerations covered by the OLL network - the Paris
 // petite/grande couronne ("agglomération parisienne hors Paris", L7502), Lyon,
 // Lille, Toulouse, Bordeaux, Nantes, Strasbourg, Montpellier, Grenoble, Rennes,
 // Nice, Clermont-Ferrand, Nancy, Tours, La Rochelle, Besançon and La Réunion.

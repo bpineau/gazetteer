@@ -79,7 +79,7 @@ func TestPricePerM2_DVFAndDVFAgg(t *testing.T) {
 	if len(got.Inputs) != 2 {
 		t.Errorf("Inputs = %d, want 2 (dvf + dvfagg)", len(got.Inputs))
 	}
-	// The consolidated €/m² sits between the two readings (6000–6100).
+	// The consolidated €/m² sits between the two readings (6000-6100).
 	if got.EurPerM2Cents < 600000 || got.EurPerM2Cents > 610000 {
 		t.Errorf("EurPerM2Cents = %d, want within [600000, 610000]", got.EurPerM2Cents)
 	}

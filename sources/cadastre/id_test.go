@@ -131,7 +131,7 @@ func TestMapURL_EmptyID(t *testing.T) {
 func TestParcelID_Numero4DigitNoTruncation(t *testing.T) {
 	t.Parallel()
 
-	// "1234" is already 4 chars — must NOT be padded.
+	// "1234" is already 4 chars - must NOT be padded.
 	got := ParcelID("75104", "000", "AE", "1234")
 	if !strings.HasSuffix(got, "1234") {
 		t.Errorf("ParcelID suffix = ...%s, want ...1234 (got %q)", got[len(got)-4:], got)

@@ -39,7 +39,7 @@ func TestAccumulateFinalize(t *testing.T) {
 	if math.Abs(r.PriceMedianEURM2-2500) > 0.5 {
 		t.Fatalf("want p50=2500, got %v", r.PriceMedianEURM2)
 	}
-	// small band 18–55 m² includes all three (30,40,50) → p50_small=2500, n_small=3
+	// small band 18-55 m² includes all three (30,40,50) → p50_small=2500, n_small=3
 	if r.NSmall != 3 || math.Abs(r.PriceMedianSmallEURM2-2500) > 0.5 {
 		t.Fatalf("want n_small=3 p50_small=2500, got n=%d v=%v", r.NSmall, r.PriceMedianSmallEURM2)
 	}

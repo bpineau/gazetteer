@@ -14,13 +14,13 @@ type Result struct {
 
 	// Confidence is "high" when the commune was located in the dataset,
 	// ConfidenceNone otherwise. The upstream itself stamps 0 % for many
-	// communes never subject to the SRU obligation — those still return
+	// communes never subject to the SRU obligation - those still return
 	// ConfidenceHigh + LLSRate=0 + TierRural; only communes absent from
 	// the embedded crosswalk surface as Confidence=ConfidenceNone.
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -29,7 +29,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on (after
@@ -49,11 +49,11 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// commune was missing from the embedded crosswalk — the framework
+// commune was missing from the embedded crosswalk - the framework
 // records Status == StatusOKEmpty in this case.
 //
 // A populated entry with LLSRate=0 (rural commune below SRU obligation)
-// is NOT empty — the answer "this commune carries no SRU social housing"
+// is NOT empty - the answer "this commune carries no SRU social housing"
 // is a real reading.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

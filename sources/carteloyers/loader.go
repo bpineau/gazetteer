@@ -62,9 +62,9 @@ var fileSets = []typologyFile{
 type Row struct {
 	InseeCode    string
 	Department   string
-	LoyerMedCC   float64 // loypredm2 — médiane EUR/m²/mois CC
-	LoyerLowerCC float64 // lwr_IPm2 — borne basse intervalle de prédiction
-	LoyerUpperCC float64 // upr_IPm2 — borne haute intervalle de prédiction
+	LoyerMedCC   float64 // loypredm2 - médiane EUR/m²/mois CC
+	LoyerLowerCC float64 // lwr_IPm2 - borne basse intervalle de prédiction
+	LoyerUpperCC float64 // upr_IPm2 - borne haute intervalle de prédiction
 	PredType     string  // "maille" (rare obs, mailled neighbours) | "commune" (≥ floor)
 	NbObsCommune int     // nombre d'observations sur la commune
 }
@@ -266,7 +266,7 @@ func parseCSV(src io.Reader) (observations, error) {
 		lo, ok2 := frnorm.ParseFRFloat(rec[col["lwr_IPm2"]])
 		hi, ok3 := frnorm.ParseFRFloat(rec[col["upr_IPm2"]])
 		if !ok1 || !ok2 || !ok3 {
-			// Skip malformed rows quietly — the dataset rarely
+			// Skip malformed rows quietly - the dataset rarely
 			// carries them but we don't want a single bad value
 			// to abort startup.
 			continue

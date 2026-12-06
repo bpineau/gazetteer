@@ -23,7 +23,7 @@ const rawCSVName = "ips_ecoles.raw.csv"
 const rawCSVURL = "https://www.data.gouv.fr/fr/datasets/r/896c2e97-6a64-4521-bcab-b5b0d3cf7065"
 
 // metaSource is the provenance string recorded in the rebuilt artifact.
-const metaSource = "DEPP — Indices de position sociale (IPS) des écoles, rentrée 2024-2025"
+const metaSource = "DEPP - Indices de position sociale (IPS) des écoles, rentrée 2024-2025"
 
 // dataYearLabel selects the rentrée to retain from the multi-year CSV and is
 // echoed into Meta. Bump it (and metaSource) when a newer vintage ships.
@@ -32,7 +32,7 @@ const dataYearLabel = "2024-2025"
 // metaNote documents the aggregation in the artifact.
 const metaNote = "Per-commune median IPS over the écoles primaires open at rentrée 2024-2025. " +
 	"UNWEIGHTED median (upstream CSV does not publish per-school effectifs). " +
-	"Paris/Lyon/Marseille publish per-arrondissement rows — do NOT fold to parent commune; " +
+	"Paris/Lyon/Marseille publish per-arrondissement rows - do NOT fold to parent commune; " +
 	"this is the only commune-level source in the gazetteer that yields fine-grained PLM granularity."
 
 // Upstream column headers (semicolon-separated, UTF-8 BOM).

@@ -86,7 +86,7 @@ func containsToken(s, tok string) bool {
 // Saint-Barthélemy (977) and Saint-Martin (978) are NOT separated by their
 // prefix: both kept 971xx postal codes when they were split off Guadeloupe in
 // 2007, so 97133 and 97150 are mapped by hand. Without that, a BAN answer in
-// Guadeloupe was accepted for a Saint-Barthélemy query — 230 km away, and
+// Guadeloupe was accepted for a Saint-Barthélemy query - 230 km away, and
 // exactly what this guard exists to reject.
 //
 // Empty inputs are treated as "no anchor → no rejection" (returns true),

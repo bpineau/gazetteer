@@ -21,10 +21,10 @@
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
 //
-// Property type is irrelevant — labour-market tension applies to the
+// Property type is irrelevant - labour-market tension applies to the
 // whole zone.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := chomage.NewSource(chomage.Options{})
@@ -37,7 +37,7 @@
 //	    fmt.Println("commune missing from the ZE2020 crosswalk (DOM-COM oddities)")
 //	    return
 //	}
-//	fmt.Printf("ZE %s — taux chômage %.1f%% (national %.1f%%, écart %+.1f pp)\n",
+//	fmt.Printf("ZE %s - taux chômage %.1f%% (national %.1f%%, écart %+.1f pp)\n",
 //	    r.ZELabel, r.RatePct, r.NationalRatePct, r.DeltaVsNationalPP)
 package chomage
 
@@ -57,7 +57,7 @@ const (
 //	loose   : rate ≥ national + 1.0 pp (high labour market tension)
 //	unknown : commune missing from the embedded crosswalk
 //
-// Informative only — never folded into a score by this Source.
+// Informative only - never folded into a score by this Source.
 type TensionFlag string
 
 const (

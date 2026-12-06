@@ -13,7 +13,7 @@ import (
 )
 
 // IRISResolver maps a coordinate to its 9-digit INSEE IRIS code. The core
-// depends on this interface, not on any concrete IRIS dataset — dependency
+// depends on this interface, not on any concrete IRIS dataset - dependency
 // inversion, mirroring banx.Geocoder. sources/iris provides an implementation.
 type IRISResolver interface {
 	// ResolveIRIS returns the IRIS code containing (lat, lon). ok is false when

@@ -87,7 +87,7 @@ func BenchmarkExtractZipCity_Typical(b *testing.B) {
 }
 
 func BenchmarkExtractZipCity_NoMatch(b *testing.B) {
-	// Worst case for the regex engine — long input, no zip token.
+	// Worst case for the regex engine - long input, no zip token.
 	const input = "Lorem ipsum dolor sit amet consectetur adipiscing elit, no postal code here at all, definitely none"
 	b.ReportAllocs()
 	for b.Loop() {

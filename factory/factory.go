@@ -13,7 +13,7 @@
 // The factory installs a BAN-backed Normalizer on the Client so
 // client.Normalize works without further setup. Callers that need to
 // override individual Sources should construct their own
-// *gazetteer.Builder directly — see gazetteer/doc.go.
+// *gazetteer.Builder directly - see gazetteer/doc.go.
 //
 // This package lives outside the top-level gazetteer package to avoid
 // the import cycle that would otherwise arise from gazetteer importing
@@ -76,14 +76,14 @@ type Options struct {
 	DataDir string
 
 	// Exclude drops the named Sources (matched on Source.Name) from the
-	// default roster — to cut the fetch latency and failure surface of
+	// default roster - to cut the fetch latency and failure surface of
 	// Sources the caller never consumes. Unknown names are ignored. The
 	// rest of the roster stays auto-updated as in-tree Sources are added,
 	// so this is a deny-list, not an allow-list.
 	Exclude []string
 
 	// SourceOverrides swaps the constructor for individual roster
-	// Sources while keeping everything else default — the way to tune
+	// Sources while keeping everything else default - the way to tune
 	// one Source's Options (a persistent dvf.Options.SectionCache, an
 	// injected Fetcher, a custom BaseURL) without abandoning the
 	// factory. The override receives the same shared Deps bundle the
@@ -100,7 +100,7 @@ type Options struct {
 	//	}}
 	//
 	// A name that matches no roster Source is a configuration error
-	// (BuilderDefault returns it) — unlike Exclude, an override typo
+	// (BuilderDefault returns it) - unlike Exclude, an override typo
 	// would otherwise silently leave the default in place. To ADD a
 	// source (a plugin), use Builder.With instead.
 	SourceOverrides map[string]func(Deps) (gazetteer.Source, error)
@@ -128,7 +128,7 @@ type Options struct {
 }
 
 // Deps is the shared dependency bundle the factory hands to every
-// Source constructor — the default roster's and SourceOverrides alike.
+// Source constructor - the default roster's and SourceOverrides alike.
 // Reuse these instances in overrides (rather than building parallel
 // clients/geocoders) so caching and rate limiting stay process-wide.
 type Deps struct {
@@ -167,7 +167,7 @@ func HostRateLimits() map[string]httpx.HostOptions {
 func LiveSourceNames() []string { return liveNames(true) }
 
 // OfflineSourceNames returns the names of the default-roster Sources
-// that answer from embedded datasets only — instant, no network
+// that answer from embedded datasets only - instant, no network
 // dependency. Use it to collect a fast first phase before paying for
 // the live APIs:
 //
@@ -188,7 +188,7 @@ func liveNames(live bool) []string {
 }
 
 // NewDefault builds a *gazetteer.Client wired with every stable
-// in-tree Source — one per sources/<name> package (run `gazetteer
+// in-tree Source - one per sources/<name> package (run `gazetteer
 // sources list`, or see docs/sources.md, for the roster). All of them
 // work out of the box: offline sources ship embedded datasets, and
 // osm_transit pairs its embedded station catalog with a live Overpass
@@ -247,7 +247,7 @@ func BuilderDefault(ctx context.Context, opts Options) (*gazetteer.Builder, erro
 		WithHTTPClient(hc.HTTPClient()).
 		WithPerSourceTimeout(perSourceTimeout(opts.PerSourceTimeout))
 
-	// One Source per roster entry — the same single roster the CLI
+	// One Source per roster entry - the same single roster the CLI
 	// consumes, so the two wirings cannot drift. SourceOverrides swap
 	// individual constructors; a typo'd override name is an error.
 	overridden := make(map[string]bool, len(opts.SourceOverrides))
@@ -306,7 +306,7 @@ func perSourceTimeout(d time.Duration) time.Duration {
 //
 // An unresolvable user cache dir is not fatal: the datadir is only an
 // optional override of the embedded data, so a resolution failure degrades
-// to embedded-only ("") rather than sinking the whole Client — matching the
+// to embedded-only ("") rather than sinking the whole Client - matching the
 // CLI's behaviour.
 func resolveDataDir(explicit string) string {
 	if explicit == "-" {

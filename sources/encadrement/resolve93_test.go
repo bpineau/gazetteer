@@ -128,7 +128,7 @@ func TestQuery_EstEnsemble_DisjointRingBody(t *testing.T) {
 func TestQuery_EstEnsemble_InseeFallback_SingleZone(t *testing.T) {
 	t.Parallel()
 	l := gazetteer.Listing{
-		INSEE:        "93055", // Pantin — single EE zone 308
+		INSEE:        "93055", // Pantin - single EE zone 308
 		PropertyType: gazetteer.PropertyApartment,
 		Rooms:        new(2),
 	}
@@ -155,7 +155,7 @@ func TestQuery_EstEnsemble_InseeFallback_SingleZone(t *testing.T) {
 func TestQuery_PlaineCommune_InseeFallback_MultiZone(t *testing.T) {
 	t.Parallel()
 	l := gazetteer.Listing{
-		INSEE:        "93066", // Saint-Denis — zones 311 + 312, no coords → ambiguous
+		INSEE:        "93066", // Saint-Denis - zones 311 + 312, no coords → ambiguous
 		PropertyType: gazetteer.PropertyApartment,
 		Rooms:        new(2),
 	}

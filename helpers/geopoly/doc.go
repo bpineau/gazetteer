@@ -6,7 +6,7 @@
 // accumulating ring crossings. Rings are treated as implicitly closed, so the
 // first and last vertex need not be repeated. Alongside containment it
 // carries the two measurement helpers spatial sources need: Shoelace
-// centroids (Ring/Polygon/MultiPolygon Centroid — a representative point,
+// centroids (Ring/Polygon/MultiPolygon Centroid - a representative point,
 // not a holed-shape mass centroid) and equirectangular planar areas in m²
 // (AreaM2, honest to ~0.5 % for parcel-sized shapes at French latitudes).
 //
@@ -22,7 +22,7 @@
 // the antimeridian.
 //
 // Boundary points (a point lying exactly on an edge or vertex) have undefined
-// membership — acceptable because real geocoded coordinates never land exactly
+// membership - acceptable because real geocoded coordinates never land exactly
 // on a polygon boundary.
 //
 // "How far is this point from the zone?" is BoundaryDistanceM, which measures

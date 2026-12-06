@@ -188,9 +188,9 @@ func aggregate(csvBytes []byte) (processed, error) {
 }
 
 // categorize folds a JO risk label into one of the four investor-relevant
-// inland buckets. Everything else — coastal submersion ("Chocs Mécaniques liés
+// inland buckets. Everything else - coastal submersion ("Chocs Mécaniques liés
 // à l'action des Vagues", "Raz de Marée"), séisme, grêle, poids de la neige,
-// avalanche — deliberately falls through to "" and is counted only in the total:
+// avalanche - deliberately falls through to "" and is counted only in the total:
 // the four buckets are the signals that matter for a typical (inland) purchase,
 // while TotalArretes still reflects the commune's full history.
 func categorize(lib string) string {
@@ -213,8 +213,8 @@ func categorize(lib string) string {
 
 // yearOf extracts the 4-digit year from an ISO date ("1985-01-01" → 1985).
 // Years outside a plausible CatNat range (the régime started in 1982) are
-// rejected as 0, so a single typo'd date can't push the reference year — and
-// thus the recent window for every commune — off into the future.
+// rejected as 0, so a single typo'd date can't push the reference year - and
+// thus the recent window for every commune - off into the future.
 func yearOf(isoDate string) int {
 	s := strings.TrimSpace(isoDate)
 	if len(s) < 4 {

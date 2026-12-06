@@ -19,10 +19,10 @@
 //
 // # Public API
 //
-//   - Verdict — the detector result. Verdict == None means clean.
-//   - Detector interface — Detect(html, headers) Verdict.
-//   - DefaultDetector() — composite of the three concrete detectors.
-//   - CloudflareDetector{}, DataDomeDetector{}, CaptchaDetector{} —
+//   - Verdict - the detector result. Verdict == None means clean.
+//   - Detector interface - Detect(html, headers) Verdict.
+//   - DefaultDetector() - composite of the three concrete detectors.
+//   - CloudflareDetector{}, DataDomeDetector{}, CaptchaDetector{} -
 //     individual detectors so a special site can pick just one.
 //
 // # Marker provenance
@@ -40,10 +40,10 @@ import (
 
 // Verdict enumerates the antibot regimes this package can recognise.
 //
-//	None       — body looks like normal content.
-//	Cloudflare — Cloudflare interstitial / "Just a moment".
-//	DataDome   — DataDome block / captcha-delivery iframe.
-//	Captcha    — generic captcha / "are you human" pattern that does
+//	None       - body looks like normal content.
+//	Cloudflare - Cloudflare interstitial / "Just a moment".
+//	DataDome   - DataDome block / captcha-delivery iframe.
+//	Captcha    - generic captcha / "are you human" pattern that does
 //	             not match a specific vendor.
 //
 // The order matters in the composite: more-specific vendors win over
@@ -76,7 +76,7 @@ func (v Verdict) String() string {
 // Detector reports whether a response looks like an antibot
 // interstitial and, if so, which regime served it.
 //
-// headers may be nil — body-only callers use that path.
+// headers may be nil - body-only callers use that path.
 type Detector interface {
 	Detect(body []byte, headers http.Header) Verdict
 }
@@ -143,11 +143,11 @@ type DataDomeDetector struct{}
 
 // ddBodyMarkers cover the DataDome interstitial without false-positing
 // on tags.js. Provenance:
-//   - "captcha-delivery.com" — the DataDome challenge iframe URL,
+//   - "captcha-delivery.com" - the DataDome challenge iframe URL,
 //     present only on a real block page.
-//   - "var dd=" — the DataDome global config object emitted on the
+//   - "var dd=" - the DataDome global config object emitted on the
 //     block-page <script>.
-//   - "_datadome_block" / "datadome-block" — block-page script id /
+//   - "_datadome_block" / "datadome-block" - block-page script id /
 //     class, never on a clean page.
 var ddBodyMarkers = [][]byte{
 	[]byte("captcha-delivery.com"),
@@ -221,7 +221,7 @@ func (c composite) Detect(body []byte, headers http.Header) Verdict {
 }
 
 // DefaultDetector returns the composite Cloudflare + DataDome +
-// Captcha detector. Stable across releases — adding markers happens
+// Captcha detector. Stable across releases - adding markers happens
 // inside the constituent detectors.
 func DefaultDetector() Detector {
 	return composite{}

@@ -39,7 +39,7 @@ func TestCityZip_KnownCommunes(t *testing.T) {
 // TestCityZip_AccentAndCase exercises the normalization rules: accent
 // folding, case folding, and punctuation tolerance must all converge
 // on the same lookup result. L'Abergement-Clémenciat (01001) is a
-// single-CP commune carrying accents — exactly the shape the licitor
+// single-CP commune carrying accents - exactly the shape the licitor
 // fallback faces on rural payloads.
 func TestCityZip_AccentAndCase(t *testing.T) {
 	tbl, err := Default()

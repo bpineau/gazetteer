@@ -29,7 +29,7 @@ func TestLoad(t *testing.T) {
 	}
 }
 
-// TestQuery_ACV_and_ORT pins Bourg-en-Bresse — Action Cœur de Ville
+// TestQuery_ACV_and_ORT pins Bourg-en-Bresse - Action Cœur de Ville
 // + ORT signatory, no PVD.
 func TestQuery_ACV_and_ORT(t *testing.T) {
 	t.Parallel()
@@ -61,7 +61,7 @@ func TestQuery_ACV_and_ORT(t *testing.T) {
 	}
 }
 
-// TestQuery_PVD_only pins Languidic — PVD with no ACV.
+// TestQuery_PVD_only pins Languidic - PVD with no ACV.
 func TestQuery_PVD_only(t *testing.T) {
 	t.Parallel()
 	l := gazetteer.Listing{INSEE: "56101"}
@@ -87,7 +87,7 @@ func TestQuery_PVD_only(t *testing.T) {
 // are not in the dataset).
 func TestQuery_UnknownCommune(t *testing.T) {
 	t.Parallel()
-	l := gazetteer.Listing{INSEE: "75056"} // Paris — not in any programme.
+	l := gazetteer.Listing{INSEE: "75056"} // Paris - not in any programme.
 	res, err := Query(context.Background(), Options{}, l)
 	if err != nil {
 		t.Fatalf("Query: %v", err)

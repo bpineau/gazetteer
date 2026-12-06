@@ -1,6 +1,6 @@
 // Package overview is the batch / commune-level counterpart to the per-address
 // gazetteer flow. Where gazetteer.Client.Collect answers "tell me everything
-// about this address", overview answers "give me one row per commune" — for
+// about this address", overview answers "give me one row per commune" - for
 // screening or ranking communes at scale.
 //
 // Build joins the embedded, commune-keyed sources offline (no network I/O) into
@@ -22,14 +22,14 @@
 // Decision-grade projections over a row live as methods so their rules
 // have one home: EffectivePriceEURM2 (small-unit median when its sample
 // clears the same floor PriceReliable applies, else all-unit),
-// EffectiveRentEURM2HC (market capped by encadrement — the legally
+// EffectiveRentEURM2HC (market capped by encadrement - the legally
 // chargeable rent), GrossYieldPct, and PriceReliable (thin-sample /
 // bimodality flag). Rank and filter on those, not on the raw fields.
 //
 // # Extending the row
 //
 // CommuneOverview is a fixed struct; to add your own column, join on the
-// INSEE key against any source's batch-read helper — Build itself is just
+// INSEE key against any source's batch-read helper - Build itself is just
 // that join:
 //
 //	chom, _ := chomage.Load(dataDir)

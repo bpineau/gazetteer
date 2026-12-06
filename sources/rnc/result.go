@@ -21,7 +21,7 @@ type MatchMethod string
 const (
 	// MatchGeoVoie is the primary path: the nearest copropriété of the
 	// listing's own commune within 60 m. The street is a confidence BOOSTER,
-	// not a requirement — a hit at 25 m or less whose street also agrees is
+	// not a requirement - a hit at 25 m or less whose street also agrees is
 	// ConfidenceHigh, anything else on this path is ConfidenceMedium. So the
 	// name promises more than the value guarantees: read Confidence and
 	// Evidence.MatchDistanceM, not this label, to tell the listing's own
@@ -44,7 +44,7 @@ const (
 // they return "" when the string is shorter than the canonical width.
 //
 // This is the key on which a robust building-level join is built (against DVF,
-// the cadastre source, or an auction fiche's parsed parcelles) — far more
+// the cadastre source, or an auction fiche's parsed parcelles) - far more
 // reliable than the geo+street match this Source performs internally.
 type Parcelle string
 
@@ -82,7 +82,7 @@ type Result struct {
 
 	// Attention is true when at least one Signal is present. It is a TRIAGE
 	// HINT ("worth checking the CCV / the annuaire before bidding"), NOT a
-	// verdict — a consumer (e.g. locador) can surface it per address the way
+	// verdict - a consumer (e.g. locador) can surface it per address the way
 	// it surfaces a rotten-zone flag.
 	Attention bool `json:"attention"`
 	// Signals lists the reasons behind Attention (stable snake_case keys):
@@ -91,13 +91,13 @@ type Result struct {
 	// behind each; the syndic_* signals fire only on a large copropriété.
 	Signals []string `json:"signals,omitempty"`
 
-	// Raw governance fields (verbatim, for display — do not over-interpret).
+	// Raw governance fields (verbatim, for display - do not over-interpret).
 	TypeSyndic    string `json:"type_syndic,omitempty"`     // professionnel | bénévole | "" (non connu)
 	MandatEnCours string `json:"mandat_en_cours,omitempty"` // verbatim status
 	MandatFin     string `json:"mandat_fin,omitempty"`      // last declared mandate end date (ISO), may be in the future
 	// CoproAidee reports an engaged ANAH subsidy since 2014. NOTE: since 2020
 	// this also counts MaPrimeRénov' Copropriété (mass energy-renovation aid
-	// open to healthy copropriétés), so it is no longer distress-specific —
+	// open to healthy copropriétés), so it is no longer distress-specific -
 	// treat it as a weak hint, not a difficulty marker.
 	CoproAidee bool `json:"copro_aidee,omitempty"`
 
@@ -109,7 +109,7 @@ type Result struct {
 	// Public-intervention programme perimeters (context, not a verdict).
 	CoproACV bool `json:"copro_acv,omitempty"` // Action cœur de ville
 	CoproPVD bool `json:"copro_pvd,omitempty"` // Petites villes de demain
-	CoproPDP bool `json:"copro_pdp,omitempty"` // "copro_dans_pdp" — the ANAH open-data notice does not expand PDP
+	CoproPDP bool `json:"copro_pdp,omitempty"` // "copro_dans_pdp" - the ANAH open-data notice does not expand PDP
 
 	// Context (lot counts).
 	LotsTotal          int    `json:"lots_total,omitempty"`          // total copropriété lots (count)

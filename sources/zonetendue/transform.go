@@ -33,7 +33,7 @@ var dateRE = regexp.MustCompile(`(\d{1,2})/(\d{1,2})/(\d{4})`)
 // Zonage TLV 2023;Zonage TLV post décret <date>. Only the post-décret column
 // (matched by its "Zonage TLV post" header prefix) drives the current tier;
 // the "Zonage TLV 2013" column drives the historical flag. Non-tendue
-// communes are dropped — absence from the compact file means non_tendue.
+// communes are dropped - absence from the compact file means non_tendue.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 	rc, err := raw.Open(rawCSVName)
 	if err != nil {

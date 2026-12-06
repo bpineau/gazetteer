@@ -62,7 +62,7 @@ func TestCategorize(t *testing.T) {
 		"Vents Cycloniques":                 "temp",
 		"Grêle":                             "",
 		"Secousse Sismique":                 "",
-		"Chocs Mécaniques liés à l'action des Vagues": "", // coastal — total only
+		"Chocs Mécaniques liés à l'action des Vagues": "", // coastal - total only
 		"Raz de Marée": "",
 	}
 	for in, want := range cases {

@@ -44,7 +44,7 @@ func TestQueryFromCoords(t *testing.T) {
 }
 
 // TestGeoportailLinksHonorCenter guards the Géoportail deep links: the SPA only
-// restores the center/zoom when permalink=yes is present — without it both the
+// restores the center/zoom when permalink=yes is present - without it both the
 // ortho and cadastre links open on the whole-France view (reported bug). The
 // ortho link must also actually select the orthophoto layer.
 func TestGeoportailLinksHonorCenter(t *testing.T) {

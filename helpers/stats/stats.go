@@ -48,7 +48,7 @@ func MedianInt(xs []int) int {
 }
 
 // Percentile returns the p-quantile (p in [0, 1], clamped) of a sorted
-// (ascending) slice with linear interpolation between adjacent values —
+// (ascending) slice with linear interpolation between adjacent values -
 // numpy's default method="linear". Returns 0 for an empty slice.
 //
 // The slice must already be sorted: callers typically compute several
@@ -85,7 +85,7 @@ func Round(v float64, decimals int) float64 {
 // values identical) nothing is flagged. vals is not mutated.
 //
 // The median convention here is the upper middle of the sorted values
-// (not the even-length mean) — the historical convention of the appraisal
+// (not the even-length mean) - the historical convention of the appraisal
 // synthesis kernel this helper was extracted from.
 func MADOutliers(vals []float64, zThreshold float64) []bool {
 	mask := make([]bool, len(vals))

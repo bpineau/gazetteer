@@ -9,7 +9,7 @@ import (
 )
 
 // BaseURL is the LocService tensiometre endpoint root. Variable (not
-// const) so tests can swap it with httptest.NewServer.URL — same
+// const) so tests can swap it with httptest.NewServer.URL - same
 // pattern as the other HTTP-backed Sources.
 var BaseURL = "https://www.locservice.fr/tensiometre"
 
@@ -21,7 +21,7 @@ var ErrInsufficientFilter = errors.New("locservice: insufficient filter inputs")
 // URLForINSEE builds the tensiometre page URL for the given INSEE and
 // optional logement keyword. `logement` is the LocService-side value
 // (empty for "all types", or one of "chambre", "studio", "T2", "T3",
-// "T4", "T5", "F3", "F4" — see NormalizeLogement for the "+" stripping
+// "T4", "T5", "F3", "F4" - see NormalizeLogement for the "+" stripping
 // rule).
 func URLForINSEE(insee, logement string) (string, error) {
 	if insee == "" {
@@ -38,7 +38,7 @@ func URLForINSEE(insee, logement string) (string, error) {
 
 // NormalizeLogement strips a trailing "+" from a logement label,
 // mimicking the LocService home-page JavaScript that does
-// `logement.replace('+',”)` before forming the URL.
+// `logement.replace("+", "")` before forming the URL.
 //
 // Returns the empty string unchanged.
 func NormalizeLogement(s string) string {
@@ -55,7 +55,7 @@ func NormalizeLogement(s string) string {
 // the LocService logement keyword.
 //
 // Returns the empty string ("Tous types") for unsupported combinations
-// — caller then issues the commune-wide call.
+// - caller then issues the commune-wide call.
 //
 // Conversion rules:
 //

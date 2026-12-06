@@ -7,7 +7,7 @@ import (
 
 // MustMarshal serialises v to JSON. Panics if json.Marshal reports an
 // error. Use only for inputs whose marshalability is a programmer
-// invariant — map/struct payloads with json tags, never user-supplied
+// invariant - map/struct payloads with json tags, never user-supplied
 // types or anything that contains channels, functions or recursive
 // graphs.
 func MustMarshal(v any) []byte {

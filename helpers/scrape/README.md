@@ -1,4 +1,4 @@
-# scrape — fetch + parse + decode in 5 lines
+# scrape - fetch + parse + decode in 5 lines
 
 A thin assembly on top of `helpers/httpx` and goquery. The default path
 is a fully-cached, rate-limited, snapshot-tapped HTML walker; the bricks
@@ -32,7 +32,7 @@ it.
   `AbsoluteURL` are exported; `Doer` is a one-method interface; the
   HandlerFunc receives both the parsed doc AND the raw bytes (for
   inline-JSON extractions goquery normalises away). Any of these can
-  be used in isolation — they don't depend on each other.
+  be used in isolation - they don't depend on each other.
 - **No site-specific logic.** The package knows nothing about
   Cloudflare, DataDome, French postcodes or pagination. Anti-bot
   detection lives in the sibling `helpers/scrape/antibot` package;
@@ -117,7 +117,7 @@ walker.Walk(ctx, "/listing", nil, func(_ context.Context, doc *goquery.Document,
 ```
 
 The "not-found heuristic" stays site-specific (it's a check on the body
-shape) — that's what `Walker.Get` returning the raw bytes is for. The
+shape) - that's what `Walker.Get` returning the raw bytes is for. The
 generic plumbing drops from ~25 LOC per adapter to 0.
 
 ## When to reach down a layer

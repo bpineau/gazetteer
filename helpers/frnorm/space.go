@@ -2,9 +2,9 @@ package frnorm
 
 import "strings"
 
-// NormaliseSpace collapses any run of whitespace — including ASCII
+// NormaliseSpace collapses any run of whitespace - including ASCII
 // space, tab, newline, carriage-return and Unicode non-breaking space
-// (U+00A0) — into a single ASCII space, then trims the result.
+// (U+00A0) - into a single ASCII space, then trims the result.
 //
 // The function is pure, allocation-bounded and safe for concurrent use.
 func NormaliseSpace(s string) string {

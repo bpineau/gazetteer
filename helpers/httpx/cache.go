@@ -348,7 +348,7 @@ func (t *cacheTransport) pathsFor(hash string) (meta, body string) {
 }
 
 // readEntry loads a cache entry. Returns (nil,nil,false) on any error or
-// missing file — callers treat that as a cache miss.
+// missing file - callers treat that as a cache miss.
 func (t *cacheTransport) readEntry(metaPath, bodyPath string) (*cacheMeta, []byte, bool) {
 	mb, err := os.ReadFile(metaPath) //nolint:gosec // metaPath/bodyPath derived from a SHA-256 hash of the request; not user-supplied
 	if err != nil {

@@ -14,7 +14,7 @@ import (
 
 // BatiFeatureCollection is the GeoJSON envelope of the per-commune
 // PCI building dump. The upstream serves it as
-// `application/vnd.geo+json`, gzipped — Go's net/http transparently
+// `application/vnd.geo+json`, gzipped - Go's net/http transparently
 // decodes the body so the parser sees raw JSON.
 type BatiFeatureCollection struct {
 	Features []BatiFeature `json:"features"`
@@ -41,7 +41,7 @@ func ParseBatiFeatureCollection(body []byte) (*BatiFeatureCollection, error) {
 
 // LoadBatiPolygons decodes the dump body into the cache-ready
 // BatiPolygon slice. Each entry carries the typed MultiPolygon, its
-// pre-computed centroid, and its planar area — so the per-parcel
+// pre-computed centroid, and its planar area - so the per-parcel
 // filter doesn't repeatedly decode + project the same polygons on
 // subsequent Query calls hitting the same INSEE. Features whose
 // geometry is missing or malformed are silently skipped (the dump
@@ -142,7 +142,7 @@ func (s *Source) resolveBatiPolygons(ctx context.Context, insee string) (polys [
 		cache = s.defaultCache
 	}
 	if hit, ok := cache.Get(insee); ok {
-		// Raw count is not persisted on the cache — we only know the
+		// Raw count is not persisted on the cache - we only know the
 		// *filtered* count post-load. Surface the cached slice length
 		// as a reasonable approximation (every cached entry is one
 		// well-formed building).
@@ -196,7 +196,7 @@ func sharedFetchContext(ctx context.Context, fallback time.Duration) (context.Co
 }
 
 // filterBatiInParcel walks `polys` and keeps the ones with at least one part
-// inside `parcel`, returning them (typically far fewer than `polys` — the dump
+// inside `parcel`, returning them (typically far fewer than `polys` - the dump
 // holds every building on the commune) and the total area of the parts that
 // are actually inside.
 //
@@ -222,7 +222,7 @@ func filterBatiInParcel(polys []BatiPolygon, parcel geopoly.MultiPolygon) ([]Bat
 	return out, areaM2
 }
 
-// errBatiSkipped is sentinelled to nil — the bâti path NEVER returns
+// errBatiSkipped is sentinelled to nil - the bâti path NEVER returns
 // an error to the caller; it stamps Evidence.BatiError instead. This
 // var is retained as a compile-time guard against accidental error
 // propagation from a future refactor of the bâti pipeline.

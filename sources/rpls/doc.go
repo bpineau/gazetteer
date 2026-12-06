@@ -6,13 +6,13 @@
 // The signal matters for a rental investor because the SRU rate is a
 // strong proxy for the social mix of a commune's housing stock:
 //
-//   - Very low (<3 %) communes are rural or upscale residential — most
+//   - Very low (<3 %) communes are rural or upscale residential - most
 //     never reached the SRU obligation threshold.
-//   - The 3–15 % band is the bulk of urban France: balanced mix.
-//   - 15–30 % communes carry a strong public-housing presence; tenant
+//   - The 3-15 % band is the bulk of urban France: balanced mix.
+//   - 15-30 % communes carry a strong public-housing presence; tenant
 //     turnover and rent ceilings differ from the private-market norm.
 //   - 30 %+ is the territory where mono-locatif HLM dynamics dominate
-//     (Sevran, La Courneuve, Aulnay…) — strong distress signal when
+//     (Sevran, La Courneuve, Aulnay…) - strong distress signal when
 //     compounded with high delinquance and low IPS.
 //
 // Granularity is the commune (5-digit INSEE). The dataset does NOT
@@ -28,7 +28,7 @@
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
 //
-// Property type is irrelevant — the SRU rate is a commune-wide attribute.
+// Property type is irrelevant - the SRU rate is a commune-wide attribute.
 //
 // Upstream data: data.gouv.fr "Taux de logements sociaux dans les
 // Communes" (dataset ressource r/b0d30277-3a14-4673-a988-2fa6c11e030c,
@@ -37,7 +37,7 @@
 // `gazetteer refresh --go-embed-update rpls`, which downloads the
 // latest CSV and rebuilds the table via the transform pipeline.
 //
-// Tier thresholds — calibrated against the 2024 distribution:
+// Tier thresholds - calibrated against the 2024 distribution:
 //
 //   - rural    : rate <  3 %  (≈ 63 % of communes)
 //   - mixte    : rate ∈ [3, 15)   (≈ 28 %)
@@ -50,7 +50,7 @@
 //   - fort          → mixed, watch QPV + revenu + delinquance
 //   - satured       → strong distress signal; compose with delinquance + filosofi
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := rpls.NewSource(rpls.Options{})
@@ -73,7 +73,7 @@ const (
 )
 
 // Tier is a coarse, distribution-relative bucket on the SRU rate.
-// Informative only — never folded into a score by this Source.
+// Informative only - never folded into a score by this Source.
 type Tier string
 
 const (

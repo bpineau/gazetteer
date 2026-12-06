@@ -67,7 +67,7 @@ func TestRateWindow_TripsOnRatioAboveThreshold(t *testing.T) {
 	}
 }
 
-// 30 % errors must NOT trip, even on a large sample count — exactly
+// 30 % errors must NOT trip, even on a large sample count - exactly
 // at the reset threshold, well below the 50 % trip ratio.
 func TestRateWindow_DoesNotTripAtThirtyPercent(t *testing.T) {
 	ResetCircuitTripCountersForTest()
@@ -102,7 +102,7 @@ func TestRateWindow_DoesNotTripAtThirtyPercent(t *testing.T) {
 }
 
 // The absolute-error fallback must fire before the window holds
-// MinSamples observations — a burst of 10 errors on the very first
+// MinSamples observations - a burst of 10 errors on the very first
 // requests must trip even though the ratio rule is dormant.
 func TestRateWindow_AbsoluteFallbackFires(t *testing.T) {
 	ResetCircuitTripCountersForTest()
@@ -183,7 +183,7 @@ func TestRateWindow_AutoResetAfterCleanWindow(t *testing.T) {
 }
 
 // AllowReset = false (default) keeps the flag latched even when the
-// window goes clean — quota-style breakers must NOT auto-recover.
+// window goes clean - quota-style breakers must NOT auto-recover.
 func TestRateWindow_NoAutoResetWhenAllowResetFalse(t *testing.T) {
 	ResetCircuitTripCountersForTest()
 	ResetCircuitStateRegistryForTest()
@@ -267,14 +267,14 @@ func TestRateWindow_NilSafe(t *testing.T) {
 		t.Fatalf("nil snapshot must be zero, got %d/%d/%f", ok, e, r)
 	}
 
-	// NewRateWindow with nil Flag must return nil — also no-op.
+	// NewRateWindow with nil Flag must return nil - also no-op.
 	rw = NewRateWindow(RateWindowOptions{Flag: nil})
 	if rw != nil {
 		t.Fatalf("NewRateWindow(nil flag) must return nil, got %+v", rw)
 	}
 }
 
-// Old buckets must roll off — observing 60 errors at t0 followed by a
+// Old buckets must roll off - observing 60 errors at t0 followed by a
 // 30-minute jump must yield an empty window snapshot (all old buckets
 // fall outside the live span) and a fresh 5 OK calls must not trip.
 func TestRateWindow_BucketsRollOff(t *testing.T) {

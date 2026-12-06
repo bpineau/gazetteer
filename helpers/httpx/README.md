@@ -1,10 +1,10 @@
-# httpx — opinionated, layered HTTP client
+# httpx - opinionated, layered HTTP client
 
 The single shared HTTP client for every outbound call in the project. A
 composite `http.RoundTripper` stacks per-host token-bucket rate-limiting,
 exponential-backoff retries that honour `Retry-After`, an on-disk
 persistent cache with ETag / Last-Modified revalidation, and a raw
-request/response snapshot tap — all behind a small, opinionated `Options`
+request/response snapshot tap - all behind a small, opinionated `Options`
 struct.
 
 ```
@@ -24,7 +24,7 @@ struct.
 
 Without a shared HTTP client, every scraper ends up wiring its own
 `*http.Client` with its own retry loop, its own UA, its own polite
-per-host rate-limit estimate, its own debug snapshot scheme — and the
+per-host rate-limit estimate, its own debug snapshot scheme - and the
 copies drift: a fix in one parser regresses in another. `httpx` is the
 one place those layers live; every consumer embeds it.
 
@@ -81,7 +81,7 @@ one place those layers live; every consumer embeds it.
 - **Context is canonical.** Every public function takes
   `context.Context` first. Snapshot scope, run-id scope and
   cache-bypass are all set via `context.WithValue` helpers
-  (`WithSnapshot`, `WithRunID`, `WithBypassCache`) — composable across
+  (`WithSnapshot`, `WithRunID`, `WithBypassCache`) - composable across
   middleware boundaries.
 
 ## Quick start
@@ -112,7 +112,7 @@ For a colly Collector:
 ```go
 collector := colly.NewCollector()
 collector.WithTransport(cli.Transport())
-// IMPORTANT: also disable colly's own LimitRule — httpx is already
+// IMPORTANT: also disable colly's own LimitRule - httpx is already
 // rate-limiting per host.
 ```
 
@@ -127,14 +127,14 @@ godoc-rendered surface. The headline types and functions:
 - `(*Client) Download(ctx, url, dest, DownloadOptions) (DownloadResult, error)`
 - `(*Client) PruneCache(PruneOptions) (PruneStats, error)`: explicit,
   never-automatic disk-cache pruning (`ErrCacheDisabled` without a cache dir)
-- `(*Client) Transport() http.RoundTripper` — for colly / custom callers
-- `(*Client) HTTPClient() *http.Client` — escape hatch for multipart, etc.
+- `(*Client) Transport() http.RoundTripper` - for colly / custom callers
+- `(*Client) HTTPClient() *http.Client` - escape hatch for multipart, etc.
 - `type Options struct { … }` and `type HostOptions struct { … }`
 - `*ErrHTTP`, `*ErrTransport`, `*ErrTooManyRetries` (use `errors.As`)
 - Context helpers: `WithSource`, `WithRunID`, `WithSnapshot`, `WithBypassCache`
   (and the matching `*FromContext` getters)
 
-The `Default*` constants document the defaults verbatim — read them as
+The `Default*` constants document the defaults verbatim - read them as
 the spec rather than reading the resolver.
 
 ## When to reach down a layer
@@ -155,12 +155,12 @@ the spec rather than reading the resolver.
   `<dir>/<source>/<runID>/...` using the source/run from the same
   context.
 - **Multipart POST or anything else `GetBytes`/`Download` doesn't
-  cover.** Call `cli.HTTPClient().Do(req)` — you keep the composite
+  cover.** Call `cli.HTTPClient().Do(req)` - you keep the composite
   transport (rate-limit, retry, cache, snapshot all still apply).
 
 ## Status
 
 Stable. ~600 LOC production code + ~1100 LOC tests. The `Default*`
-constants document the on-the-wire behaviour — read them as the spec
+constants document the on-the-wire behaviour - read them as the spec
 rather than reading the resolver. Symbols may be added but not renamed
 or removed without a deprecation cycle.

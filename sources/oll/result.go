@@ -75,7 +75,7 @@ type Result struct {
 	// empty otherwise.
 	Confidence string `json:"confidence,omitempty"`
 
-	// Evidence captures reproducibility metadata. Sidecar — not wire data.
+	// Evidence captures reproducibility metadata. Sidecar - not wire data.
 	Evidence Evidence `json:"-"`
 }
 
@@ -125,16 +125,16 @@ func (r *Result) IsEmpty() bool {
 }
 
 // RentEstimate satisfies appraisal.RentEstimator. OLL is an observed market
-// rent (not a legal cap), so it carries no Bracket — it contributes a
+// rent (not a legal cap), so it carries no Bracket - it contributes a
 // representative market reading to the consolidated synthesis.
 //
 // Basis: OLL publishes the median rent HORS CHARGES per m² of habitable surface
 // (the OLL methodology's headline indicator), the same basis as encadrement
-// (loyer de référence HC) and as carteloyers once it applies its CC→HC factor —
+// (loyer de référence HC) and as carteloyers once it applies its CC→HC factor -
 // so the three blend into appraisal.RentValue on a single hors-charges basis.
-// It prefers the relet ("emménagés récents") median when available — the level
+// It prefers the relet ("emménagés récents") median when available - the level
 // a landlord re-lets at, which is what an investor sizing a new lease cares
-// about — and falls back to the all-tenancies median otherwise.
+// about - and falls back to the all-tenancies median otherwise.
 func (r *Result) RentEstimate() appraisal.RentEstimate {
 	if r == nil || r.ObservedMedianEURPerM2 <= 0 {
 		return appraisal.RentEstimate{}

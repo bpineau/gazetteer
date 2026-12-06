@@ -8,12 +8,12 @@ import "errors"
 var (
 	// ErrInsufficientInputs signals that the Listing lacks data the
 	// Source needs to run (e.g. no surface_m2 for a price/m² source).
-	// Treated as a transient blocker by stateful callers — retried when
+	// Treated as a transient blocker by stateful callers - retried when
 	// the input set changes.
 	ErrInsufficientInputs = errors.New("gazetteer: insufficient inputs")
 
 	// ErrAddressNotFound signals that Normalize could not resolve a
-	// free-text address to a real location — the geocoder returned no
+	// free-text address to a real location - the geocoder returned no
 	// feature, or the only candidate was outside the input zip's
 	// département. Consumers (e.g. an HTTP layer mapping to 404) classify
 	// with errors.Is(err, gazetteer.ErrAddressNotFound) instead of
@@ -24,7 +24,7 @@ var (
 
 	// ErrUnsupportedPropertyType signals that the Source cannot reason
 	// about Listing.PropertyType (e.g. DVF on parking lots). Stable
-	// given the same property_type — callers may record a sentinel.
+	// given the same property_type - callers may record a sentinel.
 	ErrUnsupportedPropertyType = errors.New("gazetteer: unsupported property type")
 
 	// ErrAntiBot signals an anti-bot interstitial (DataDome, captcha,
@@ -49,7 +49,7 @@ var (
 
 	// ErrSourceCircuitTripped is the canonical sentinel signalling that a
 	// Source has aborted further work because its embedded circuit
-	// breaker is open for the rest of this process — typically after a
+	// breaker is open for the rest of this process - typically after a
 	// streak of consecutive transport / 429 / antibot failures crossed
 	// the per-Source threshold.
 	//
@@ -71,7 +71,7 @@ var (
 // ErrSourceCircuitTripped (cross-source).
 //
 // Sources typically build a singleton with NewCircuitTrippedError in
-// their package init and return that pointer from Query — errors.Is on
+// their package init and return that pointer from Query - errors.Is on
 // the per-source sentinel then matches by pointer identity.
 type CircuitTrippedError struct {
 	// Source is the gazetteer.Source.Name() of the originating source
@@ -90,7 +90,7 @@ func NewCircuitTrippedError(source string) *CircuitTrippedError {
 }
 
 // Error implements error. The format mirrors the original per-source
-// messages preserved across the migration to the canonical sentinel —
+// messages preserved across the migration to the canonical sentinel -
 // log-pinning callers and dashboard regexes stay valid.
 func (e *CircuitTrippedError) Error() string {
 	return e.Source + ": upstream circuit tripped, skipping for the rest of this run"

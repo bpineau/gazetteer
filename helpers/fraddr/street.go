@@ -136,7 +136,7 @@ func StreetOf(addr string) Street {
 	name := make([]string, 0, len(words))
 	for _, w := range words {
 		w = strings.Trim(w, ".")
-		for part := range strings.FieldsFuncSeq(w, func(r rune) bool { return r == '-' || r == '\'' || r == '’' }) {
+		for part := range strings.FieldsFuncSeq(w, func(r rune) bool { return r == '-' || r == '\'' || r == '\u2019' }) {
 			switch part {
 			case "st":
 				part = "saint"

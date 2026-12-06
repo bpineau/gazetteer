@@ -14,7 +14,7 @@ import (
 
 // TestNewDefault_Smoke verifies the factory returns a non-nil Client
 // wired with every stable in-tree Source. Network failures don't
-// fail the test — we only check the wiring shape via a Collect on
+// fail the test - we only check the wiring shape via a Collect on
 // an empty Listing, which produces a Dossier whose Results map
 // contains one entry per registered Source.
 func TestNewDefault_Smoke(t *testing.T) {
@@ -26,7 +26,7 @@ func TestNewDefault_Smoke(t *testing.T) {
 	if client == nil {
 		t.Fatal("NewDefault returned nil Client")
 	}
-	// Collect with no inputs — every source should either return
+	// Collect with no inputs - every source should either return
 	// ErrInsufficientInputs or ErrUnsupportedPropertyType, surfaced
 	// as SkippedPrereq Status. Either way the Results map MUST
 	// contain one entry per Source.
@@ -39,14 +39,14 @@ func TestNewDefault_Smoke(t *testing.T) {
 	}
 	for _, name := range wantSources {
 		if _, ok := d.Results[name]; !ok {
-			t.Errorf("Results[%q] missing — factory did not wire it", name)
+			t.Errorf("Results[%q] missing - factory did not wire it", name)
 		}
 	}
 }
 
 // TestNewDefault_Exclude verifies Options.Exclude prunes the named Sources
 // from the default roster (a deny-list) while leaving the rest wired. This is
-// the contract consumers rely on to drop Sources they never consume — e.g.
+// the contract consumers rely on to drop Sources they never consume - e.g.
 // locador excludes bdnb so its zone report doesn't pay the live BDNB API.
 func TestNewDefault_Exclude(t *testing.T) {
 	t.Parallel()
@@ -56,12 +56,12 @@ func TestNewDefault_Exclude(t *testing.T) {
 	}
 	d := client.Collect(context.Background(), gazetteer.Listing{})
 	if _, ok := d.Results["bdnb"]; ok {
-		t.Error("Results[\"bdnb\"] present — Exclude did not drop it from the roster")
+		t.Error("Results[\"bdnb\"] present - Exclude did not drop it from the roster")
 	}
 	// An unrelated default Source must still be wired (Exclude is a deny-list,
 	// not an allow-list; unknown names are ignored).
 	if _, ok := d.Results["dvf"]; !ok {
-		t.Error("Results[\"dvf\"] missing — Exclude over-pruned the roster")
+		t.Error("Results[\"dvf\"] missing - Exclude over-pruned the roster")
 	}
 }
 

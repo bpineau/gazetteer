@@ -1,4 +1,4 @@
-# fallback — typed ladder of strategies
+# fallback - typed ladder of strategies
 
 A tiny, observable orchestrator for the "try strategy A, then B, then C,
 return the first usable answer" pattern. ~150 LOC of production code,
@@ -107,7 +107,7 @@ options:
    neighbourhood → department) follow this pattern.
 
 The package deliberately does not provide generics on `Output`. The
-canonical address-shape is the friction point worth solving — the rest
+canonical address-shape is the friction point worth solving - the rest
 is a 5-line adapter and the slog observability stays free.
 
 ## Observability contract

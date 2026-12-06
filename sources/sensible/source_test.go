@@ -72,7 +72,7 @@ func TestNearbyZone(t *testing.T) {
 func TestFarFromEverything(t *testing.T) {
 	idx := NewIndexForTest(map[string]geopoly.MultiPolygon{"Zone Test": square(48.94, 2.52)})
 	r, err := NewSource(Options{Index: idx}).QueryResult(context.Background(),
-		gazetteer.Listing{Lat: ptr(45.76), Lon: ptr(4.83)}) // Lyon — but curated circles are all IDF too
+		gazetteer.Listing{Lat: ptr(45.76), Lon: ptr(4.83)}) // Lyon - but curated circles are all IDF too
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,10 +82,10 @@ func TestFarFromEverything(t *testing.T) {
 }
 
 // The curated ORCOD-IN circles apply even with an Index carrying no QRR
-// polygon — the overlay lives in code, not in the artifact.
+// polygon - the overlay lives in code, not in the artifact.
 func TestCuratedCircleHit(t *testing.T) {
 	idx := NewIndexForTest(nil)
-	// Allée du Chêne Pointu, Clichy-sous-Bois — inside the Bas Clichy circle.
+	// Allée du Chêne Pointu, Clichy-sous-Bois - inside the Bas Clichy circle.
 	r, err := NewSource(Options{Index: idx}).QueryResult(context.Background(),
 		gazetteer.Listing{Lat: ptr(48.9023), Lon: ptr(2.5457)})
 	if err != nil {
@@ -99,7 +99,7 @@ func TestCuratedCircleHit(t *testing.T) {
 	}
 }
 
-// Embedded-artifact smoke test: the canonical examples must resolve — Les
+// Embedded-artifact smoke test: the canonical examples must resolve - Les
 // Beaudottes (Sevran) inside its QRR, Notre-Dame de Paris inside nothing.
 func TestEmbeddedArtifactKnownPoints(t *testing.T) {
 	idx, err := Load("-")
@@ -127,7 +127,7 @@ func TestEmbeddedArtifactKnownPoints(t *testing.T) {
 	}
 
 	// Les 4000 (mail Maurice de Fontenay) sit OUTSIDE the La Courneuve QRR
-	// (which covers Quatre-Routes) — the curated circle must catch them.
+	// (which covers Quatre-Routes) - the curated circle must catch them.
 	in, _ = idx.resolve(48.9284, 2.3785)
 	found = false
 	for _, z := range in {

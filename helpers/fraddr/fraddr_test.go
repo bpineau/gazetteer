@@ -117,7 +117,7 @@ func TestParse_EmbeddedHouseNumberAnchor(t *testing.T) {
 			"À l'angle du 46 à 52 av. de Stalingrad",
 			// "46-52" range collapses to "46" via extractLeadingNumber's
 			// digits-only run; subsequent "a" / "52" tokens drop because
-			// they are not street-type and end up in StreetTokens — but
+			// they are not street-type and end up in StreetTokens - but
 			// "a" is short and "52" is numeric, so they pass through.
 			// We assert the canonical Number is "46" and the pattern
 			// retains the discriminating tokens.
@@ -130,13 +130,13 @@ func TestParse_EmbeddedHouseNumberAnchor(t *testing.T) {
 		// fallback.
 		{"1 bis rue X", "bis X", "1"},
 		{"12 ter avenue Y", "ter Y", "12"},
-		// Preposition before digit — Parse must re-anchor at the digit
+		// Preposition before digit - Parse must re-anchor at the digit
 		// thanks to the embedded "<n> <street-type>" scan. "ave" is not
 		// listed in streetTypeTokens (only "av"/"avenue") so it remains
 		// in the tokens; the meaningful assertion is that Number=12 and
 		// the prefix "A" is dropped.
 		{"À 12 ave Z", "ave Z", "12"},
-		// Lot prefix — embedded "12 rue W" wins over "Lot 5".
+		// Lot prefix - embedded "12 rue W" wins over "Lot 5".
 		{"Lot 5 - 12 rue W", "W", "12"},
 	}
 	for _, tc := range tests {

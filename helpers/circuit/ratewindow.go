@@ -19,7 +19,7 @@ import (
 //   - The window is split into fixed-size buckets (default: 10 buckets
 //     of 30 s = 5 min window). Each bucket stores (ok, err) counters.
 //   - Observe(err) bumps the current bucket. The bucket is selected by
-//     `(now.Unix() / bucketSeconds) % numBuckets` and rotated lazily —
+//     `(now.Unix() / bucketSeconds) % numBuckets` and rotated lazily -
 //     when a bucket's epoch advances we reset its counters before
 //     incrementing.
 //   - On every Observe, the window totals are summed across all buckets.
@@ -33,7 +33,7 @@ import (
 //     ResetErrorRatio across the full window) flips the flag back to
 //     false. ResetErrorRatio defaults to 30 %. Reset is opt-in because
 //     quota-style breakers (BDNB, ADEME) must stay tripped for the
-//     rest of the run — only transient-transport breakers want auto-
+//     rest of the run - only transient-transport breakers want auto-
 //     recovery.
 //
 // # Wiring
@@ -41,14 +41,14 @@ import (
 //   - HTTPFetcher consumes a RateWindow via HTTPFetcherOptions.RateWindow.
 //     Every Fetch call feeds the window: 2xx → Observe(nil), transport /
 //     deadline failure → Observe(theErr). Non-transport errors (4xx,
-//     5xx without transport shape) are ignored — they're application
+//     5xx without transport shape) are ignored - they're application
 //     signals, not infrastructure failures.
 //   - A caller using TransportCircuit (or any custom path) can drive a
 //     RateWindow directly: construct one sharing the same *atomic.Bool
 //     flag and call its Observe alongside the TransportCircuit's, since
 //     both classify err the same way.
 //
-// The breaker pointer (*atomic.Bool) is shared with HTTPFetcher — the
+// The breaker pointer (*atomic.Bool) is shared with HTTPFetcher - the
 // rate-window flips the same flag the consecutive-streak counter does.
 // Callers check `flag.Load()` once on the hot path; the rate-window's
 // machinery is invisible from the outside.
@@ -173,7 +173,7 @@ type RateWindowOptions struct {
 }
 
 // NewRateWindow constructs a RateWindow with the given options. A nil
-// Flag yields a nil RateWindow — the no-op shape, safe to call
+// Flag yields a nil RateWindow - the no-op shape, safe to call
 // Observe / Tripped on without crashing.
 func NewRateWindow(opts RateWindowOptions) *RateWindow {
 	if opts.Flag == nil {
@@ -232,7 +232,7 @@ func NewRateWindow(opts RateWindowOptions) *RateWindow {
 	}
 	// Register the source so SnapshotCircuitStates surfaces a gauge
 	// even if the same flag is not yet wired into HTTPFetcher /
-	// TransportCircuit. Idempotent — last writer wins.
+	// TransportCircuit. Idempotent - last writer wins.
 	registerCircuitState(opts.Source, opts.Flag)
 	return rw
 }
@@ -244,14 +244,14 @@ func NewRateWindow(opts RateWindowOptions) *RateWindow {
 //
 // After incrementing, the window's totals are recomputed and the trip
 // rule (and reset rule, if AllowReset) is evaluated. Safe to call on a
-// nil receiver — the call is a no-op (zero-flag breaker shape).
+// nil receiver - the call is a no-op (zero-flag breaker shape).
 func (r *RateWindow) Observe(err error) {
 	if r == nil || r.flag == nil {
 		return
 	}
 	// Classify the error. Non-transport errors are ignored entirely:
 	// they do NOT advance the ok counter either, since a 404 is not
-	// a signal of upstream health — it's a "no data" signal.
+	// a signal of upstream health - it's a "no data" signal.
 	isErr := err != nil && isTransportOrDeadlineErr(err)
 	if err != nil && !isErr {
 		return

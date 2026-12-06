@@ -28,7 +28,7 @@ type Tier struct {
 
 	// SkipOn is checked AFTER Try returns successfully. If SkipOn
 	// returns true the tier is treated as a soft miss and the runner
-	// moves on. SkipOn may be nil — equivalent to "any successful
+	// moves on. SkipOn may be nil - equivalent to "any successful
 	// output is acceptable".
 	SkipOn func(out Output) bool
 }
@@ -36,7 +36,7 @@ type Tier struct {
 // Input is the canonical address-shaped input shared by every ladder.
 // Tier-specific extras (cadastral section, INSEE code, geocoder result)
 // must be captured by closures at ladder-construction time, not added
-// to this struct — Walk is purely an orchestration helper.
+// to this struct - Walk is purely an orchestration helper.
 type Input struct {
 	Address string
 	City    string
@@ -69,7 +69,7 @@ type Output struct {
 
 	// PartialErr conveys soft errors (e.g. retry-budget reached on a
 	// secondary commune in a fan-out tier) that did NOT prevent the
-	// tier from returning a usable Output. Non-fatal — the runner
+	// tier from returning a usable Output. Non-fatal - the runner
 	// preserves it.
 	PartialErr error
 }
@@ -139,7 +139,7 @@ func Walk(ctx context.Context, logger *slog.Logger, ladder []Tier, in Input) (Ou
 			continue
 		}
 
-		// Success — stamp the source with the winning tier's name and
+		// Success - stamp the source with the winning tier's name and
 		// return.
 		out.Source = t.Name
 		logger.Debug("enrich.fallback.tier",

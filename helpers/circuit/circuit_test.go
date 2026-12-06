@@ -208,7 +208,7 @@ func TestHTTPFetcher_QuotaTripped_NotFlippedOnHealthy(t *testing.T) {
 }
 
 // N consecutive context-deadline failures must trip the circuit. We
-// simulate a hanging upstream and a tight per-request context — each
+// simulate a hanging upstream and a tight per-request context - each
 // Fetch returns context.DeadlineExceeded (wrapped in *ErrTransport via
 // httpx). Threshold = 3, so call 3 must flip the atomic.
 func TestHTTPFetcher_CircuitTripped_AfterNConsecutiveTransportErrors(t *testing.T) {
@@ -243,7 +243,7 @@ func TestHTTPFetcher_CircuitTripped_AfterNConsecutiveTransportErrors(t *testing.
 	}
 }
 
-// A 2xx between failures must reset the counter — 2 fail + 1 success +
+// A 2xx between failures must reset the counter - 2 fail + 1 success +
 // 2 fail = no trip (we never reach 3 in a row).
 func TestHTTPFetcher_CircuitTripped_ResetsOnSuccess(t *testing.T) {
 	var (
@@ -316,7 +316,7 @@ func TestHTTPFetcher_CircuitTripped_DisabledWhenThresholdZero(t *testing.T) {
 }
 
 // The process-wide trip counter must increment exactly once per
-// false→true flip of the shared atomic — not on every subsequent Fetch
+// false→true flip of the shared atomic - not on every subsequent Fetch
 // that observes the already-tripped flag. The metrics handler exposes
 // this counter as a Prometheus counter labelled by source, so
 // it must reflect "number of flips" semantics.
@@ -353,7 +353,7 @@ func TestHTTPFetcher_CircuitTripCounter_BumpsOnce(t *testing.T) {
 // The live-state snapshot reads each registered source's *atomic.Bool
 // at call time, so flipping the flag changes the next snapshot reading
 // without re-registering. Empty registry (no NewHTTPFetcher ever
-// constructed with a circuit pointer) must return zero samples — the
+// constructed with a circuit pointer) must return zero samples - the
 // /metrics handler relies on that to stay zero-noise on a serve
 // process that doesn't run enrichers.
 func TestHTTPFetcher_CircuitStateSnapshot(t *testing.T) {
@@ -383,7 +383,7 @@ func TestHTTPFetcher_CircuitStateSnapshot(t *testing.T) {
 		t.Errorf("clean atomics must yield Tripped=false, got %+v", snap)
 	}
 
-	// Flip the BDNB flag — next snapshot must observe the live change
+	// Flip the BDNB flag - next snapshot must observe the live change
 	// without any re-registration call.
 	bdnbFlag.Store(true)
 	snap = SnapshotCircuitStates()
@@ -427,7 +427,7 @@ func (s *stubRoundTripper) RoundTrip(_ *http.Request) (*http.Response, error) {
 // classified as a transport error so the circuit trips after
 // MaxConsecutiveTransportErrors. Before the fix, http2.StreamError
 // was neither *net.OpError nor net.Error, so isTransportOrDeadlineErr
-// returned false and the circuit never tripped — exactly the
+// returned false and the circuit never tripped - exactly the
 // retry-storm observed live against georisques.gouv.fr.
 func TestHTTPFetcher_CircuitTripped_OnHTTP2StreamError(t *testing.T) {
 	ResetCircuitTripCountersForTest()
@@ -465,7 +465,7 @@ func TestHTTPFetcher_CircuitTripped_OnHTTP2StreamError(t *testing.T) {
 	}
 }
 
-// Same as above but with the retry layer enabled — verifies that the
+// Same as above but with the retry layer enabled - verifies that the
 // http2.StreamError wrapped in *url.Error / *ErrTooManyRetries /
 // *ErrTransport still classifies as transport so the circuit trips
 // after the retry budget is exhausted on each Fetch.
@@ -534,7 +534,7 @@ func TestTransportCircuit_TripsOnConsecutiveErrors(t *testing.T) {
 	flag := &atomic.Bool{}
 	tc := NewTransportCircuit("tcsource", 3, flag, nil)
 
-	// 2 transport errors — below threshold.
+	// 2 transport errors - below threshold.
 	tc.Observe(context.DeadlineExceeded)
 	tc.Observe(&httpx.ErrTransport{URL: "https://x", Err: errors.New("connection reset")})
 	if tc.Tripped() {
@@ -627,7 +627,7 @@ func TestTransportCircuit_TripsOnConsecutive429(t *testing.T) {
 	}
 }
 
-// A 2xx between 429s must reset the 429 streak — the breaker must NOT
+// A 2xx between 429s must reset the 429 streak - the breaker must NOT
 // fire when 429s are interleaved with successful responses, only when
 // the streak is sustained.
 func TestTransportCircuit_Reset429StreakOnSuccess(t *testing.T) {
@@ -649,7 +649,7 @@ func TestTransportCircuit_Reset429StreakOnSuccess(t *testing.T) {
 	}
 }
 
-// SetMax429(0) keeps the 429 tracker disabled — a flood of 429s must
+// SetMax429(0) keeps the 429 tracker disabled - a flood of 429s must
 // not flip the flag. This is the back-compat path for callers that
 // only want the transport-error breaker.
 func TestTransportCircuit_NoTripOn429WhenDisabled(t *testing.T) {
@@ -701,7 +701,7 @@ func TestHTTPFetcher_QuotaTripped_RequiresMaxConsecutive429(t *testing.T) {
 }
 
 // A run of non-transient 4xx / 5xx responses (404, 410, 500) must NOT
-// trip the circuit breaker — the classifier only flips on transport /
+// trip the circuit breaker - the classifier only flips on transport /
 // deadline errors and on the explicit quota signals (429 +
 // x-quota-remaining:0). Tested empirically with a sequence of 10 GETs
 // per status code; the breaker must stay closed and the underlying
@@ -738,7 +738,7 @@ func TestHTTPFetcher_CircuitDoesNotTripOn4xxSequence(t *testing.T) {
 					t.Fatalf("call %d: expected error on %d, got nil", i, status)
 				}
 				// The 4xx/5xx error must still bubble up as *httpx.ErrHTTP
-				// — callers handle 404 as a "no upstream data" signal.
+				// - callers handle 404 as a "no upstream data" signal.
 				var herr *httpx.ErrHTTP
 				if !errors.As(err, &herr) {
 					t.Errorf("call %d: err %v does not wrap *httpx.ErrHTTP", i, err)
@@ -755,7 +755,7 @@ func TestHTTPFetcher_CircuitDoesNotTripOn4xxSequence(t *testing.T) {
 	}
 }
 
-// A 2xx between 429s resets the streak — three 429s separated by 2xx
+// A 2xx between 429s resets the streak - three 429s separated by 2xx
 // must not flip the flag (only a sustained run does).
 func TestHTTPFetcher_QuotaTripped_429StreakResetsOn2xx(t *testing.T) {
 	var (

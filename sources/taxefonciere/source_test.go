@@ -118,7 +118,7 @@ func TestQuery_NoneFound(t *testing.T) {
 		t.Skip("99999 unexpectedly in V2")
 	}
 	if _, hit := idx.V2.DeptFallback["99"]; hit {
-		t.Skip("dept 99 in V2 fallback — adjust test fixture")
+		t.Skip("dept 99 in V2 fallback - adjust test fixture")
 	}
 	surf := 50.0
 	l := gazetteer.Listing{INSEE: syntheticINSEE, SurfaceM2: &surf}

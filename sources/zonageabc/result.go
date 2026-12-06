@@ -15,7 +15,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query.
 	Evidence Evidence `json:"-"`
 }
@@ -23,7 +23,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source consumed from
@@ -43,7 +43,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// commune was not found in the dataset — the framework records
+// commune was not found in the dataset - the framework records
 // Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

@@ -15,7 +15,7 @@ var ErrEmptyBody = errors.New("cadastre: empty / unparseable body")
 
 // FeatureCollection is the GeoJSON envelope the API Carto cadastre
 // endpoint returns. Only the fields the Source actually consumes are
-// modelled — `type`, `id`, CRS, `geometry_name` and timestamps are
+// modelled - `type`, `id`, CRS, `geometry_name` and timestamps are
 // ignored.
 type FeatureCollection struct {
 	Features []Feature `json:"features"`
@@ -23,7 +23,7 @@ type FeatureCollection struct {
 
 // Feature is one parcel inside a FeatureCollection. The upstream
 // `geometry.type` is "MultiPolygon" in practice (verified live
-// 2026-05-28) — the Polygon branch in ParsePolygonGeometry is kept as
+// 2026-05-28) - the Polygon branch in ParsePolygonGeometry is kept as
 // a safety net but is not exercised on the happy path.
 type Feature struct {
 	Geometry   RawGeometry       `json:"geometry"`
@@ -34,14 +34,14 @@ type Feature struct {
 //
 // Naming notes:
 //   - `code_insee` is the COMMUNE INSEE (for Paris/Lyon/Marseille this
-//     is the parent code, e.g. 75056 — NOT the arrondissement).
+//     is the parent code, e.g. 75056 - NOT the arrondissement).
 //   - `com_abs` is the PREFIXE component of the Etalab parcel id. The
 //     API does not expose a `prefixe` field directly; com_abs is what
 //     fits the id structure.
 //   - `section` is already 2-char zero-padded by the upstream.
 //   - `numero` is 4-char zero-padded.
 //   - `idu`, when present, embeds the ARRONDISSEMENT INSEE (75104) for
-//     Paris/Lyon/Marseille parcels — that's why we prefer it over a
+//     Paris/Lyon/Marseille parcels - that's why we prefer it over a
 //     recomposed id.
 type FeatureProperties struct {
 	CodeInsee  string `json:"code_insee"`
@@ -87,7 +87,7 @@ func ParseFeatureCollection(body []byte) (*FeatureCollection, error) {
 // geoindex.DecodeGeoJSONGeometry: that helper rounds coordinates (for
 // committed embedded artifacts) and retains inner rings, while this
 // runtime path must keep the upstream's full 8-decimal precision and
-// keeps only the OUTER ring of each polygon — cadastre parcels never
+// keeps only the OUTER ring of each polygon - cadastre parcels never
 // have holes (per the Etalab documentation), and dropping inner rings
 // also keeps the bâti footprint areas computed downstream stable for
 // courtyard buildings.

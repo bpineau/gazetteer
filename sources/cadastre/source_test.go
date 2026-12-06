@@ -16,7 +16,7 @@ import (
 )
 
 // TestSource_InjectedFetcher pins the Options.Fetcher seam: when set,
-// BOTH fetch paths — the parcelle endpoint and the bâti dump — go
+// BOTH fetch paths - the parcelle endpoint and the bâti dump - go
 // through it; no HTTP server, no HTTPClient. URL building and parsing
 // stay the Source's.
 func TestSource_InjectedFetcher(t *testing.T) {
@@ -353,7 +353,7 @@ func TestSource_MissingLatLon_Insufficient(t *testing.T) {
 func TestSource_ZeroLatLon_Insufficient(t *testing.T) {
 	t.Parallel()
 
-	// Listing carries (0, 0) — refuse to send the request.
+	// Listing carries (0, 0) - refuse to send the request.
 	s := NewSource(Options{})
 	_, err := s.Query(context.Background(), listingAt(0, 0))
 	if !errors.Is(err, gazetteer.ErrInsufficientInputs) {
@@ -413,7 +413,7 @@ func buildSyntheticBatiAroundSmallCommune(t *testing.T) []byte {
 	t.Helper()
 	// The real parcel polygon (per the fixture) wraps around
 	// 1.989/49.0179. Place a tiny building polygon centred on
-	// (1.98975, 49.01790) — inside the parcel — and two more far away.
+	// (1.98975, 49.01790) - inside the parcel - and two more far away.
 	return []byte(`{
   "type": "FeatureCollection",
   "features": [

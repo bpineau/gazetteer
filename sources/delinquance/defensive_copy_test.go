@@ -9,7 +9,7 @@ import (
 
 // TestQuery_ResultMapMutationDoesNotCorruptIndex verifies that mutating
 // the returned Result.Rates map does not leak back into the singleton
-// index — i.e. that the Source ships a defensive copy on the happy
+// index - i.e. that the Source ships a defensive copy on the happy
 // path. Without the copy, a downstream consumer corrupting Rates
 // would silently break every subsequent Query against the same
 // commune.

@@ -31,7 +31,7 @@ var ErrIncoherentBANResponse = errors.New("banx: incoherent BAN response (PostCo
 // in dept 42 because BAN's free-form matcher prefers a higher-scored
 // homonyme when the address tokens are ambiguous. Reusing the same
 // dept-guard semantics as the castorus / bienici / meilleursagents
-// enrichers — symmetric coverage
+// enrichers - symmetric coverage
 // across every fuzzy-resolver hop, no asymmetric leak.
 //
 // On this error the caller MUST treat the lookup as a miss; the cache
@@ -110,7 +110,7 @@ type CachedGeocoder struct {
 	logger   *slog.Logger
 }
 
-// NewDefaultGeocoder returns the canonical production geocoder wiring —
+// NewDefaultGeocoder returns the canonical production geocoder wiring -
 // the same one factory.NewDefault and the CLI use: a BAN client over hc,
 // wrapped in a process-lifetime in-memory cache with the dept-coherence
 // guards. Within one Collect several live sources independently geocode
@@ -120,7 +120,7 @@ type CachedGeocoder struct {
 //
 // Callers that wire their own sources (factory.Options.SourceOverrides,
 // custom Builders) should reuse this instead of hand-assembling the
-// stack, so their sources share the recipe — and pass the SAME instance
+// stack, so their sources share the recipe - and pass the SAME instance
 // everywhere so the cache actually dedupes. For a persistent cache (a
 // DB-backed kvcache), assemble NewCachedGeocoder directly.
 func NewDefaultGeocoder(hc *httpx.Client) Geocoder {
@@ -176,7 +176,7 @@ func (c *CachedGeocoder) Geocode(ctx context.Context, q GeocodeQuery) (GeocodeRe
 				// even though the write-side guard prevents new
 				// poisoned rows, legacy entries written before the
 				// guard existed (or under a different code path that
-				// fed a wrong zip — e.g. a lawyer-address leak) may
+				// fed a wrong zip - e.g. a lawyer-address leak) may
 				// still be sitting in the persistent cache. A cached
 				// hit whose PostCode disagrees with the caller's
 				// input zip département is treated as a MISS so the
@@ -215,7 +215,7 @@ func (c *CachedGeocoder) Geocode(ctx context.Context, q GeocodeQuery) (GeocodeRe
 	// Input-vs-output dept-guard: when the caller anchored the query
 	// with an explicit zip and BAN returned a candidate in a different
 	// département, the result is a homonyme drift (e.g. Bazainville
-	// 78550 → a Loire commune in dept 42). Reject upstream — the caller
+	// 78550 → a Loire commune in dept 42). Reject upstream - the caller
 	// sees ErrDepartmentMismatch and treats it as a miss; the cache is
 	// not poisoned. Mirrors the dept-guard in MA / castorus / bienici
 	// pickers .
@@ -328,7 +328,7 @@ func (c *CachedGeocoder) Reverse(ctx context.Context, lat, lon float64) (Geocode
 	if res.FetchedAt.IsZero() {
 		res.FetchedAt = c.now()
 	}
-	// Same write-time guard as the forward path — keeps cross-department
+	// Same write-time guard as the forward path - keeps cross-department
 	// drift from sneaking in via the reverse cache namespace.
 	if err := validateCoherence(res); err != nil {
 		c.logger.Warn("geocode.cache.write_skipped: incoherent BAN response",

@@ -32,15 +32,15 @@
 //     point-in-polygon over an embedded zonage: the listing's
 //     coordinates pick the exact sub-communal zone, with an
 //     INSEE-commune fallback when coordinates are absent (a single-zone
-//     commune resolves at medium confidence; a multi-zone one — like
-//     Saint-Denis or Montreuil — collapses across its zones at low
+//     commune resolves at medium confidence; a multi-zone one - like
+//     Saint-Denis or Montreuil - collapses across its zones at low
 //     confidence)
 //
 // then collapses the non-meublé cells of that zone (its maison cells for a
 // house where the zone publishes them, the apartment ones otherwise) by median of
 // LoyerRefMaxEURPerM2HC. Listing.Rooms and Listing.BuildYear each narrow the
-// collapse to one bucket of the grille — the pièces bucket and the époque de
-// construction — and an absent one spans every bucket on that axis rather
+// collapse to one bucket of the grille - the pièces bucket and the époque de
+// construction - and an absent one spans every bucket on that axis rather
 // than assuming a value. An absent Rooms additionally caps the Confidence at
 // ConfidenceLow: the cap per m² falls by a fifth to a third from a studio to
 // a four-room flat (38.00 to 29.50 EUR/m²/month in Paris 1er), so a default would be a guess dressed as a lookup.
@@ -56,7 +56,7 @@
 // consumers can label the rent as a "loyer de référence" rather than a market
 // estimate.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := encadrement.NewSource(encadrement.Options{})

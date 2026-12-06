@@ -20,7 +20,7 @@ func TestLineLabel(t *testing.T) {
 		{"train bare ref", TransitTypeTrain, "TER", "Train TER"},
 
 		// Pre-prefixed refs: contributors stored the full label in the
-		// ref tag — must NOT be double-prefixed.
+		// ref tag - must NOT be double-prefixed.
 		{"rer pre-prefixed", TransitTypeRER, "RER B", "RER B"},
 		{"transilien pre-prefixed", TransitTypeTransilien, "Transilien H", "Transilien H"},
 		{"metro pre-prefixed", TransitTypeMetro, "Métro 5", "Métro 5"},

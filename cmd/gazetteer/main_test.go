@@ -18,7 +18,7 @@ import (
 // usage-error path).
 //
 // E2E tests that hit BAN / live HTTP backends are deliberately out of
-// scope here — they would need stub servers and pull the cmd target
+// scope here - they would need stub servers and pull the cmd target
 // further out of "smoke" territory.
 func TestSmoke_BuildAndVersion(t *testing.T) {
 	// CI / sandboxed environments without a usable Go toolchain on

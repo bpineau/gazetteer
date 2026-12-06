@@ -129,7 +129,7 @@ func TestBANClient_HappyPath(t *testing.T) {
 	}
 }
 
-// TestBANClient_TruncatesOverlongQuery — overlong-input safety.
+// TestBANClient_TruncatesOverlongQuery - overlong-input safety.
 //
 // Upstream callers occasionally pass an entire prose blob as the address
 // (e.g. "Vente du 09 avril 2026 à 14h30 - Un appartement à
@@ -374,21 +374,21 @@ func TestZipsShareDepartment(t *testing.T) {
 		a, b string
 		want bool
 	}{
-		// Métropolitain — same dept, same prefix.
+		// Métropolitain - same dept, same prefix.
 		{"identical_92", "92100", "92100", true},
-		// Métropolitain — same dept, different commune.
+		// Métropolitain - same dept, different commune.
 		{"same_dept_92", "92100", "92500", true},
 		// Paris arrondissements share dept 75.
 		{"paris_arr_11_19", "75011", "75019", true},
 		{"paris_arr_1_20", "75001", "75020", true},
-		// Métropolitain — different dept.
+		// Métropolitain - different dept.
 		{"adverse_92_62", "92100", "62100", false},
 		{"adverse_78_42", "78550", "42xxx", false}, // Bazainville case
 		{"adverse_77_57", "77160", "57100", false}, // Chenoise case
-		// DOM-TOM — same territory (3-digit prefix).
+		// DOM-TOM - same territory (3-digit prefix).
 		{"dom_974_same", "97400", "97490", true},
 		{"dom_971_same", "97110", "97180", true},
-		// DOM-TOM — different territory inside DOM block.
+		// DOM-TOM - different territory inside DOM block.
 		{"dom_974_vs_972", "97400", "97200", false},
 		{"dom_971_vs_976", "97110", "97600", false},
 		// Cross-zone: métropolitain vs DOM.
@@ -509,7 +509,7 @@ func TestCachedGeocoder_DeptGuard(t *testing.T) {
 
 // TestCachedGeocoder_ReadSideDeptGuard covers the read-side dept-coherence
 // guard: even if a row was persisted before the write-side guard existed
-// (or by a code path that geocoded with a polluted query — typically a
+// (or by a code path that geocoded with a polluted query - typically a
 // lawyer-office address leaking into a property auction), a cached hit
 // whose PostCode disagrees with the caller's input zip département must
 // be treated as a MISS so the delegate gets a chance to re-resolve.
@@ -521,7 +521,7 @@ func TestCachedGeocoder_DeptGuard(t *testing.T) {
 //   - the delegate IS invoked (cache hit was rejected),
 //   - the call ultimately returns the delegate's response (which the
 //     normal Geocode path may itself reject via the input-vs-output
-//     guard — exercised in the wantInputGuardReject sub-case).
+//     guard - exercised in the wantInputGuardReject sub-case).
 func TestCachedGeocoder_ReadSideDeptGuard(t *testing.T) {
 	cases := []struct {
 		name              string
@@ -534,7 +534,7 @@ func TestCachedGeocoder_ReadSideDeptGuard(t *testing.T) {
 	}{
 		// Adverse: cached row has PostCode 62xxx but caller asks 92xxx.
 		// Classic lawyer-office (92) leaked into a Pas-de-Calais (62)
-		// property auction — guard MUST treat as miss.
+		// property auction - guard MUST treat as miss.
 		{
 			name:              "lawyer_leak_92_into_62",
 			inputZip:          "92100",
@@ -648,7 +648,7 @@ func TestCachedGeocoder_ReadSideDeptGuard(t *testing.T) {
 				}
 				// The returned value should be the delegate's response
 				// (or an ErrDepartmentMismatch if the delegate's
-				// PostCode happens to mismatch input — not our case
+				// PostCode happens to mismatch input - not our case
 				// here as fixtures align delegate.PostCode to inputZip).
 				if err != nil {
 					t.Fatalf("unexpected error after read-guard miss: %v", err)

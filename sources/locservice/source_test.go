@@ -15,8 +15,8 @@ import (
 )
 
 // TestSource_InjectedFetcher pins the Options.Fetcher seam: when set,
-// the Source's whole fetch path goes through it — no HTTP server, no
-// HTTPClient — while URL building and parsing stay the Source's.
+// the Source's whole fetch path goes through it - no HTTP server, no
+// HTTPClient - while URL building and parsing stay the Source's.
 func TestSource_InjectedFetcher(t *testing.T) {
 	t.Parallel()
 
@@ -293,7 +293,7 @@ func TestSource_UsesListingINSEEWhenSet(t *testing.T) {
 		_, _ = w.Write(body)
 	}))
 	t.Cleanup(srv.Close)
-	// Geocoder would return a different INSEE if consulted — verify
+	// Geocoder would return a different INSEE if consulted - verify
 	// we use the listing-provided one.
 	s := NewSource(Options{BaseURL: srv.URL + "/tensiometre", Geocoder: stubGeocoder{cityCode: "99999"}, HTTPClient: srv.Client()})
 	l := newListingParis7()
@@ -304,7 +304,7 @@ func TestSource_UsesListingINSEEWhenSet(t *testing.T) {
 	}
 	res := data.(*Result)
 	if res.Evidence.INSEE != "75107" {
-		t.Errorf("Evidence.INSEE = %q, want 75107 — listing INSEE should win", res.Evidence.INSEE)
+		t.Errorf("Evidence.INSEE = %q, want 75107 - listing INSEE should win", res.Evidence.INSEE)
 	}
 }
 

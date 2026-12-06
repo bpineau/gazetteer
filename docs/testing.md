@@ -35,7 +35,7 @@ src := gazettestest.NewStubSource("myname", 1, nil, gazetteer.ErrAntiBot)
 ```
 
 Tests that need to assert on Query arguments (e.g. "was Query called
-with this Listing?") should hand-roll their own mock — `StubSource`
+with this Listing?") should hand-roll their own mock - `StubSource`
 ignores its inputs by design.
 
 ## Pointing a Source at `httptest.NewServer`
@@ -91,7 +91,7 @@ import "github.com/bpineau/gazetteer/helpers/httpx"
 
 hc, err := httpx.New(httpx.Options{
     RateLimitPerHost: 1000,   // effectively disabled
-    MaxRetries:       -1,     // disabled — test sees the raw error
+    MaxRetries:       -1,     // disabled - test sees the raw error
     // no HTTPCacheDir → caching disabled
 })
 ```
@@ -101,7 +101,7 @@ the test timeout.
 
 ## Faking a `Normalizer`
 
-The Normalizer is an interface — test doubles are trivial:
+The Normalizer is an interface - test doubles are trivial:
 
 ```go
 type fakeNormalizer struct{}
@@ -169,7 +169,7 @@ See [caching.md](caching.md).
 ## Testing Source registration
 
 Registration via `init()` is global. A test that registers under a
-name another in-tree Source already uses will panic — use a unique
+name another in-tree Source already uses will panic - use a unique
 name in tests:
 
 ```go

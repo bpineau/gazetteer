@@ -38,12 +38,12 @@ type Options struct {
 	HTTPClient *http.Client
 
 	// Fetcher, when non-nil, replaces the built-in HTTP fetch path for
-	// every upstream GET — the seam for injecting circuit breakers, quota
+	// every upstream GET - the seam for injecting circuit breakers, quota
 	// trippers or recorded fixtures (helpers/circuit.HTTPFetcher implements
 	// it). NOTE: an injected Fetcher takes over the whole fetch contract,
 	// including this source's 404→empty-payload default (the Opendatasoft
 	// no-rows envelope `{"total_count":0,"results":[]}`) and the Accept
-	// header — see gazetteer.Fetcher for the full contract.
+	// header - see gazetteer.Fetcher for the full contract.
 	Fetcher gazetteer.Fetcher
 }
 
@@ -66,7 +66,7 @@ func (s *Source) Version() int { return sourceVersion }
 
 // Query implements gazetteer.Source. Pipeline:
 //
-//  1. Require Listing.INSEE — the upstream API filters by
+//  1. Require Listing.INSEE - the upstream API filters by
 //     `code_commune`. Without INSEE, return
 //     gazetteer.ErrInsufficientInputs.
 //  2. Build the records URL (group_by type_etablissement, filtered
@@ -149,7 +149,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

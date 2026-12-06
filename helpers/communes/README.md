@@ -1,4 +1,4 @@
-# communes — French commune lookup table
+# communes - French commune lookup table
 
 A small, dependency-free Go library that ships a 35 000-row snapshot of
 French communes (INSEE code, department, lon/lat centroid, name) and
@@ -11,19 +11,19 @@ exposes:
 - a stand-alone `HaversineKm` helper
 
 The dataset (~1.3 MB, `data/france.csv`) is embedded at build time via
-`go:embed`, so consumers get the table from a single `Default()` call —
+`go:embed`, so consumers get the table from a single `Default()` call -
 no file deployment, no HTTP fetch, no init() side effect until first use.
 
 ## Source
 
-`https://geo.api.gouv.fr/communes` — snapshot fetched and stored as
+`https://geo.api.gouv.fr/communes` - snapshot fetched and stored as
 `data/france.csv` with the header `insee,dept,lon,lat,name`. The
-arrondissements of Paris (75101–75120), Lyon (69381–69389) and
-Marseille (13201–13216) are included, each as their own row, alongside the
+arrondissements of Paris (75101-75120), Lyon (69381-69389) and
+Marseille (13201-13216) are included, each as their own row, alongside the
 parent codes 75056 / 69123 / 13055.
 
 Which of the two a dataset is keyed by decides which helper you need, and
-guessing wrong fails silently — the lookup simply misses and the caller reads
+guessing wrong fails silently - the lookup simply misses and the caller reads
 "no data" about Paris. `FoldArrondissement` maps an arrondissement code onto
 its parent, for the datasets published per commune mère (most administrative
 ones); `IsArrondissementParent` tests for the parent code, for the datasets
@@ -44,7 +44,7 @@ func main() {
     tbl := communes.MustDefault()
 
     if c, ok := tbl.Lookup("75107"); ok {
-        fmt.Printf("%s — dept %s — (%.4f, %.4f)\n",
+        fmt.Printf("%s - dept %s - (%.4f, %.4f)\n",
             c.Name, c.Dept, c.Lat, c.Lon)
     }
 

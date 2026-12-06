@@ -6,7 +6,7 @@ import (
 )
 
 // reFrenchZip matches the first 5-digit token in a string with word
-// boundaries on both sides. Tight on purpose — French postal codes are
+// boundaries on both sides. Tight on purpose - French postal codes are
 // always exactly 5 digits, never adjacent to other digits or letters.
 var reFrenchZip = regexp.MustCompile(`\b(\d{5})\b`)
 
@@ -16,7 +16,7 @@ var reFrenchZip = regexp.MustCompile(`\b(\d{5})\b`)
 //	"3 bis Av. du President, 93110 Rosny-sous-Bois, France"
 //	"foo, 75011 Paris"
 //
-// Only matches when the zip+city sit at the END of the string — that's the
+// Only matches when the zip+city sit at the END of the string - that's the
 // pattern the four scrapers actually receive on listing cards. Multi-line
 // addresses or addresses where the zip appears mid-string need
 // [ExtractZipFromAddress] plus a source-specific city heuristic.
@@ -27,7 +27,7 @@ var reZipTrailingCity = regexp.MustCompile(`\b(\d{5})\s+([^,]+?)(?:,\s*France)?\
 // the pattern.
 //
 // DOM-TOM zips (Guadeloupe / Martinique / Reunion / Mayotte / Saint-Pierre,
-// 5-digit codes prefixed by 97x or 98x) are returned as-is — they're real
+// 5-digit codes prefixed by 97x or 98x) are returned as-is - they're real
 // French postal codes, just for the overseas territories. Callers that
 // only want metropolitan zips must filter the prefix themselves.
 //

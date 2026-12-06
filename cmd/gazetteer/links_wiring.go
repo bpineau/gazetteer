@@ -11,7 +11,7 @@ import (
 // one place, into the package-level maps defined in catalog.go / render.go.
 func init() {
 	sourceDescriptors[links.Name] = sourceDescriptor{
-		Summary:  "Deep links to third-party tools (maps, prices/DVF, Géorisques, PLU, commune fiche) for the address — built from coordinates / INSEE / address, no HTTP.",
+		Summary:  "Deep links to third-party tools (maps, prices/DVF, Géorisques, PLU, commune fiche) for the address - built from coordinates / INSEE / address, no HTTP.",
 		Inputs:   []inputClause{need("lat/lon", "INSEE", "address")},
 		Coverage: "national",
 	}

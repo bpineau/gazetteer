@@ -9,7 +9,7 @@ import (
 
 // TestStripAccents locks the canonical case-preserving fold rules. The
 // rules diverge from vench's pre-existing slug-only stripAccents (which
-// drops apostrophes and unknown runes) — that's intentional ; vench
+// drops apostrophes and unknown runes) - that's intentional ; vench
 // keeps its own slug helper (Slugify in vench/documents.go) on top of
 // this primitive.
 func TestStripAccents(t *testing.T) {
@@ -36,7 +36,7 @@ func TestStripAccents(t *testing.T) {
 		{"u-grave", "ù", "u"},
 		{"c-cedilla", "ç", "c"},
 
-		// Single letters, upper — case is preserved.
+		// Single letters, upper - case is preserved.
 		{"A-acute", "Á", "A"},
 		{"E-acute", "É", "E"},
 		{"C-cedilla", "Ç", "C"},
@@ -51,7 +51,7 @@ func TestStripAccents(t *testing.T) {
 		{"e-acute word", "Évreux", "Evreux"},
 		{"a-grave word", "à PARIS", "a PARIS"},
 		{"l'Etoile preserved apostrophe", "l'Étoile", "l'Etoile"},
-		{"curly apostrophe preserved", "l’Étoile", "l’Etoile"},
+		{"curly apostrophe preserved", "l\u2019Étoile", "l\u2019Etoile"},
 		{"backtick preserved", "l`Étoile", "l`Etoile"},
 		{"oe in cœur", "cœur", "coeur"},
 		{"oe in CŒUR", "CŒUR", "COEUR"},
@@ -80,7 +80,7 @@ func TestStripAccents(t *testing.T) {
 	}
 }
 
-// TestStripAccentsIdempotent — applying the function twice must produce
+// TestStripAccentsIdempotent - applying the function twice must produce
 // the same result as applying it once. Cheap property check.
 func TestStripAccentsIdempotent(t *testing.T) {
 	inputs := []string{
@@ -104,7 +104,7 @@ func TestStripAccentsIdempotent(t *testing.T) {
 // produce the same ASCII output as precomposed (NFC) inputs. Before the
 // combining-mark drop guard, "é" written as "e + U+0301" (NFD) kept the
 // stray combining mark in the output, while "é" as U+00E9 (NFC) folded
-// cleanly to "e" — two distinct strings for the same character. Both
+// cleanly to "e" - two distinct strings for the same character. Both
 // must now collapse to the same ASCII letter.
 func TestStripAccents_NFD_EqualsNFC(t *testing.T) {
 	cases := []struct {
@@ -120,7 +120,7 @@ func TestStripAccents_NFD_EqualsNFC(t *testing.T) {
 		{"agrave lower", "à", "à", "a"},
 		{"ccedil lower", "ç", "ç", "c"},
 		{"city NFD", "Évreux", "Évreux", "Evreux"},
-		// Stray combining mark on plain ASCII — just drop the mark.
+		// Stray combining mark on plain ASCII - just drop the mark.
 		{"bare combining", "abc", "ábc", "abc"},
 	}
 	for _, tc := range cases {
@@ -140,7 +140,7 @@ func TestStripAccents_NFD_EqualsNFC(t *testing.T) {
 	}
 }
 
-// TestStripAccents_PropertyIdempotent — randomised idempotence check
+// TestStripAccents_PropertyIdempotent - randomised idempotence check
 // over UTF-8 strings. Catches future regressions where a new accent
 // rule maps onto a target rune that itself has accents in the input
 // table (chained folds break idempotence).
@@ -157,7 +157,7 @@ func TestStripAccents_PropertyIdempotent(t *testing.T) {
 	}
 }
 
-// TestStripAccents_PropertyLengthBounded — output rune count must be
+// TestStripAccents_PropertyLengthBounded - output rune count must be
 // ≤ input rune count + (count of digraph chars in input). Digraphs
 // expand to 2 ASCII bytes; nothing else grows. Guards against a
 // future accident that maps a single rune to 3+ bytes.
@@ -170,7 +170,7 @@ func TestStripAccents_PropertyLengthBounded(t *testing.T) {
 			strings.Count(s, "æ") + strings.Count(s, "Æ")
 		inRunes := utf8.RuneCountInString(s)
 		outRunes := utf8.RuneCountInString(StripAccents(s))
-		// Drop of combining marks may also reduce length — we only
+		// Drop of combining marks may also reduce length - we only
 		// upper-bound here.
 		return outRunes <= inRunes+digraphs
 	}
@@ -179,7 +179,7 @@ func TestStripAccents_PropertyLengthBounded(t *testing.T) {
 	}
 }
 
-// TestStripAccents_PropertyAllASCIIPreserved — strings made of pure
+// TestStripAccents_PropertyAllASCIIPreserved - strings made of pure
 // ASCII letters/digits/punctuation must round-trip unchanged.
 func TestStripAccents_PropertyAllASCIIPreserved(t *testing.T) {
 	prop := func(s string) bool {

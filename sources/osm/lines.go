@@ -16,7 +16,7 @@ import (
 // "RER E" for the deprecated alpha-only tagging, "T3a" for tram T3a,
 // etc. Empty when the OSM relation has no `ref` (very rare).
 //
-// `Mode` is normalised to {"subway","light_rail","tram","train"} —
+// `Mode` is normalised to {"subway","light_rail","tram","train"} -
 // the route=* value as-is. We use it to filter the lines applied to
 // each station by transit type (a métro station only gets subway /
 // light_rail lines, never a train ref that happens to pass nearby).
@@ -33,13 +33,13 @@ type Route struct {
 // its individual `stop_position` nodes (the technical members route
 // relations actually reference). Required because in many French
 // agglomerations (Lyon TCL, Marseille RTM, Lille Transpole) the
-// `railway=station` node is NEVER a direct route member — only the
+// `railway=station` node is NEVER a direct route member - only the
 // `public_transport=stop_position` children are. To attach a line to
 // the station we must traverse station ← stop_area → stop_position →
 // route.
 //
 // `Nodes` is the union of every node member regardless of role
-// ("stop", "platform", "" — empty is common). We don't filter by role
+// ("stop", "platform", "" - empty is common). We don't filter by role
 // here because the catalog station may sit under any of them depending
 // on the contributor's habits.
 type StopArea struct {
@@ -99,7 +99,7 @@ func classifyRoute(el overpassElement) *Route {
 	ref := strings.TrimSpace(el.Tags["ref"])
 	if ref == "" {
 		// Some OSM contributors put the line reference in `short_name`
-		// (Paris: short_name="M8") — fall back to that, stripping the
+		// (Paris: short_name="M8") - fall back to that, stripping the
 		// usual one-letter mode prefix so the ref reads as just "8".
 		short := strings.TrimSpace(el.Tags["short_name"])
 		if short != "" {
@@ -151,7 +151,7 @@ func classifyStopArea(el overpassElement) *StopArea {
 // considered when populating Lines for a station of the given catalog
 // TransitType. A métro station gets subway / light_rail refs ; a tram
 // station gets tram ; RER / Transilien / Train share the "train" mode.
-// This keeps `lines` on-topic — a tram halt 30 m from a métro station
+// This keeps `lines` on-topic - a tram halt 30 m from a métro station
 // (Châtelet) does not inherit the métro number.
 func modesForType(tt TransitType) map[string]struct{} {
 	switch tt {
@@ -183,7 +183,7 @@ func modesForType(tt TransitType) map[string]struct{} {
 //     first ; on miss, union area[stop_area] across every stop_area
 //     that contains S as a node member. Filter by modesForType(S.Type).
 //
-// A station that already carries a non-empty Lines slice (rare —
+// A station that already carries a non-empty Lines slice (rare -
 // directly tagged via `ref=` / `route_ref=`) is left untouched : the
 // node-level tag is the contributor's explicit intent and takes
 // precedence over the inferred route membership.
@@ -259,7 +259,7 @@ func AttachLinesFromRoutes(stations []Station, routes []Route, stopAreas []StopA
 		// Only nodes can be a route member ; way/relation stations
 		// rely on stop_area traversal, which requires a node ID match
 		// (and ways/relations don't appear in our `parentAreas` map
-		// keyed by node ID — so they correctly skip).
+		// keyed by node ID - so they correctly skip).
 		modeFilter := modesForType(st.Type)
 		if modeFilter == nil {
 			continue

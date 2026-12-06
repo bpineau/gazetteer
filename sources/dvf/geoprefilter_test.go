@@ -152,7 +152,7 @@ func TestSectionsNearPoint_KeepsOnlyNearby(t *testing.T) {
 
 func TestSectionsNearPoint_KeepsUnknownGeometry(t *testing.T) {
 	// Section A is far from the point; section C has empty geometry (unknown
-	// extent). The far A is dropped, but C must be KEPT — dropping a section of
+	// extent). The far A is dropped, but C must be KEPT - dropping a section of
 	// unknown extent could silently lose an in-disk mutation.
 	const body = `{
 		"type":"FeatureCollection",

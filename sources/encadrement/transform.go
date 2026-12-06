@@ -25,7 +25,7 @@ import (
 //   - Paris: opendata.paris.fr JSON export, filtered to parisYear.
 //   - Plaine Commune / Est Ensemble: the DRIHL référence-loyer KML barème
 //     (one KML file per logement × pièces × époque × meublé cell, each
-//     carrying every zone as a Placemark with ref/refmin/refmaj) — this is
+//     carrying every zone as a Placemark with ref/refmin/refmaj) - this is
 //     the authoritative, annually-renewed source (data.gouv only mirrors an
 //     obsolete 2022/2023 flat export). See eptBaremeVintage.
 //   - Lyon/Villeurbanne: a data.grandlyon.com WFS GeoJSON whose per-IRIS
@@ -71,7 +71,7 @@ const (
 	rawLyonURL  = "https://download.data.grandlyon.com/wfs/grandlyon?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:car_care.carencadrmtloyer_2026_2027&outputFormat=application/json&SRSNAME=EPSG:4326"
 )
 
-// zoneCoordDecimals rounds zonage coordinates to ~11 cm — far finer than any
+// zoneCoordDecimals rounds zonage coordinates to ~11 cm - far finer than any
 // rent-control boundary, and enough to keep the embedded geometry compact.
 const zoneCoordDecimals = 6
 
@@ -98,7 +98,7 @@ const parisYear = 2026
 //
 // The snapshot DROPPED this bucket up to source v3, which left the grille with
 // no cell above three rooms and so reported every Lyon or Villeurbanne flat of
-// four rooms or more as sitting outside the encadrement perimeter — a T4 in
+// four rooms or more as sitting outside the encadrement perimeter - a T4 in
 // Lyon 3e came back with no cap at all instead of the 12.00 to 15.10
 // EUR/m²/month the arrêté sets depending on the époque.
 const (

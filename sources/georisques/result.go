@@ -16,7 +16,7 @@ const (
 )
 
 // SkipReason sentinels populated on empty (no-match) results. Stable
-// wire contract — downstream consumers group on these values.
+// wire contract - downstream consumers group on these values.
 const (
 	SkipReasonNoMatch = "no_match"
 )
@@ -36,7 +36,7 @@ const (
 // Technos / Summary sub-blobs.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// Address carries the BRGM-resolved address scope (libelle + lat/lon
@@ -44,7 +44,7 @@ type Result struct {
 	Address *Address `json:"address,omitempty"`
 
 	// Commune carries the commune-scope identifiers (INSEE + code postal
-	// + libelle). Nil when the report had no commune block (very rare —
+	// + libelle). Nil when the report had no commune block (very rare -
 	// happens on coords outside French territory).
 	Commune *Commune `json:"commune,omitempty"`
 
@@ -72,8 +72,8 @@ type Result struct {
 	// "commune") that produced this Result.
 	LevelUsed string `json:"level_used,omitempty"`
 
-	// Skipped is true on the no-match sentinel result — set by
-	// BuildResult when BRGM resolved neither an Address nor a Commune —
+	// Skipped is true on the no-match sentinel result - set by
+	// BuildResult when BRGM resolved neither an Address nor a Commune -
 	// so consumers can route the row through their "skipped" path
 	// instead of trying to render absent fields. Drives IsEmpty.
 	Skipped bool `json:"skipped,omitempty"`
@@ -83,7 +83,7 @@ type Result struct {
 	SkipReason string `json:"skip_reason,omitempty"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived (e.g.
 	// a downstream payload's method params).
@@ -131,7 +131,7 @@ type Summary struct {
 // was derived (e.g. a downstream payload's method params) read
 // these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// Lat / Lon are the geocoded coordinates (WGS84 decimal degrees) the
@@ -151,10 +151,10 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when BRGM
-// resolved no scope for the point — neither an Address nor a Commune —
+// resolved no scope for the point - neither an Address nor a Commune -
 // i.e. the request bounced (BuildResult marks such results Skipped). The
 // framework records Status == StatusOKEmpty in this case. A point that
-// resolves to a commune with zero live hazards is NOT empty — that is a
+// resolves to a commune with zero live hazards is NOT empty - that is a
 // real "no hazard here" reading.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

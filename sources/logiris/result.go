@@ -4,7 +4,7 @@
 // social housing, and the vacancy rate of the neighbourhood.
 //
 // Where the commune-level `vacance` source answers "how vacant is this
-// town", logiris paints the *neighbourhood* rental market — a high renter
+// town", logiris paints the *neighbourhood* rental market - a high renter
 // share + low vacancy marks a deep, liquid rental zone (easy to let), and
 // the social-housing share flags how much of the stock sits outside the
 // private market. These vary sharply across the IRIS of a single dense
@@ -26,7 +26,7 @@ type Result struct {
 	// RenterSharePct is the share of résidences principales occupied by
 	// tenants (P21_RP_LOC / P21_RP, %). High = a rental-oriented zone.
 	// A value of 0 means INSEE suppressed the cell (secret statistique on
-	// small IRIS), not a zone with zero tenants — consumers must treat 0
+	// small IRIS), not a zone with zero tenants - consumers must treat 0
 	// as "no reading" for this field specifically.
 	RenterSharePct float64 `json:"renter_share_pct"`
 
@@ -38,14 +38,14 @@ type Result struct {
 	// Low = a tight market.
 	VacancyRatePct float64 `json:"vacancy_rate_pct"`
 
-	// TotalLogements is the IRIS dwelling count (P21_LOG, rounded) — a
+	// TotalLogements is the IRIS dwelling count (P21_LOG, rounded) - a
 	// sample-size sanity scalar.
 	TotalLogements int `json:"total_logements,omitempty"`
 
 	// Confidence is "high" on a populated IRIS, ConfidenceNone otherwise.
 	Confidence string `json:"confidence"`
 
-	// Evidence captures reproducibility metadata. Sidecar — not wire data.
+	// Evidence captures reproducibility metadata. Sidecar - not wire data.
 	Evidence Evidence `json:"-"`
 }
 

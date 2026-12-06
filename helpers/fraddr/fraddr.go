@@ -5,7 +5,7 @@
 // stripped).
 //
 // The parser is tolerant: malformed or partial input always yields a
-// best-effort Parts (possibly with empty fields) — callers downstream
+// best-effort Parts (possibly with empty fields) - callers downstream
 // inspect what's populated.
 package fraddr
 
@@ -36,7 +36,7 @@ import (
 // or cross-street/suffix references whose primary house number is
 // already captured by Step 1. Extending the regex to handle the rare
 // genuinely-fixable shape would mis-anchor the cadastral / cross-street
-// cases — treat postfix-numero as a residual non-fixable input.
+// cases - treat postfix-numero as a residual non-fixable input.
 var embeddedHouseNumberRe = regexp.MustCompile(
 	// Range alternatives:
 	//   - hyphen range MUST be tight ("30-32") with no surrounding spaces
@@ -98,7 +98,7 @@ var streetTypeTokens = map[string]bool{
 // most discriminating words of the street name.
 //
 // Typical use:
-//   - (a) Build a search-engine query or ilike pattern (street name only —
+//   - (a) Build a search-engine query or ilike pattern (street name only -
 //     dropping the number decouples the caller from APIs that put the
 //     street type between the number and the name).
 //   - (b) Post-filter API rows by matching the number when the input had
@@ -246,7 +246,7 @@ func extractLeadingNumber(s string) string {
 	return s[:end]
 }
 
-// IsFrPostalCode reports whether s is exactly 5 ASCII digits — heuristic
+// IsFrPostalCode reports whether s is exactly 5 ASCII digits - heuristic
 // used by Parse to chop the commune suffix from an address string and by
 // per-enricher zip resolvers to validate user-supplied or geocoded zips
 // before falling through to BAN.

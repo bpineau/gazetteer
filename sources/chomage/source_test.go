@@ -36,7 +36,7 @@ func TestLoad(t *testing.T) {
 	}
 }
 
-// TestQuery_HappyPath pins Paris (75056) — must resolve to a Paris-area
+// TestQuery_HappyPath pins Paris (75056) - must resolve to a Paris-area
 // ZE with a populated rate.
 func TestQuery_HappyPath(t *testing.T) {
 	t.Parallel()

@@ -1,5 +1,5 @@
 // Package carteloyers is a gazetteer.Source for the ANIL / DHUP
-// "carte des loyers" offline dataset — a per-commune × typology
+// "carte des loyers" offline dataset - a per-commune × typology
 // reference rent in EUR/m²/month.
 //
 // The Source picks a typology bucket (House, Apt 1-2 pieces, Apt 3+,
@@ -9,7 +9,7 @@
 // commune the Source falls back to the generic apartment dataset and
 // stamps Evidence.FallbackToGeneric = true.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := carteloyers.NewSource(carteloyers.Options{})

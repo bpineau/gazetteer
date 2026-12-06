@@ -9,11 +9,11 @@ const (
 )
 
 // SkipReason sentinels populated on empty (skipped) results. Stable
-// wire contract — downstream consumers group on these values to decide
+// wire contract - downstream consumers group on these values to decide
 // whether to surface a transient or permanent skip error to the
 // runner.
 const (
-	// SkipReasonOutOfRange — the listing's coordinates resolve a
+	// SkipReasonOutOfRange - the listing's coordinates resolve a
 	// nearest station BEYOND MaxNearestStationMeters. Permanent for
 	// that (lat, lon): the metropolitan catalog will never grow fast
 	// enough to cover this point.
@@ -23,7 +23,7 @@ const (
 // Result is the typed payload returned by Source.Query.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// NearestTransitName is the user-visible station name (e.g.
@@ -52,7 +52,7 @@ type Result struct {
 	NearestTransitWalkMin int `json:"nearest_transit_walk_min"`
 
 	// Confidence is "high" on a populated result, "low" on an
-	// empty/skipped one — same convention as other gazetteer Sources.
+	// empty/skipped one - same convention as other gazetteer Sources.
 	Confidence string `json:"confidence"`
 
 	// SampleSize is 1 when a station was picked, 0 on an empty result.
@@ -61,17 +61,17 @@ type Result struct {
 	// Skipped is true on a sentinel result (no station within the
 	// proximity cap, etc.) so consumers can route the row through
 	// their "skipped" path. Not persisted in the pre-port wire format
-	// — adapter-side discriminator only (json:"-").
+	// - adapter-side discriminator only (json:"-").
 	Skipped bool `json:"-"`
 
 	// SkipReason is a stable identifier populated on skipped results
 	// (see SkipReason* constants). Empty in the happy path. Not part
-	// of the pre-port wire data — adapter-side discriminator only
+	// of the pre-port wire data - adapter-side discriminator only
 	// (json:"-").
 	SkipReason string `json:"-"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived (e.g.
 	// a downstream payload's method params).
@@ -83,7 +83,7 @@ type Result struct {
 // was derived (e.g. a downstream payload's method params) read
 // these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// AuctionLat / AuctionLon are the input coordinates Source.Query
@@ -115,7 +115,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when OSM
-// found no walkable station for the listing — the framework records
+// found no walkable station for the listing - the framework records
 // Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

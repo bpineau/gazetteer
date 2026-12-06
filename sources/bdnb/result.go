@@ -10,7 +10,7 @@ const (
 )
 
 // SkipReason sentinels populated on empty (no-match) results. Stable
-// wire contract — downstream consumers group on these values.
+// wire contract - downstream consumers group on these values.
 const (
 	SkipReasonNoMatch = "no_match"
 	// SkipReasonNumberNotFound: the street matched, but no building on it
@@ -27,7 +27,7 @@ const (
 // sub-blobs.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// Identity carries the batiment_groupe id + address normalisation.
@@ -72,7 +72,7 @@ type Result struct {
 	SkipReason string `json:"skip_reason,omitempty"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived (e.g.
 	// a downstream payload's method params).
@@ -84,11 +84,11 @@ type Result struct {
 // was derived (e.g. a downstream payload's method params) read
 // these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// MatchStrategy is the lookup mode used (today:
-	// MatchByAddressILike — the BAN-id exact-match path is reserved for
+	// MatchByAddressILike - the BAN-id exact-match path is reserved for
 	// future use).
 	MatchStrategy MatchStrategy `json:"match_strategy"`
 
@@ -104,7 +104,7 @@ type Evidence struct {
 	// INSEEResolutionSource records which step of the INSEE cascade
 	// produced INSEE: "ban_forward" or "ban_reverse" (cf.
 	// helpers/banx/insee_resolver.go). Useful to audit which
-	// listings had a fragile address resolution — earlier audits
+	// listings had a fragile address resolution - earlier audits
 	// (#119/#124) caught BDNB silently trusting low-score Paris matches
 	// for Breton zips because the cascade and its score gate were
 	// bypassed.
@@ -198,7 +198,7 @@ type Fiabilite struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when BDNB
-// found no usable building row for the listing — the framework records
+// found no usable building row for the listing - the framework records
 // Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

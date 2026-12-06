@@ -32,7 +32,7 @@ var set = dataset.Set{
 // Entry carries the per-commune INSEE-Filosofi 2021 indicators.
 // MedianEUR is the annual revenu disponible médian par UC (€).
 // MinimaPct is the part des minima sociaux dans le revenu disponible
-// (%) — used as a proxy for the (unavailable in the open commune CSV)
+// (%) - used as a proxy for the (unavailable in the open commune CSV)
 // taux de pauvreté TP60.
 type Entry struct {
 	MedianEUR int     `json:"median_eur"`
@@ -68,7 +68,7 @@ var lazyIndex dataset.Lazy[Index]
 
 // Load returns the singleton index, resolving the processed artifact from
 // dir (the datadir) with a fallback to the embedded copy, and parsing it on
-// first call. Subsequent calls are constant-time and ignore dir — the dir
+// first call. Subsequent calls are constant-time and ignore dir - the dir
 // from the first call wins for the process lifetime. A dataset that is
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.

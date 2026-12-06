@@ -9,7 +9,7 @@ import (
 // TestParseFRPriceToCentimes locks the canonical FR price-parsing
 // semantics consolidated from three previous copies in
 // vench/avoventes/lawyer. The dot-+-1-2-digit case is the divergent
-// edge — see the package doc on price.go for the rule.
+// edge - see the package doc on price.go for the rule.
 func TestParseFRPriceToCentimes(t *testing.T) {
 	cases := []struct {
 		name string
@@ -43,7 +43,7 @@ func TestParseFRPriceToCentimes(t *testing.T) {
 		{"dot thousand comma decimal", "3.465,38", 346538},
 		{"dot thousand comma decimal big", "61.000,38", 6100038},
 
-		// Dot decimal (1-2 digit tail) — the divergent edge.
+		// Dot decimal (1-2 digit tail) - the divergent edge.
 		{"dot decimal two digits", "150.50 €", 15050},
 		{"dot decimal one digit", "1.5", 150},
 		{"dot decimal two digits no euro", "150.50", 15050},
@@ -51,7 +51,7 @@ func TestParseFRPriceToCentimes(t *testing.T) {
 		// Anglo "150,000.50" : comma forces decimal interpretation,
 		// dots are stripped → ParseFloat("150.00050") → 150.0005 → 15000
 		// cents. Documented as "tolerated but garbage if the caller
-		// actually meant FR" — we lock the deterministic resolved
+		// actually meant FR" - we lock the deterministic resolved
 		// behaviour so a future tweak doesn't silently change it.
 		{"anglo style (garbage-in)", "150,000.50", 15000},
 
@@ -78,7 +78,7 @@ func TestParseFRPriceToCentimes(t *testing.T) {
 	}
 }
 
-// TestParseFRPriceToCentimes_PropertyIntegerRoundtrip — for any
+// TestParseFRPriceToCentimes_PropertyIntegerRoundtrip - for any
 // non-negative integer ≤ 1e12, formatting it as a plain decimal +
 // comma-decimal-cents and parsing must return the exact centimes
 // value. Catches future regressions where a parse rule swallows
@@ -99,7 +99,7 @@ func TestParseFRPriceToCentimes_PropertyIntegerRoundtrip(t *testing.T) {
 	}
 }
 
-// TestParseFRPriceToCentimes_PropertyNeverPanics — the function must
+// TestParseFRPriceToCentimes_PropertyNeverPanics - the function must
 // never panic on any input. Catches future regressions where a rule
 // dereferences a nil slice or indexes past a trimmed string.
 func TestParseFRPriceToCentimes_PropertyNeverPanics(t *testing.T) {
@@ -117,7 +117,7 @@ func TestParseFRPriceToCentimes_PropertyNeverPanics(t *testing.T) {
 	}
 }
 
-// TestParseFRPriceToCentimes_PropertyEuroSuffixInvariant — appending
+// TestParseFRPriceToCentimes_PropertyEuroSuffixInvariant - appending
 // " €" to a parseable price must yield the same centimes value.
 func TestParseFRPriceToCentimes_PropertyEuroSuffixInvariant(t *testing.T) {
 	prop := func(eur uint32, cents uint8) bool {

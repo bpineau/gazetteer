@@ -1,5 +1,5 @@
 // Package dataset manages the raw and processed data files that back
-// block-dataset Sources — the ones that ship a pre-indexed CSV/JSON
+// block-dataset Sources - the ones that ship a pre-indexed CSV/JSON
 // artifact rather than querying a live API per address.
 //
 // It does two things:

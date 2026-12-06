@@ -19,8 +19,8 @@ import (
 )
 
 // TestSource_InjectedFetcher pins the Options.Fetcher seam: when set,
-// the Source's whole fetch path goes through it — no HTTP server, no
-// HTTPClient — while URL building and parsing stay the Source's.
+// the Source's whole fetch path goes through it - no HTTP server, no
+// HTTPClient - while URL building and parsing stay the Source's.
 func TestSource_InjectedFetcher(t *testing.T) {
 	t.Parallel()
 
@@ -299,7 +299,7 @@ func TestSource_InsufficientInputs_GeocoderFails(t *testing.T) {
 func TestSource_InsufficientInputs_EmptyPattern(t *testing.T) {
 	t.Parallel()
 
-	// Address is zip-only — fraddr yields no street tokens, so the
+	// Address is zip-only - fraddr yields no street tokens, so the
 	// ilike pattern is empty.
 	srv := newStubServer(t, http.StatusOK, []byte(`[]`))
 	s := NewSource(Options{BaseURL: srv.URL, Geocoder: stubGeocoder{cityCode: "75111"}, HTTPClient: srv.Client()})
@@ -315,7 +315,7 @@ func TestSource_InsufficientInputs_EmptyPattern(t *testing.T) {
 func TestSource_ListingINSEEShortCircuit(t *testing.T) {
 	t.Parallel()
 
-	// Listing carries its own INSEE — Source must use it verbatim and
+	// Listing carries its own INSEE - Source must use it verbatim and
 	// not call the Geocoder.
 	body := mustReadFixture(t, "list_paris11.json")
 	srv := newStubServer(t, http.StatusOK, body)

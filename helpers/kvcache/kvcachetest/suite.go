@@ -149,7 +149,7 @@ func testSetFillsFetchedAt(t *testing.T, c kvcache.Cache) {
 		t.Fatalf("Get: %v", err)
 	}
 	if got.FetchedAt.IsZero() {
-		t.Fatalf("FetchedAt is zero — backend must fill it in")
+		t.Fatalf("FetchedAt is zero - backend must fill it in")
 	}
 	if got.FetchedAt.Before(before) {
 		t.Errorf("FetchedAt=%v predates Set call (before=%v)", got.FetchedAt, before)
@@ -217,7 +217,7 @@ func testParallelAccess(t *testing.T, c kvcache.Cache) {
 		}
 	})
 
-	// Concurrent DeleteExpired call — must not panic / race.
+	// Concurrent DeleteExpired call - must not panic / race.
 	wg.Go(func() {
 		_, _ = c.DeleteExpired(ctx, time.Now().Add(-time.Hour))
 	})

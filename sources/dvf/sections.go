@@ -24,7 +24,7 @@ const SectionTTL = 90 * 24 * time.Hour
 const CacheKeyPrefix = "dvf:sections:v2:"
 
 // GeoCacheKeyPrefix is the kv_cache key prefix for the per-commune
-// reduced section-geometry list ([]SectionGeo: code + bbox — a few
+// reduced section-geometry list ([]SectionGeo: code + bbox - a few
 // hundred bytes, versus the hundreds-of-KB raw GeoJSON it is derived
 // from). Built like the SectionDiscoverer's code-list key
 // (prefix + insee), but the version segment embeds the Source Version
@@ -35,7 +35,7 @@ var GeoCacheKeyPrefix = fmt.Sprintf("dvf:sectiongeos:v%d:", Version)
 // Sections are populated by FetchCadastreSections (cadastre.data.gouv.fr)
 // and persisted via a kvcache.Cache (in production: the bun-backed
 // kv_cache table). The legacy 000AA..000ZZ brute-force walker has been
-// removed — the cadastre primer covers 100 % of communes.
+// removed - the cadastre primer covers 100 % of communes.
 type SectionDiscoverer struct {
 	cache  kvcache.Cache
 	logger *slog.Logger
@@ -70,7 +70,7 @@ func (d *SectionDiscoverer) SectionsForCommune(ctx context.Context, insee string
 		return nil, err
 	}
 	if row.ExpiresAt != nil && !d.now().Before(*row.ExpiresAt) {
-		// Expired — treat as a miss so the caller re-fetches from cadastre.
+		// Expired - treat as a miss so the caller re-fetches from cadastre.
 		return nil, nil
 	}
 	var out []string
@@ -94,7 +94,7 @@ func (d *SectionDiscoverer) PrimeFromList(ctx context.Context, insee string, sec
 }
 
 // sectionGeoWire is the JSON encoding of one SectionGeo in the kv_cache.
-// A box of unknown extent (the inverted-infinity emptyBBox — ±Inf is not
+// A box of unknown extent (the inverted-infinity emptyBBox - ±Inf is not
 // representable in JSON) is flagged via Empty instead of serialising the
 // coordinates, and restored to emptyBBox() on read so the "unknown
 // extent ⇒ keep the section" prefilter semantics survive the round-trip.
@@ -109,7 +109,7 @@ type sectionGeoWire struct {
 
 // GeosForCommune returns the cached reduced section geometries (code +
 // bbox) for the commune with `insee` from the KV cache. Returns
-// (nil, nil) on a cache miss, an expired row or an undecodable value —
+// (nil, nil) on a cache miss, an expired row or an undecodable value -
 // the caller should re-fetch via FetchCadastreSectionGeos and re-prime
 // with PrimeGeos. Mirrors SectionsForCommune's contract.
 func (d *SectionDiscoverer) GeosForCommune(ctx context.Context, insee string) ([]SectionGeo, error) {
@@ -121,7 +121,7 @@ func (d *SectionDiscoverer) GeosForCommune(ctx context.Context, insee string) ([
 		return nil, err
 	}
 	if row.ExpiresAt != nil && !d.now().Before(*row.ExpiresAt) {
-		// Expired — treat as a miss so the caller re-fetches from cadastre.
+		// Expired - treat as a miss so the caller re-fetches from cadastre.
 		return nil, nil
 	}
 	var wire []sectionGeoWire
@@ -143,7 +143,7 @@ func (d *SectionDiscoverer) GeosForCommune(ctx context.Context, insee string) ([
 
 // PrimeGeos seeds the cache with the reduced section geometries for the
 // commune (typically from FetchCadastreSectionGeos). Same TTL as the
-// code list — section geometry changes as rarely as the section set.
+// code list - section geometry changes as rarely as the section set.
 func (d *SectionDiscoverer) PrimeGeos(ctx context.Context, insee string, geos []SectionGeo) error {
 	wire := make([]sectionGeoWire, 0, len(geos))
 	for _, g := range geos {

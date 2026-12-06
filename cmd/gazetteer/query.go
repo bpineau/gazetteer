@@ -127,8 +127,8 @@ func parseQueryFlags(cmd string, args []string, w streams) (*queryFlags, error) 
 // gazetteer.PropertyType enum. Empty string defaults to apartment
 // (the most common rental-investor case). Alias resolution
 // ("appartement", "studio", "maison", "local", …) is delegated to
-// helpers/proptype — the single source of truth for property-type
-// normalization — so the CLI never drifts from the sources (dvf, …)
+// helpers/proptype - the single source of truth for property-type
+// normalization - so the CLI never drifts from the sources (dvf, …)
 // that gate on the same canonical values. Unknown values, and
 // canonical types the Listing enum has no equivalent for (parking,
 // cave, …), are rejected so the user doesn't silently get an

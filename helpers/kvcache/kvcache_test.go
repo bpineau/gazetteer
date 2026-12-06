@@ -45,7 +45,7 @@ func (s *stubCache) DeleteExpired(_ context.Context, _ time.Time) (int64, error)
 // before/after timestamps and verify ExpiresAt lands in
 // [before+ttl, after+ttl].
 //
-// We also pin that FetchedAt is LEFT zero — the backend is contractually
+// We also pin that FetchedAt is LEFT zero - the backend is contractually
 // responsible for stamping it (per memcache.go and the Cache doc), so
 // the option must not pre-fill it.
 func TestSet_WithTTL_AddsExpiresAt(t *testing.T) {
@@ -65,7 +65,7 @@ func TestSet_WithTTL_AddsExpiresAt(t *testing.T) {
 		t.Errorf("key/value lost: got key=%q value=%q", c.last.Key, c.last.Value)
 	}
 	if !c.last.FetchedAt.IsZero() {
-		t.Errorf("FetchedAt=%v, want zero — backend must fill it in", c.last.FetchedAt)
+		t.Errorf("FetchedAt=%v, want zero - backend must fill it in", c.last.FetchedAt)
 	}
 	if c.last.ExpiresAt == nil {
 		t.Fatal("ExpiresAt is nil; WithTTL(1h) must populate it")
@@ -107,7 +107,7 @@ func TestSet_WithTTL_ZeroFetchedAt_UsesNow(t *testing.T) {
 
 // TestSet_WithTTL_ZeroTTL_NoExpiry pins the « TTL=0 means no expiry »
 // branch. The impl gates ExpiresAt-population on `cfg.ttl > 0`, so a
-// caller asking for WithTTL(0) gets a row with ExpiresAt=nil — kept
+// caller asking for WithTTL(0) gets a row with ExpiresAt=nil - kept
 // until explicitly overwritten. This matches the no-TTL design pivot
 // recorded in MEMORY.md (enrichments_no_ttl).
 func TestSet_WithTTL_ZeroTTL_NoExpiry(t *testing.T) {
@@ -127,7 +127,7 @@ func TestSet_WithTTL_ZeroTTL_NoExpiry(t *testing.T) {
 // does NOT panic, clamp to zero/+ε, or eagerly mark the row expired.
 //
 // If you want « immediately expired » semantics, set ExpiresAt
-// yourself via Cache.Set — don't go through WithTTL.
+// yourself via Cache.Set - don't go through WithTTL.
 func TestSet_WithTTL_NegativeTTL_TreatedAsNoExpiry(t *testing.T) {
 	c := &stubCache{}
 	if err := kvcache.Set(context.Background(), c, "k", []byte("v"),

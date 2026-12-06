@@ -48,7 +48,7 @@ const (
 	rawV2Name      = "fiscalite_locale.raw.json"
 	v2DatasetID    = "fiscalite-locale-des-particuliers"
 	rawV2URL       = "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/" + v2DatasetID + "/exports/json?where=exercice%3D%222025%22&select=exercice,dep,com,insee_com,taux_global_tfb,taux_plein_teom"
-	v2MetaSource   = "data.economie.gouv.fr/explore/dataset/fiscalite-locale-des-particuliers/ — exercice 2025"
+	v2MetaSource   = "data.economie.gouv.fr/explore/dataset/fiscalite-locale-des-particuliers/ - exercice 2025"
 	v2Exercice     = 2025
 	v2MetaNote     = "TFPB = taux_global_tfb (taux voté commune + EPCI + syndicats). TEOM = taux_plein_teom (taux d'imposition global). Lookup multiplies tfpb_pct/100 × VLC × surface × 0.5 abattement to estimate TF €/an. Paris/Lyon/Marseille arrondissements aliased to the commune mère (75056/69123/13055) since DGFiP collects only at commune-mère level."
 	v2RoundDecimal = 2

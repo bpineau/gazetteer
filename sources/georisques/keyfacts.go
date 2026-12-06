@@ -1,11 +1,11 @@
-// keyfacts.go — pure helper transforms from the Georisques result
+// keyfacts.go - pure helper transforms from the Georisques result
 // payload (as decoded into a map[string]any from EnrichPayload.Result)
 // into the few "key facts" callers want to surface front-and-center on
 // the auction detail page.
 //
 // Like sources/bdnb/keyfacts.go, this file is read-only over an
 // already-marshalled JSON tree. Adding a key fact does NOT change the
-// parser, the fetcher, or the persisted payload — it just projects
+// parser, the fetcher, or the persisted payload - it just projects
 // what's already there.
 package georisques
 
@@ -119,7 +119,7 @@ func ExtractActiveTechnoRisks(result map[string]any) ([]string, bool) {
 
 // sortStringsInPlace is a small, alloc-free in-place sort. We avoid
 // importing "sort" here purely to keep the helper file's import
-// surface minimal — the cost is the same on the typical 0..6 input.
+// surface minimal - the cost is the same on the typical 0..6 input.
 func sortStringsInPlace(s []string) {
 	// insertion sort: O(n²) but n ≤ ~12 in practice.
 	for i := 1; i < len(s); i++ {

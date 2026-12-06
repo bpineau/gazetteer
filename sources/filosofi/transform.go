@@ -30,7 +30,7 @@ const metaSource = "data.gouv.fr/datasets/revenu-des-francais-a-la-commune/ (Fil
 // not carry it inline; keep it in sync with the resource above.
 const dataYear = 2021
 
-// Upstream column headers (Filosofi "disponible" — [DISP] — block).
+// Upstream column headers (Filosofi "disponible" - [DISP] - block).
 const (
 	colINSEE  = "Code géographique"
 	colMedian = "[DISP] Médiane (€)"

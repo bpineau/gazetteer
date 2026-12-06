@@ -14,8 +14,8 @@ import (
 )
 
 // TestSource_InjectedFetcher pins the Options.Fetcher seam: when set,
-// the Source's whole fetch path goes through it — no HTTP server, no
-// HTTPClient — while URL building and parsing stay the Source's.
+// the Source's whole fetch path goes through it - no HTTP server, no
+// HTTPClient - while URL building and parsing stay the Source's.
 func TestSource_InjectedFetcher(t *testing.T) {
 	t.Parallel()
 
@@ -183,7 +183,7 @@ func TestSource_GeocodeFailsFallsThrough(t *testing.T) {
 func TestSource_GeocodeReturnsZero_Insufficient(t *testing.T) {
 	t.Parallel()
 
-	// Geocoder succeeded but returned (0,0) — refuse to send the
+	// Geocoder succeeded but returned (0,0) - refuse to send the
 	// request because Georisques would return an empty rapport.
 	s := NewSource(Options{Geocoder: stubGeocoder{lat: 0, lon: 0}})
 	_, err := s.Query(context.Background(), newListingParis11())
@@ -200,7 +200,7 @@ func TestSource_UsesListingCoordsWhenSet(t *testing.T) {
 	lat, lon := 48.86, 2.37
 	s := NewSource(Options{
 		BaseURL: srv.URL,
-		// Geocoder would return different coords if consulted — verify
+		// Geocoder would return different coords if consulted - verify
 		// we use the listing-provided ones.
 		Geocoder:   stubGeocoder{lat: 99, lon: 99},
 		HTTPClient: srv.Client(),
@@ -214,7 +214,7 @@ func TestSource_UsesListingCoordsWhenSet(t *testing.T) {
 	}
 	res := data.(*Result)
 	if res.Evidence.Lat != lat || res.Evidence.Lon != lon {
-		t.Errorf("Evidence Lat/Lon = (%v,%v), want (%v,%v) — listing coords should win", res.Evidence.Lat, res.Evidence.Lon, lat, lon)
+		t.Errorf("Evidence Lat/Lon = (%v,%v), want (%v,%v) - listing coords should win", res.Evidence.Lat, res.Evidence.Lon, lat, lon)
 	}
 }
 
@@ -271,7 +271,7 @@ func TestSource_GarbageBody_Transient(t *testing.T) {
 func TestSource_EmptyBodyYieldsEmptyResult(t *testing.T) {
 	t.Parallel()
 
-	// A bare `{}` rapport: BRGM resolved no address and no commune —
+	// A bare `{}` rapport: BRGM resolved no address and no commune -
 	// the request bounced. That is an empty result (StatusOKEmpty), not
 	// a confident "no hazard" reading.
 	srv := newStubServer(t, http.StatusOK, []byte("{}"))
@@ -296,7 +296,7 @@ func TestSource_CommuneNoHazardsYieldsMediumNotEmpty(t *testing.T) {
 	t.Parallel()
 
 	// A real place: BRGM resolved a commune but reports zero live
-	// hazards. This is a legitimate "nothing here" reading — medium
+	// hazards. This is a legitimate "nothing here" reading - medium
 	// confidence and NOT empty.
 	srv := newStubServer(t, http.StatusOK, []byte(`{"commune":{"codeInsee":"75111"}}`))
 	s := NewSource(Options{BaseURL: srv.URL, Geocoder: stubGeocoder{lat: 48.86, lon: 2.37}, HTTPClient: srv.Client()})

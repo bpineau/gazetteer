@@ -12,7 +12,7 @@
 // response header and HTTP 429 once the budget is gone. Wire a
 // helpers/circuit.HTTPFetcher to trip the breaker on either signal.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := bdnb.NewSource(bdnb.Options{

@@ -17,7 +17,7 @@ type Result struct {
 	// Within500m / Within3km count the CDSR copros within those radii of the
 	// listing. Within500m flags an immediate-neighbourhood concentration;
 	// Within3km a broader-area one. Within3km counts within MaxNearestMeters
-	// (3 km) — i.e. every copro the Source considered — so it equals the
+	// (3 km) - i.e. every copro the Source considered - so it equals the
 	// uncapped match count even when Nearest is truncated.
 	Within500m int `json:"within_500m"`
 	Within3km  int `json:"within_3km"`
@@ -30,7 +30,7 @@ type Result struct {
 	// Confidence is "high" on a match (exact geolocation), empty otherwise.
 	Confidence string `json:"confidence,omitempty"`
 
-	// Evidence captures reproducibility metadata. Sidecar — not wire data.
+	// Evidence captures reproducibility metadata. Sidecar - not wire data.
 	Evidence Evidence `json:"-"`
 }
 
@@ -58,7 +58,7 @@ type Item struct {
 }
 
 // Evidence captures reproducibility metadata about the query that produced a
-// Result. Sidecar — travels in-process from Source.Query to the consumer.
+// Result. Sidecar - travels in-process from Source.Query to the consumer.
 type Evidence struct {
 	// ListingLat / ListingLon are the input coordinates the query used.
 	ListingLat float64 `json:"listing_lat"`
@@ -72,7 +72,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter: true when no CDSR copro lies
-// within MaxNearestMeters of the listing — the common, reassuring case, which
+// within MaxNearestMeters of the listing - the common, reassuring case, which
 // the framework records as StatusOKEmpty.
 func (r *Result) IsEmpty() bool {
 	return r == nil || len(r.Nearest) == 0

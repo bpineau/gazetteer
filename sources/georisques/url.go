@@ -8,7 +8,7 @@ import (
 )
 
 // BaseURL is the Georisques rapport-risque endpoint root. Variable
-// (not const) so tests can swap it with httptest.NewServer.URL — same
+// (not const) so tests can swap it with httptest.NewServer.URL - same
 // pattern as the other HTTP-backed Sources.
 var BaseURL = "https://georisques.gouv.fr/api/v1/resultats_rapport_risque"
 
@@ -25,7 +25,7 @@ var ErrInsufficientFilter = errors.New("georisques: insufficient filter inputs")
 // URLForLatLon builds the rapport-risque query URL.
 //
 // **CRITICAL**: the `latlon` parameter takes longitude **first**, then
-// latitude — counter-intuitively, the parameter name suggests the
+// latitude - counter-intuitively, the parameter name suggests the
 // opposite order. Inverting silently returns an empty report (not a
 // 400). The TestURLForLatLon_OrderIsLonLat unit test locks this exact
 // ordering, do not invert.
@@ -49,7 +49,7 @@ func URLForLatLon(lat, lon float64) (string, error) {
 	if lat == 0 && lon == 0 {
 		return "", fmt.Errorf("%w: lat=lon=0", ErrInsufficientFilter)
 	}
-	// Format with up to N decimals, strip trailing zeros — keeps URLs
+	// Format with up to N decimals, strip trailing zeros - keeps URLs
 	// readable in logs without changing semantics.
 	latS := strconv.FormatFloat(lat, 'f', -1, 64)
 	lonS := strconv.FormatFloat(lon, 'f', -1, 64)

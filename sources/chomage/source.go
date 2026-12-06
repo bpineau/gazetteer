@@ -80,7 +80,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 //     surface as IsEmpty() (DOM-COM edge cases, Saint-Martin and
 //     similar enclaves).
 //
-// Property type is irrelevant — labour-market tension applies to the
+// Property type is irrelevant - labour-market tension applies to the
 // whole zone.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	_ = ctx
@@ -215,7 +215,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

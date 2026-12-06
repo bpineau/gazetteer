@@ -2,7 +2,7 @@
 
 The Sources are what this library exists to provide: each returns a fully-typed
 `Result` for one dimension of a property's investment evaluation. **This page +
-the per-source `go doc` are the data dictionary** — for field-by-field meanings
+the per-source `go doc` are the data dictionary** - for field-by-field meanings
 and units, read `go doc github.com/bpineau/gazetteer/sources/<name> Result`, or
 `gazetteer sources catalog --json` for the machine-readable map.
 
@@ -15,13 +15,13 @@ lives in the field name (cents vs euros, `…EURPerM2` vs `…EURPerM2HC`
 Every shipped Source lives under `sources/<name>/` and exposes the
 canonical pattern:
 
-- `const Name`         — registry key
-- `const Version`      — bumped when logic changes
-- `type Options`       — constructor parameters
-- `func NewSource(Options) *Source` — infallible, zero-value Options usable
-- `type Result`        — typed payload returned via `Source.Query`
-- `type Evidence`      — reproducibility sidecar (when present)
-- `Result.IsEmpty()`   — satisfies `gazetteer.EmptyReporter`
+- `const Name`         - registry key
+- `const Version`      - bumped when logic changes
+- `type Options`       - constructor parameters
+- `func NewSource(Options) *Source` - infallible, zero-value Options usable
+- `type Result`        - typed payload returned via `Source.Query`
+- `type Evidence`      - reproducibility sidecar (when present)
+- `Result.IsEmpty()`   - satisfies `gazetteer.EmptyReporter`
 - `init() { gazetteer.Register(Name, func() any { return &Result{} }) }`
 
 The table below summarises each Source. Detailed contracts follow.
@@ -151,7 +151,7 @@ building-footprint analysis (count + total emprise + ratio).
   not covered by the cadastre tradition).
 - **Backends**:
   - `apicarto.ign.fr/api/cadastre/parcelle` for the parcel under the
-    point — public, no auth, GeoJSON FeatureCollection.
+    point - public, no auth, GeoJSON FeatureCollection.
   - `cadastre.data.gouv.fr/bundler/cadastre-etalab/communes/{insee}/
     geojson/batiments` for the opt-in bâti dump (gzipped, several MB
     per commune). The Source caches the dump in-process per INSEE (bounded to
@@ -165,7 +165,7 @@ building-footprint analysis (count + total emprise + ratio).
   over-estimate when a building overhangs the parcel boundary,
   acceptable for an UI footprint readout (parcel-intersection area
   is a v2 candidate).
-- **Default factory wiring**: `IncludeBati: false` — opt-in via
+- **Default factory wiring**: `IncludeBati: false` - opt-in via
   `BuilderDefault` + custom `cadastre.NewSource(...)` when callers want
   the building analysis.
 
@@ -178,10 +178,10 @@ that retains the original precision of all three rents.
 - **Needs**: INSEE + property type + rooms (used to pick a typology
   bucket: House, Apt 1-2 pieces, Apt 3+, generic Apt).
 - **Result**: `LoyerMedEURPerM2CC` (median rent, **€/m²/month charges
-  comprises** — apply a CC→HC factor ~0.90 if you need hors-charges),
+  comprises** - apply a CC→HC factor ~0.90 if you need hors-charges),
   `LoyerLowEURPerM2CC` / `LoyerHighEURPerM2CC` (80 % prediction interval),
   `Typology` (which bucket was used), `NbObservations` (commune sample) and
-  `Confidence`. Also satisfies `appraisal.RentEstimator` — its `RentEstimate`
+  `Confidence`. Also satisfies `appraisal.RentEstimator` - its `RentEstimate`
   applies the CC→HC factor so it blends hors-charges with `oll` / `encadrement`.
 - **Fallback**: when the rooms-bucket dataset misses on a commune, the
   Source widens to `TypologyApartment` and stamps
@@ -192,13 +192,13 @@ that retains the original precision of all three rents.
 Per-commune DVF sale-price aggregate (median €/m² + dispersion), the
 offline batch complement to the live, per-address `dvf` source.
 
-- **Needs**: INSEE — the **arrondissement** code for Paris / Lyon / Marseille.
+- **Needs**: INSEE - the **arrondissement** code for Paris / Lyon / Marseille.
   geo-dvf keys those three communes by arrondissement only (75101..75120,
   69381..69389, 13201..13216) and ships no row for the parent codes 75056 /
   69123 / 13055, which `communes.ResolveINSEE("Paris", "75000")` returns. A
   parent code is refused with `ErrInsufficientInputs` rather than answered
   with an empty Result: "no qualifying sale in Paris" is a lie a caller would
-  believe. Note the direction — this dataset needs the OPPOSITE of
+  believe. Note the direction - this dataset needs the OPPOSITE of
   `communes.FoldArrondissement`, and `communes.IsArrondissementParent` is the
   test for it.
 - **Property type**: apartments only. A listing typed as a house, a shop or
@@ -207,8 +207,8 @@ offline batch complement to the live, per-address `dvf` source.
   `appraisal.PricePerM2` would otherwise blend it in.
 - **Result**: `PriceMedianEURM2` / `PriceP25EURM2` / `PriceP75EURM2`
   (dispersion over single-lot apartment sales; a wide spread flags a
-  bimodal commune), `PriceMedianSmallEURM2` (18–55 m², to pair with a
-  T1–T2 rent), `N` / `NSmall` (sample sizes), `Dept`. Empty when the
+  bimodal commune), `PriceMedianSmallEURM2` (18-55 m², to pair with a
+  T1-T2 rent), `N` / `NSmall` (sample sizes), `Dept`. Empty when the
   commune had no qualifying sale.
 - **Feeds `appraisal.PricePerM2`**: `PriceEstimate()` contributes the
   commune median (confidence per sample size + dispersion), with no network
@@ -235,17 +235,17 @@ offline batch complement to the live, per-address `dvf` source.
   single-lot apartment *Vente* mutations, and writes the embedded
   `dvf_communes.fxt` (~9 k communes). Excludes 57/67/68 (Livre Foncier)
   and 976 (not in DVF). Those four départements are therefore absent from
-  `Codes()` and from every `overview` screen — a commune there returns no row,
+  `Codes()` and from every `overview` screen - a commune there returns no row,
   which is a coverage gap and not a market with no sales.
 
 ## `sources/dvf`
 
-Demandes de Valeurs Foncières — historical mutation prices from
+Demandes de Valeurs Foncières - historical mutation prices from
 data.gouv.fr Etalab.
 
 - **Needs**: property type + (INSEE OR a resolvable address); surface
   recommended for €-total estimates.
-- **Result**: `ValueEURPerM2Cents` (median price, **centimes** — ÷100 for
+- **Result**: `ValueEURPerM2Cents` (median price, **centimes** - ÷100 for
   €/m²), `P25EURPerM2Cents` / `P75EURPerM2Cents` (the quartile band),
   `ValueEURCents` (total = per-m² × surface, when surface is known),
   `SampleSize` (mutations behind the median) and `Confidence`
@@ -261,7 +261,7 @@ data.gouv.fr Etalab.
   verbatim on each of its rows, so a sale bundling several lots would
   otherwise contribute one bogus reading per lot, each at the full price over
   that lot's surface alone. A bundled *Dépendance* (cave, parking) does not
-  disqualify a mutation — DVF publishes no surface for it — so its value stays
+  disqualify a mutation - DVF publishes no surface for it - so its value stays
   in the numerator and biases the reading up by whatever the parking was
   worth. That residual is inherent to DVF and shared with `dvfagg`, which
   applies the same rule via `dvf.IsBuiltLocal`.
@@ -272,9 +272,9 @@ data.gouv.fr Etalab.
   1. `address_radius`: 500 m disk around `(Lat, Lon)`, MinSample 12;
      skipped when `Listing.CoordPrecision` is coarser than a street (a
      commune centre is the mairie's micro-market, not the address's)
-  2. `commune` — listing's INSEE
-  3. `neighborhood` — commune + its haversine neighbours
-  4. `department` — entire département
+  2. `commune` - listing's INSEE
+  3. `neighborhood` - commune + its haversine neighbours
+  4. `department` - entire département
   The winning tier is recorded in `Evidence.LevelUsed`.
 - **Section catalog cache**: the per-INSEE cadastral section list is
   cached via a `kvcache.Cache` (`Options.SectionCache`). See
@@ -286,7 +286,7 @@ data.gouv.fr Etalab.
   arrondissement; the surviving sections are then fetched concurrently.
   Wire `dvf.HostRateLimits()` into `httpx.Options.PerHost` so the
   data.gouv.fr DVF + cadastre hosts get 10 req/s instead of the polite
-  2 req/s default — the `factory` and the CLI do this for you. Together
+  2 req/s default - the `factory` and the CLI do this for you. Together
   these take a dense-arrondissement lookup from ~24 s to ~2 s.
 - **Circuit breaker**: 3 consecutive transport errors OR 3 consecutive
   429s trip the breaker. Returns `dvf.ErrCircuitTripped` (matches
@@ -311,7 +311,7 @@ since July 2021.
   (`data.ademe.fr`). No auth, no documented quota. One request per
   Listing. `Options.BaseURL` lets tests redirect to httptest.
 - **Confidence**: `high` ≥ 50 DPE observed, `low` when 1..49 (thin
-  sample — single passoire can move headline by ≥ 2 pp), `none` when
+  sample - single passoire can move headline by ≥ 2 pp), `none` when
   the commune carries zero DPE.
 - **Why this matters**: Loi Climat already excludes G-class from the
   legal-rental scope (2025) ; F-class follows in 2028, E in 2034. The
@@ -326,7 +326,7 @@ Lyon / Villeurbanne.
 
 - **Needs**: zip OR INSEE + property type; rooms and build year each narrow
   the grille cell (see below); coordinates (lat/lon) for the precise
-  Seine-Saint-Denis zone. Surface is NOT consulted — the Result is per m²,
+  Seine-Saint-Denis zone. Surface is NOT consulted - the Result is per m²,
   and multiplying by a surface is the caller's step.
 - **Result**: `LoyerRefMajEURPerM2HC` (the **legal max**, loyer de référence
   majoré, €/m²/month HC), `LoyerRefEURPerM2HC` (the published reference, ~20 %
@@ -335,7 +335,7 @@ Lyon / Villeurbanne.
   grille, which is what caps an LMNP rent), `Zone` + `ZoneSource` (resolved
   zone, e.g. `Paris 11e` / `plaine_commune`) and `Confidence`. Also satisfies
   `appraisal.RentEstimator`; its `RentCap` is the unfurnished majoré.
-- **Cell identification** — the published grille is keyed by (zone, pièces,
+- **Cell identification** - the published grille is keyed by (zone, pièces,
   époque de construction, meublé). The Source reads the apartment cells
   (the maison ones for a house, in the two 93 EPTs that publish a separate
   maison grille; Paris and Lyon set one grille for every dwelling), once
@@ -379,7 +379,7 @@ Lyon / Villeurbanne.
   - Plaine Commune (9 communes) & Est Ensemble (9 communes) by
     point-in-polygon over an embedded zonage GeoJSON: the listing's
     coordinates resolve the exact sub-communal zone. Without
-    coordinates it falls back to the commune — single-zone communes
+    coordinates it falls back to the commune - single-zone communes
     resolve at `ConfidenceMedium`; the two multi-zone communes
     (Saint-Denis, Montreuil) collapse across their zones at
     `ConfidenceLow`. `Evidence.ZoneID` records the resolved zone(s).
@@ -422,7 +422,7 @@ Per-commune history of recognised natural-disaster decrees ("arrêtés de
 catastrophe naturelle", GASPAR, 1982→present). Where `georisques` reports the
 modelled hazard, `catnat` reports the realised sinistralité.
 
-- **Needs**: INSEE (a PLM arrondissement folds to its mother commune — decrees
+- **Needs**: INSEE (a PLM arrondissement folds to its mother commune - decrees
   are issued at commune level).
 - **Result**: `TotalArretes` (all-time decree count since 1982), `RecentCount`
   (decrees in the last 10 years vs the dataset vintage), `ByCategory` (map →
@@ -438,7 +438,7 @@ modelled hazard, `catnat` reports the realised sinistralité.
 
 ## `sources/iris`
 
-Resolves a coordinate to its INSEE IRIS — the sub-commune statistical zone
+Resolves a coordinate to its INSEE IRIS - the sub-commune statistical zone
 (≈ 2 000 inhabitants), the finest official mesh for census/income data.
 
 - **Needs**: lat/lon at street precision or finer (or a pre-resolved
@@ -449,7 +449,7 @@ Resolves a coordinate to its INSEE IRIS — the sub-commune statistical zone
 - **Result**: `code_iris` (9-digit), `nom_iris`, `typ_iris` (H/A/D/Z).
 - **Dual role**: the Source also implements `gazetteer.IRISResolver`. The
   factory (and CLI) wire it into the BANNormalizer via `WithIRIS`, so every
-  normalized address carries `Listing.IRIS` — the hook for future IRIS-keyed
+  normalized address carries `Listing.IRIS` - the hook for future IRIS-keyed
   sources. The Source's own Query reuses a pre-resolved `Listing.IRIS` to avoid
   a second point-in-polygon pass.
 - **Resolution**: point-in-polygon over the embedded IRIS contours
@@ -463,11 +463,11 @@ Resolves a coordinate to its INSEE IRIS — the sub-commune statistical zone
 
 Île-de-France cumulative environmental-nuisance grid (Institut Paris Région /
 Bruitparif, 500 m cells): how many nuisances (road/rail/air-traffic noise + air
-pollution) overlap the listing's cell — a cadre-de-vie signal that drives
+pollution) overlap the listing's cell - a cadre-de-vie signal that drives
 property decotes.
 
 - **Needs**: lat/lon at `nuisances.MinCoordPrecision` (a street centroid) or finer; a commune or locality centre is refused (`ErrInsufficientInputs`, `banx.ErrCoarseMatch`).
-- **Result**: nuisance count (0–4), a "point noir environnemental" flag, and an
+- **Result**: nuisance count (0-4), a "point noir environnemental" flag, and an
   exposure tier (calme / modéré / exposé / très exposé). `IsEmpty`
   (StatusOKEmpty) outside the IDF grid; a resolved count-0 cell is reported (a
   real "calm here" reading, not empty).
@@ -479,21 +479,21 @@ property decotes.
 ## `sources/cdsr`
 
 Proximity to Île-de-France condominiums labelled "en difficulté soutenue par
-la Région" (CDSR) — a small, curated, high-precision copro-risk red-flag.
+la Région" (CDSR) - a small, curated, high-precision copro-risk red-flag.
 
 - **Needs**: lat/lon at `cdsr.MinCoordPrecision` (a street centroid) or finer (the Source is purely spatial, no name matching); a commune or locality centre is refused.
 - **Result**: nearest labelled copro within `MaxNearestMeters` (3 km), counts
   within 500 m and 3 km, and the nearby copros (name, address, commune, lot
   count, label year, distance). `IsEmpty` (StatusOKEmpty) when none is in
-  range — the common, reassuring case.
+  range - the common, reassuring case.
 - **Coverage**: IDF only, intentionally sparse (the most severe,
-  region-intervened cases). Not gated on property type — a distressed copro
+  region-intervened cases). Not gated on property type - a distressed copro
   nearby is a neighbourhood signal for any property.
 - **Refresh**: from the region's Opendatasoft portal (`exports/json`).
 
 ## `sources/oll`
 
-Observed market rents from the Observatoires Locaux des Loyers (OLL) — the
+Observed market rents from the Observatoires Locaux des Loyers (OLL) - the
 field-measured median €/m²/month (hors charges), the most representative rent
 signal, complementing `encadrement` (legal cap) and `carteloyers` (model).
 
@@ -503,13 +503,13 @@ signal, complementing `encadrement` (legal cap) and `carteloyers` (model).
   all-sizes median is used).
 - **Result**: `ObservedMedianEURPerM2` (all-tenancies observed median,
   **€/m²/month hors charges**), `ObservedRecentMedianEURPerM2` (the "emménagés
-  récents" / relet median — leases signed <1 an ago, the level a landlord
+  récents" / relet median - leases signed <1 an ago, the level a landlord
   re-lets at; observed where published, else derived from the zone/agglo
   relet-to-all ratio), `ObservedQ1EURPerM2` / `ObservedQ3EURPerM2`
-  (inter-quartile band), `AvgSurfaceM2` (mean dwelling surface — sanity-checks
+  (inter-quartile band), `AvgSurfaceM2` (mean dwelling surface - sanity-checks
   the bucket), `SampleSize`, `Zone` + `Agglo` + `Pieces` (resolved cell) and
   `Confidence`. Satisfies `appraisal.RentEstimator` (weight 0.95 in
-  `DefaultRentWeights`, above the modelled `carteloyers`) — **preferring the
+  `DefaultRentWeights`, above the modelled `carteloyers`) - **preferring the
   relet median when present**. `IsEmpty` (StatusOKEmpty) outside the perimeter.
 - **Resolution**: INSEE → OLL zone (embedded commune→zone map) → the cell for
   the rooms bucket. Zone numbers join the rent table via
@@ -517,7 +517,7 @@ signal, complementing `encadrement` (legal cap) and `carteloyers` (model).
 - **Scope**: 17 major French agglomerations (Paris petite/grande couronne, Lyon,
   Lille, Toulouse, Bordeaux, Nantes, Strasbourg, Montpellier, Grenoble, Rennes,
   Nice, Clermont, Nancy, Tours, La Rochelle, Besançon, La Réunion), vintage
-  2024–2025. Paris intra-muros excluded (encadrement serves it). Appartements
+  2024-2025. Paris intra-muros excluded (encadrement serves it). Appartements
   only. Curated in `aggloSpecs`; extensible to more perimeters.
 - **Refresh**: one per-agglo ZIP archive each (heterogeneous CSV encodings and
   column names; a malformed agglo is skipped, the rest still build).
@@ -529,15 +529,15 @@ Per-commune income and minima-sociaux statistics from INSEE Filosofi
 
 - **Needs**: INSEE.
 - **Result**: `MedianEUR` (revenu disponible médian par UC, **€/an**),
-  `MinimaPct` (part des minima sociaux, **%** — poverty proxy), `Flag`
+  `MinimaPct` (part des minima sociaux, **%** - poverty proxy), `Flag`
   (low / medium / high / unknown risk bucket) and `Confidence`.
-- Property type is irrelevant — applies to the whole commune.
+- Property type is irrelevant - applies to the whole commune.
 
 ## `sources/filoiris`
 
 Per-**IRIS** (sub-commune) income statistics from INSEE Filosofi (2021),
 the neighbourhood-level counterpart of `filosofi`. Answers "how wealthy is
-this *quartier*" where `filosofi` answers "how wealthy is this town" — the
+this *quartier*" where `filosofi` answers "how wealthy is this town" - the
 distinction that matters most in dense, socially-mixed communes (Paris,
 petite couronne), where a single commune can span a 2× spread across its
 IRIS.
@@ -547,7 +547,7 @@ IRIS.
   (communes ≥ 5000 inhabitants, secret statistique permitting).
 - **Result**: `MedianEUR` (IRIS revenu disponible médian par UC, **€/an**),
   `PovertyRatePct` (taux de pauvreté au seuil de 60 %, **%**), `Gini` (income
-  Gini index, **0..1** — a "socially mixed" signal even when the median looks
+  Gini index, **0..1** - a "socially mixed" signal even when the median looks
   comfortable), `Flag` and `Confidence`.
 - **Backend**: a table embedded under `data/` and read in place (~14 490 IRIS).
 - **Appraisal**: `appraisal/zonescore`'s solvabilité axis prefers this
@@ -558,7 +558,7 @@ IRIS.
 Per-**IRIS** census housing structure from INSEE RP 2021 (base-ic-logement):
 the share of renters, the share of social housing, and the vacancy rate of
 the *neighbourhood*. A high renter share + low vacancy marks a deep, tight,
-easy-to-let rental market — and these diverge sharply across the IRIS of a
+easy-to-let rental market - and these diverge sharply across the IRIS of a
 single dense commune.
 
 - **Needs**: `Listing.IRIS`. **Île-de-France only** (the embedded artifact is
@@ -592,9 +592,9 @@ Rental-market tension labels from locservice.fr.
 - **Needs**: INSEE + property type + rooms (for the logement keyword).
 - **Result**: `TensionLabel` (`tendu` / `équilibré` / `détendu`),
   `TensionScore` / `SupplyScore` (raw **0..8** "facilité à trouver une
-  location" gauge — high = landlord-friendly), `BudgetScore` (**0..8** tenant
+  location" gauge - high = landlord-friendly), `BudgetScore` (**0..8** tenant
   solvency gauge), `ScoreScale` + `Description` (rendered context) and
-  `Confidence`. No rent value — these are demand/solvency gauges, not a price.
+  `Confidence`. No rent value - these are demand/solvency gauges, not a price.
   `Evidence.FellBack=true` when the logement-specific call returned no data and
   the Source widened to the commune-wide call.
 
@@ -620,7 +620,7 @@ canonical name `osm_transit`.
   the nearest station as the crow flies need not be the nearest on foot.
   `Evidence.WalkMultiplier` carries the factor; treat the number as an
   order of magnitude for ranking, never as a routed itinerary.
-- **`ErrNoCatalog`**: transient — `UpdateCatalog` with a non-empty
+- **`ErrNoCatalog`**: transient - `UpdateCatalog` with a non-empty
   catalog makes the next Query succeed.
 - **Refresh**: out-of-band via `osm.NewCatalogFetcher(...)` and
   `Fetcher.Fetch(ctx, dir)`; the resulting `*Catalog` is what
@@ -628,7 +628,7 @@ canonical name `osm_transit`.
 
 ## `sources/gpe`
 
-Nearest **future** Grand Paris Express station — the new IDF metro
+Nearest **future** Grand Paris Express station - the new IDF metro
 (lines 14 ext / 15 / 16 / 17 / 18). Proximity to a coming GPE station is
 a major rental-demand and capital-appreciation driver for the "near a
 station, not Paris" thesis (pairs with the `transport` ZoneScore profile).
@@ -639,7 +639,7 @@ station, not Paris" thesis (pairs with the `transport` ZoneScore profile).
 - **Result**: nearest station name + line (verbatim SGP label, e.g. `L15`
   or `L16/L17` at an interchange) + distance, plus station counts within
   1.5 km / 3 km. Empty beyond 6 km.
-- **No opening year**: deliberately omitted — the calendar shifts and one
+- **No opening year**: deliberately omitted - the calendar shifts and one
   line label spans sections opening years apart, so a per-station date
   would be guesswork. It is **informational**, not folded into ZoneScore
   (future transit must not distort the yield-first-today score).
@@ -653,7 +653,7 @@ Per-commune `taxe foncière` estimate.
 - **Needs**: INSEE + surface_m2.
 - **Result**: `EstimatedEURPerYear` (the TFPB the landlord pays
   out-of-pocket, **€/year**), `TEOMEURPerYear` (the recoverable TEOM, **€/year**
-  — surfaced separately so it doesn't pollute net cashflow), `TauxTFPBApplied` /
+  - surfaced separately so it doesn't pollute net cashflow), `TauxTFPBApplied` /
   `TauxTEOMApplied` (voted rates, **%**), `VLEURPerM2` (the per-m² valeur
   locative applied), `UsedDeptFallback` / `UsedV1Fallback` flags and
   `Confidence`. Only the V2 path (DGFiP voted rates × VLC × surface) estimates,
@@ -663,7 +663,7 @@ Per-commune `taxe foncière` estimate.
 - **Limitation (read before trusting the €)**: this is an *order-of-magnitude*
   estimate, not the exact bill. The voted taux are real, but they multiply a
   per-m² valeur-locative **proxy**, not the dwelling's actual cadastral base, so
-  the figure **systematically understates** the tax in high-value communes —
+  the figure **systematically understates** the tax in high-value communes -
   notably **Paris, where it can be ~half** the real amount. Use it to *compare*
   communes, not as the precise sum due. (A per-commune REI base would fix it;
   deferred.)
@@ -671,7 +671,7 @@ Per-commune `taxe foncière` estimate.
 ## `sources/lovac`
 
 Per-commune FISCAL vacancy status from the LOVAC dataset, 2026 edition (TLV
-2013 / THRS perimeter — the dataset Bercy uses to assess the Taxe sur
+2013 / THRS perimeter - the dataset Bercy uses to assess the Taxe sur
 les Logements Vacants).
 
 - **Needs**: INSEE.
@@ -684,7 +684,7 @@ les Logements Vacants).
   not comparable across editions; the refresh reads whichever edition is
   the newest in the upstream file.
 - **Disambiguation**: for the DEMOGRAPHIC vacancy rate from the INSEE
-  census, see `sources/vacance`. Distinct datasets — the two signals
+  census, see `sources/vacance`. Distinct datasets - the two signals
   are correlated but not interchangeable.
 
 ## `sources/vacance`
@@ -699,7 +699,7 @@ Population 2021 ("base communale logement").
   `élevé` / `déprise`).
 - **Backend**: gzipped JSON embedded under `data/`, ~34 955 communes
   including the per-arrondissement rows for Paris / Lyon / Marseille
-  (the Source does NOT fold arrondissements — Paris 1er vacancy ≠
+  (the Source does NOT fold arrondissements - Paris 1er vacancy ≠
   Paris 18e vacancy is a real signal here).
 - **Disambiguation**: for the FISCAL LOVAC vacancy status, see
   `sources/lovac`.
@@ -716,7 +716,7 @@ the loi SRU article 55 framework.
 - **Backend**: gzipped JSON embedded under `data/`, ~35 228 communes
   (data.gouv.fr "Taux de logements sociaux dans les Communes" 2024
   vintage, frozen 2025-01-01).
-- **Note**: ≈ 64 % of communes report a 0 % rate — these are below
+- **Note**: ≈ 64 % of communes report a 0 % rate - these are below
   the SRU obligation threshold; the answer is real (TierRural,
   Confidence=high), not missing.
 
@@ -725,8 +725,8 @@ the loi SRU article 55 framework.
 Per-commune housing-construction dynamics from the SDES Sitadel annual
 file: building permits **authorised** (LOG_AUT) and housing **starts**
 (LOG_COM, "commencés"), counted in dwellings. A forward-looking SUPPLY
-signal — how much new housing a commune is permitting and breaking ground
-on — which weighs on future rents and resale where it is large relative
+signal - how much new housing a commune is permitting and breaking ground
+on - which weighs on future rents and resale where it is large relative
 to the existing stock.
 
 - **Needs**: INSEE. Paris / Lyon / Marseille arrondissements fold to the
@@ -735,12 +735,12 @@ to the existing stock.
   codes; the build keeps only the parent aggregates, and `Query` folds
   arrondissement INSEE through `communes.FoldArrondissement`.
 - **Result**: `sitadel.Result` with `AuthorizedLatest` / `StartedLatest`
-  (dwellings, with their `LatestYear` / `StartedLatestYear` — the latest
+  (dwellings, with their `LatestYear` / `StartedLatestYear` - the latest
   millésime is provisional and carries no starts, so the started year is
   typically one behind), `AuthorizedAvg5y` / `StartedAvg5y` (dwellings/year
   over the last 5 populated years), `CollectifSharePct` (apartment share of
   authorised dwellings, %), and `AuthorizedSeries` + `SeriesStartYear` (the
-  full 2013→latest authorised series for a sparkline). Counts only —
+  full 2013→latest authorised series for a sparkline). Counts only -
   SDP_* floor-area columns are ignored. Deliberately raw (no composite
   tier): absolute counts scale with commune size, so per-stock
   normalisation belongs in the appraisal layer.
@@ -764,7 +764,7 @@ primaires, from the DEPP per-establishment dataset.
   hosting ≥ 1 école, ~29 990 establishments (rentrée 2024-2025).
 - **PLM granularity**: this is the ONLY commune-level Source in the
   gazetteer that yields per-arrondissement readings for Paris / Lyon
-  / Marseille — Paris 1er IPS ≈ 130, Paris 16e ≈ 140, Paris 18e ≈ 104,
+  / Marseille - Paris 1er IPS ≈ 130, Paris 16e ≈ 140, Paris 18e ≈ 104,
   differences crushed by every other commune-keyed Source.
 - **Aggregation**: UNWEIGHTED median (the upstream CSV does not
   publish per-school effectifs).
@@ -806,12 +806,12 @@ the last one being tennis courts).
 - **Needs**: INSEE.
 - **Result**: `bpe.Result` carrying `Counts map[Bucket]int` +
   `TotalFacilities`. Communes with zero curated facility surface as
-  `IsEmpty()` — small rural communes that only carry A129 Mairie fall
+  `IsEmpty()` - small rural communes that only carry A129 Mairie fall
   in this bucket on purpose (a Mairie is not a meaningful tenancy
   signal).
 - **Backend**: gzipped JSON embedded under `data/`. ~22 700 communes
   × 16 buckets, ~210 KB on disk.
-- **Property type irrelevant** — equipment density applies to the
+- **Property type irrelevant** - equipment density applies to the
   whole commune.
 
 ## `sources/chomage`
@@ -869,7 +869,7 @@ is the listing **inside** a QPV? Answered by point-in-polygon over the QPV
   as the commune itself - `qpv.MinCoordPrecision` - the answer is
   commune-level only, and says so through `MatchLevel`).
 - **Result**: `qpv.Result` with `HasQPV`, `MatchLevel` (`point` | `commune`),
-  the matched QPV code(s) + labels, and — for a point outside every QPV — a
+  the matched QPV code(s) + labels, and - for a point outside every QPV - a
   `Nearest{Code,Label,Meters}` hint (within 1 km) kept out of `HasQPV`.
   A point inside a QPV returns that single QPV at high confidence; a
   coordinate-less query falls back to the commune's QPV list at medium
@@ -884,12 +884,12 @@ is the listing **inside** a QPV? Answered by point-in-polygon over the QPV
 
 ## `sources/sensible`
 
-The State's hardest-neighbourhood perimeters — far more selective than the
+The State's hardest-neighbourhood perimeters - far more selective than the
 ~1 500 QPV: is the listing **inside** (or within 400 m of) one of the 62
 **QRR** "quartiers de reconquête républicaine" (police-priority perimeters
 designated by the ministère de l'Intérieur against entrenched trafficking,
-2018–2021, official polygons) or one of the 4 **ORCOD-IN** copropriétés
-dégradées d'intérêt national (décrets en Conseil d'État — the classic
+2018-2021, official polygons) or one of the 4 **ORCOD-IN** copropriétés
+dégradées d'intérêt national (décrets en Conseil d'État - the classic
 judicial-auction trap)? The lists are administrative snapshots (QRR frozen
 since 2021): a stable photo of structurally distressed areas, not a live feed.
 
@@ -898,12 +898,12 @@ since 2021): a stable photo of structurally distressed areas, not a live feed.
   pair is the "unset" sentinel, not Null Island, and a commune-centre
   coordinate is refused rather than answered about the mairie.
 - **Result**: `sensible.Result` with `Sensitive` (inside ≥ 1 zone), `In`
-  (containing zones) and `Nearby` (boundary within 400 m — absorbs geocoding
+  (containing zones) and `Nearby` (boundary within 400 m - absorbs geocoding
   imprecision), each a `Zone{Name, Kind (qrr|orcod|curated), Dep, Vague,
   DistanceM, Note}`. ORCOD/curated entries cite their décret in `Note`.
 - **Backend**: offline gzipped QRR polygons under `data/` (ministère de
   l'Intérieur via data.gouv.fr, WGS84, 62 zones) + an in-code curated circle
-  overlay (`curated.go` — official designations only, source required: the 4
+  overlay (`curated.go` - official designations only, source required: the 4
   ORCOD-IN décrets, plus documented additions such as Les 4000 à La Courneuve,
   NPNRU d'intérêt national, which the QRR perimeter misses).
 
@@ -947,20 +947,20 @@ the framework envelope.
 
 A Source's typed `Result` MAY implement:
 
-- `appraisal.PriceEstimator` — contributes to `appraisal.PricePerM2`
-- `appraisal.RentEstimator`  — contributes to `appraisal.RentValue`
-- `appraisal.HazardReporter` — contributes to `appraisal.HazardProfile`
+- `appraisal.PriceEstimator` - contributes to `appraisal.PricePerM2`
+- `appraisal.RentEstimator`  - contributes to `appraisal.RentValue`
+- `appraisal.HazardReporter` - contributes to `appraisal.HazardProfile`
 
 Today: `dvf` + `dvfagg` → PriceEstimator; `carteloyers` + `encadrement` + `oll` →
 RentEstimator; `georisques` + `catnat` → HazardReporter.
 
 On top of these, `appraisal/zonescore` is a terminal consumer that folds
-the whole `Dossier` into a single yield-first 0–100 zone score with a
+the whole `Dossier` into a single yield-first 0-100 zone score with a
 per-axis breakdown (rendement, tension, solvabilité, sécurité, fiscalité,
 accès). `zonescore.Compute` scores one address; `zonescore.Compare`
 ranks several. The CLI surfaces them via `appraise` and `compare`.
 
-The rendement axis — the heaviest of the six — divides by
+The rendement axis - the heaviest of the six - divides by
 `RentConsolidated.EffectiveEURPerM2`, i.e. the market blend clamped by the
 encadrement majoré, not the raw blend. In a rent-controlled zone the market
 reading sits above the ceiling often enough to matter, and a yield computed on
@@ -980,13 +980,13 @@ upstream cleanly. See [testing.md](testing.md).
 
 The offline, commune-keyed Sources expose their embedded index directly, so
 you can read **many communes without building a `Listing` or running `Query`**
-— load once, look up repeatedly:
+- load once, look up repeatedly:
 
 | Helper | Returns |
 |---|---|
 | `dvfagg.Load(dir)` → `*Index`      | `.Codes()` (every INSEE with price data), `.Lookup(insee)` → `Result` |
-| `qpv.Load(dir)` → `*Index`         | `.HasQPV(insee)` — coordinate-free, commune-level (NOT point-in-polygon) |
-| `sensible.Load(dir)` → `*Index`    | `.ZonesForCommune(insee)` — QRR/ORCOD perimeters intersecting the commune (commune-grain) |
+| `qpv.Load(dir)` → `*Index`         | `.HasQPV(insee)` - coordinate-free, commune-level (NOT point-in-polygon) |
+| `sensible.Load(dir)` → `*Index`    | `.ZonesForCommune(insee)` - QRR/ORCOD perimeters intersecting the commune (commune-grain) |
 | `delinquance.Load(dir)` → `*Index` | `.Level(insee)` → coarse `RiskFlag` |
 | `carteloyers.Load(dir)` → `*Index` | `.Lookup(insee, typology)` → `Row`; `Row.HCEURPerM2()` converts the CC median to hors-charges |
 | `communes.Default()` → `Table`     | `.All()` (every commune row), `.Lookup(insee)` |
@@ -1000,7 +1000,7 @@ import "github.com/bpineau/gazetteer/overview"
 rows, _ := overview.Build(overview.Options{Depts: []string{"75", "93"}})
 // each CommuneOverview merges price (dvfagg), market rent (carteloyers),
 // encadrement cap, income (filosofi), vacancy, taxe foncière, QPV, zonage,
-// zone tendue, distance-to-Paris and nearby transit lines — all offline.
+// zone tendue, distance-to-Paris and nearby transit lines - all offline.
 ```
 
 A commune of a decreed rent-cap territory whose grille is not embedded
@@ -1025,15 +1025,15 @@ Copropriété context from the Registre National d'Immatriculation des Copropri�
 - **Needs**: INSEE (5-digit). Lat/Lon at house-number precision strongly recommended (the geo match, `rnc.MinGeoMatchPrecision`, names one building; coarser coordinates fall to the street-only match); Address used to normalize the street. Without INSEE the Source emits `gazetteer.ErrInsufficientInputs`.
 - **Memory**. The archive decodes each requested commune on demand. The embedded archive shares a 64 MiB decoded-commune cache by default. Reuse a Source with a positive `Options.CommuneCacheBytes` to give it a private cache. A commune larger than that budget is decoded for the query and released afterwards.
 - **Match**: geo-proximity (≤ ~60 m) + normalized street within the commune. `MatchMethod` (`geo_voie`/`voie`) + `Confidence` (`high`/`medium`/`low`) are exposed. The Source does not consume a parcelle input, but each Result now carries the copro's cadastral parcelles (`Cadastre`, canonical 14-char refs) so a caller can verify/override the match against DVF, the cadastre source, or an auction fiche's parsed parcelles.
-- **Result**: `Immatriculation`, `NomUsage`, lots (`LotsTotal`/`LotsHabitation`/`LotsStationnement`), `ConstructionPeriod`, `TypeSyndic`, `MandatEnCours`/`MandatFin`, `CoproAidee`, `Cadastre []Parcelle`, programme perimeters (`CoproACV`/`CoproPVD`/`CoproPDP`), QPV, `WebURL`, plus `Attention` + `Signals` — a LOW-CONFIDENCE triage hint, **not a distress verdict**.
-- **Signals** (stable keys): `no_active_mandate` (mandate absent or expired with no successor), `syndic_unknown`/`syndic_benevole` (non-pro/undeclared syndic, **only on a copro of ≥ 50 lots**), `copro_aidee` (engaged ANAH subsidy — weak, since 2020 it also counts MaPrimeRénov' Copro on healthy copros), `fragile_profile` (the "grand ensemble dégradé" archetype: large + pre-1975 + inside a QPV).
+- **Result**: `Immatriculation`, `NomUsage`, lots (`LotsTotal`/`LotsHabitation`/`LotsStationnement`), `ConstructionPeriod`, `TypeSyndic`, `MandatEnCours`/`MandatFin`, `CoproAidee`, `Cadastre []Parcelle`, programme perimeters (`CoproACV`/`CoproPVD`/`CoproPDP`), QPV, `WebURL`, plus `Attention` + `Signals` - a LOW-CONFIDENCE triage hint, **not a distress verdict**.
+- **Signals** (stable keys): `no_active_mandate` (mandate absent or expired with no successor), `syndic_unknown`/`syndic_benevole` (non-pro/undeclared syndic, **only on a copro of ≥ 50 lots**), `copro_aidee` (engaged ANAH subsidy - weak, since 2020 it also counts MaPrimeRénov' Copro on healthy copros), `fragile_profile` (the "grand ensemble dégradé" archetype: large + pre-1975 + inside a QPV).
 - **IsEmpty()**: true when no copropriété matched the address.
-- **Limitation**: the RNC open-data export **redacts** financial declarations AND the legal-procedure/arrêté columns (administration provisoire 29-1, mandataire ad hoc 29-1A, plan de sauvegarde, arrêtés péril/insalubrité) — the ANAH notice documents them, but they are stripped from the published files. A hard distress flag is therefore impossible from open data; the reliable procedure signal stays a manual check of the annuaire / CCV.
+- **Limitation**: the RNC open-data export **redacts** financial declarations AND the legal-procedure/arrêté columns (administration provisoire 29-1, mandataire ad hoc 29-1A, plan de sauvegarde, arrêtés péril/insalubrité) - the ANAH notice documents them, but they are stripped from the published files. A hard distress flag is therefore impossible from open data; the reliable procedure signal stays a manual check of the annuaire / CCV.
 - **Upstream data**: data.gouv.fr "registre-national-dimmatriculation-des-coproprietes", resource "RNIC - Actualisation quotidienne" (daily "with-qpv" CSV, ~400 MB). Refresh: `gazetteer refresh --go-embed-update rnc`.
 
 ## `sources/links`
 
-Deep-link URLs to useful third-party tools and datasets for the address —
+Deep-link URLs to useful third-party tools and datasets for the address -
 including tools whose data other sources already extract, so a human can
 cross-check a typed `Result` against the original site in one click. The odd one
 out: it performs **no HTTP and ships no dataset**, it merely *builds* well-known
@@ -1049,5 +1049,5 @@ deep links from the listing's coordinates and address fields.
   DVF explorer on explore.data.gouv.fr (`prices`); Géorisques rapport, enriched
   with INSEE/city when present (`risks`); Géoportail de l'Urbanisme / PLU
   (`urbanism`); INSEE commune fiche (COG) + a plain web search (`context`).
-- **Not scored**: navigation convenience only — deliberately kept out of the
+- **Not scored**: navigation convenience only - deliberately kept out of the
   zone score.

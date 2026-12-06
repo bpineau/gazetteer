@@ -82,7 +82,7 @@ func TestBANClient_HTTPError(t *testing.T) {
 }
 
 // TestBANClient_MalformedCoordinates exercises the len(coordinates)<2
-// guard in Geocode and Reverse — happens when BAN returns a feature with
+// guard in Geocode and Reverse - happens when BAN returns a feature with
 // missing lon/lat (extremely rare but observed historically when an
 // upstream caching layer truncated payloads).
 func TestBANClient_MalformedCoordinates(t *testing.T) {
@@ -149,7 +149,7 @@ func TestCachedGeocoder_DelegateError(t *testing.T) {
 }
 
 // TestCachedGeocoder_FillsZeroFetchedAt covers the FetchedAt.IsZero()
-// branch — delegates that don't bother to set FetchedAt should still get
+// branch - delegates that don't bother to set FetchedAt should still get
 // a sane stamp from the cache layer.
 func TestCachedGeocoder_FillsZeroFetchedAt(t *testing.T) {
 	cached := NewCachedGeocoder(&fakeGeocoder{res: GeocodeResult{
@@ -323,7 +323,7 @@ func TestContainsToken(t *testing.T) {
 }
 
 // TestCacheKey_StableAcrossWhitespaceAndCase verifies CacheKey is stable
-// under harmless input perturbations — important so cached entries are
+// under harmless input perturbations - important so cached entries are
 // re-used on slight reformatting.
 func TestCacheKey_StableAcrossWhitespaceAndCase(t *testing.T) {
 	a := CacheKey(GeocodeQuery{Address: "14 Rue X 95000 PONTOISE"})

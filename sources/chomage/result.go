@@ -47,7 +47,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -56,7 +56,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on. Drawn
@@ -64,7 +64,7 @@ type Evidence struct {
 	INSEE string `json:"insee"`
 
 	// SeriesStart / SeriesEnd are the bounds of the embedded quarterly
-	// time series — useful for callers that want to render the trend
+	// time series - useful for callers that want to render the trend
 	// axis on a sparkline.
 	SeriesStart string `json:"series_start,omitempty"`
 	SeriesEnd   string `json:"series_end,omitempty"`

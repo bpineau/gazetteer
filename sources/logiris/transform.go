@@ -20,11 +20,11 @@ import (
 // rawZipName is the datadir filename for the upstream raw input.
 const rawZipName = "logiris.raw.zip"
 
-// rawZipURL is INSEE's "Logement en 2021 (IRIS)" base — base-ic-logement,
+// rawZipURL is INSEE's "Logement en 2021 (IRIS)" base - base-ic-logement,
 // CSV variant. Bump this (and dataYear) on a new census vintage.
 const rawZipURL = "https://www.insee.fr/fr/statistiques/fichier/8268838/base-ic-logement-2021_csv.zip"
 
-const metaSource = "insee.fr/fr/statistiques/8268838 — base-ic-logement-2021 (RP 2021, IRIS)"
+const metaSource = "insee.fr/fr/statistiques/8268838 - base-ic-logement-2021 (RP 2021, IRIS)"
 
 const metaNote = "renter_share_pct = P21_RP_LOC / P21_RP. social_housing_share_pct = " +
 	"P21_RP_LOCHLMV / P21_RP. vacancy_rate_pct = P21_LOGVAC / P21_LOG. Île-de-France IRIS " +
@@ -178,7 +178,7 @@ func share(numCell string, denominator float64) float64 {
 	return stats.Round(num/denominator*100.0, 1)
 }
 
-// dataCSVMember returns the single data CSV member of the INSEE zip — the
+// dataCSVMember returns the single data CSV member of the INSEE zip - the
 // .csv whose name does not start with the "meta_" prefix.
 func dataCSVMember(zr *zip.Reader) (*zip.File, error) {
 	for _, f := range zr.File {

@@ -16,7 +16,7 @@ var (
 // in their init() so that Dossier JSON roundtrip can reconstitute
 // concrete types from a wire payload.
 //
-// Duplicate registration panics — this is a programming error caught at
+// Duplicate registration panics - this is a programming error caught at
 // startup, not a runtime condition. (Mirrors database/sql's Register.)
 func Register(name string, factory func() any) {
 	if name == "" {
@@ -43,7 +43,7 @@ func Lookup(name string) func() any {
 // RegisteredNames returns the sorted list of every name that has been
 // passed to Register. Used by the CLI's `sources list` sub-command and
 // any caller that needs to walk the catalogue without hard-coding it.
-// The returned slice is a freshly allocated copy — callers can mutate
+// The returned slice is a freshly allocated copy - callers can mutate
 // it without affecting the registry.
 func RegisteredNames() []string {
 	regMu.RLock()

@@ -51,7 +51,7 @@ func RunIDFromContext(ctx context.Context) string {
 }
 
 // WithBypassCache tells the cache middleware to skip the cache for this
-// request — neither read nor write. Useful for debug runs that must hit
+// request - neither read nor write. Useful for debug runs that must hit
 // the network without polluting the cache.
 func WithBypassCache(ctx context.Context) context.Context {
 	return context.WithValue(ctx, ctxKeyBypassCache, true)

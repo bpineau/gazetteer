@@ -107,7 +107,7 @@ func runRefresh(ctx context.Context, args []string, w streams) error {
 
 // collectDatasetSources instantiates every source the CLI knows and keeps
 // those that expose datasets, grouping their Sets by source name. Sources
-// whose constructor fails to build are skipped — they are not dataset
+// whose constructor fails to build are skipped - they are not dataset
 // sources anyway.
 func collectDatasetSources(deps *runtimeDeps) (map[string][]dataset.Set, []string) {
 	bySource := map[string][]dataset.Set{}
@@ -227,7 +227,7 @@ func copyToEmbed(w io.Writer, report dataset.Report, dir string) error {
 		}
 		src := filepath.Join(dir, r.Processed)
 		if _, ok := fileSize(src); !ok {
-			// Read-only set (no Transform), or nothing produced — nothing to
+			// Read-only set (no Transform), or nothing produced - nothing to
 			// copy back into the repo.
 			continue
 		}

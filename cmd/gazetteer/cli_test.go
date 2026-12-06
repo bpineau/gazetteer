@@ -158,15 +158,15 @@ func TestHumanBytes(t *testing.T) {
 }
 
 func TestOrDashHelpers(t *testing.T) {
-	if orDash(" ") != "—" || orDash("x") != "x" {
+	if orDash(" ") != "-" || orDash("x") != "x" {
 		t.Error("orDash")
 	}
 	f := 1.5
-	if orDashF(nil) != "—" || orDashF(&f) != "1.5" {
+	if orDashF(nil) != "-" || orDashF(&f) != "1.5" {
 		t.Error("orDashF")
 	}
 	i := 3
-	if orDashI(nil) != "—" || orDashI(&i) != "3" {
+	if orDashI(nil) != "-" || orDashI(&i) != "3" {
 		t.Error("orDashI")
 	}
 }

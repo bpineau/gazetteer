@@ -12,7 +12,7 @@ import (
 type apiResponse struct {
 	TotalCount int `json:"total_count"`
 	Results    []struct {
-		// TypeEtablissement may be null in the upstream payload — the
+		// TypeEtablissement may be null in the upstream payload - the
 		// JSON decoder folds null onto the zero-value empty string.
 		TypeEtablissement string `json:"type_etablissement"`
 		Count             int    `json:"count(*)"`

@@ -58,12 +58,12 @@ func TestQuery_Sevran(t *testing.T) {
 		t.Fatalf("empty result for Sevran (93071)")
 	}
 	if res.VacancyRate > 8 {
-		t.Errorf("VacancyRate = %v, want low (<8) — Sevran tendu", res.VacancyRate)
+		t.Errorf("VacancyRate = %v, want low (<8) - Sevran tendu", res.VacancyRate)
 	}
 }
 
 // TestQuery_ParisArrondissement_NoFold ensures Paris arrondissements
-// carry their own rows — fundamentally different from rpls/chomage.
+// carry their own rows - fundamentally different from rpls/chomage.
 func TestQuery_ParisArrondissement_NoFold(t *testing.T) {
 	t.Parallel()
 	res1, err := Query(context.Background(), Options{}, gazetteer.Listing{INSEE: "75101"})
@@ -86,10 +86,10 @@ func TestQuery_ParisArrondissement_NoFold(t *testing.T) {
 	if res18.Evidence.INSEE != "75118" {
 		t.Errorf("Paris 18e Evidence.INSEE = %q, want 75118 (NOT folded)", res18.Evidence.INSEE)
 	}
-	// They differ in vacancy rate — even narrowly — which is the whole
+	// They differ in vacancy rate - even narrowly - which is the whole
 	// point of keeping per-arrondissement granularity.
 	if res1.VacancyRate == res18.VacancyRate {
-		t.Errorf("Paris 1er and 18e have identical vacancy %v — fold leaked", res1.VacancyRate)
+		t.Errorf("Paris 1er and 18e have identical vacancy %v - fold leaked", res1.VacancyRate)
 	}
 }
 

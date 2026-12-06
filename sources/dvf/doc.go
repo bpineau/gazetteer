@@ -1,15 +1,15 @@
 // Package dvf is a gazetteer.Source for the Demandes de Valeurs
-// Foncières (DVF) Etalab API published via data.gouv.fr — historical
+// Foncières (DVF) Etalab API published via data.gouv.fr - historical
 // real-estate transaction prices.
 //
 // The Source resolves the listing's INSEE via the BAN cascade and
 // walks a 4-tier fallback ladder via helpers/fallback.Walk:
 //
-//  1. address_radius — 500 m disk around (Listing.Lat, Listing.Lon),
+//  1. address_radius - 500 m disk around (Listing.Lat, Listing.Lon),
 //     MinSample 12.
-//  2. commune — the listing's INSEE.
-//  3. neighborhood — commune + its haversine neighbours.
-//  4. department — entire département.
+//  2. commune - the listing's INSEE.
+//  3. neighborhood - commune + its haversine neighbours.
+//  4. department - entire département.
 //
 // The winning tier is recorded in Evidence.LevelUsed. The Source
 // returns median, p25 and p75 EUR/m² (in cents) and satisfies
@@ -24,7 +24,7 @@
 // (which matches gazetteer.ErrSourceCircuitTripped for cross-source
 // matching).
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := dvf.NewSource(dvf.Options{

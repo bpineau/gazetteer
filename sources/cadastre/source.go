@@ -57,16 +57,16 @@ type Options struct {
 	BatiBaseURL string
 
 	// IncludeBati toggles the bâti enrichment. When false (default),
-	// the Source returns parcel data only — the cheaper code path. When
+	// the Source returns parcel data only - the cheaper code path. When
 	// true, the Source also fetches the per-commune building dump,
 	// filters the polygons sitting on the parcel (centroid PIP), and
 	// fills BatiM2 / BatiCount / EmpriseRatio. Bâti failures are
-	// soft — they stamp Evidence.BatiError, never abort the parcel
+	// soft - they stamp Evidence.BatiError, never abort the parcel
 	// response.
 	IncludeBati bool
 
 	// Geocoder is consulted when the Listing carries no usable lat/lon
-	// — the Source attempts to resolve the address via the geocoder
+	// - the Source attempts to resolve the address via the geocoder
 	// before bailing with ErrInsufficientInputs. Optional: most callers
 	// drive the cadastre Source with a Listing that already carries
 	// lat/lon from upstream (e.g. a BAN-normalized auction listing).
@@ -77,13 +77,13 @@ type Options struct {
 	HTTPClient *http.Client
 
 	// Fetcher, when non-nil, replaces the built-in HTTP fetch path for
-	// every upstream GET — both the parcelle and the bâti endpoints —
+	// every upstream GET - both the parcelle and the bâti endpoints -
 	// the seam for injecting circuit breakers, quota trippers or recorded
 	// fixtures (helpers/circuit.HTTPFetcher implements it). NOTE: an
 	// injected Fetcher takes over the whole fetch contract, including this
 	// source's 404→empty-payload default (an empty GeoJSON
 	// `{"type":"FeatureCollection","features":[]}` on both endpoints) and
-	// the Accept header — see gazetteer.Fetcher for the full contract.
+	// the Accept header - see gazetteer.Fetcher for the full contract.
 	Fetcher gazetteer.Fetcher
 
 	// BatiCache overrides the in-process building-polygon cache. When
@@ -177,7 +177,7 @@ func (s *Source) Version() int { return sourceVersion }
 //   - API Carto HTTP 4xx (other than 404 / 429) → gazetteer.ErrUpstreamPermanent (wrapped)
 //
 // Successful empty parses (FeatureCollection with no features) are
-// NOT treated as errors — the Source returns a *Result whose
+// NOT treated as errors - the Source returns a *Result whose
 // IsEmpty()==true and the framework records StatusOKEmpty.
 //
 // Bâti failures are SOFT: when IncludeBati is true and the bâti dump
@@ -253,12 +253,12 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 // place: on success, populates BatiM2 / BatiCount / EmpriseRatio and
 // stamps Evidence.BatiCached; on soft failure, stamps
 // Evidence.BatiError and leaves the bâti fields nil. NEVER returns an
-// error — soft-fail is the contract.
+// error - soft-fail is the contract.
 //
 // The bâti dump is fetched per-INSEE; for Paris/Lyon/Marseille the
 // arrondissement INSEE comes from the parcel id (idu) prefix when it
 // looks like an arrondissement code, else from the property code_insee
-// — in order of fidelity. This matches the bundler's indexing (the
+// - in order of fidelity. This matches the bundler's indexing (the
 // parent commune INSEE returns an empty body).
 func (s *Source) runBati(ctx context.Context, feature Feature, parcel *Parcel, out *Result, logger *slog.Logger) {
 	batiINSEE := s.resolveBatiINSEE(feature.Properties, parcel.ID)
@@ -303,10 +303,10 @@ func (s *Source) runBati(ctx context.Context, feature Feature, parcel *Parcel, o
 // prefer (in order):
 //
 //  1. The first 5 chars of the parcel idu when they are all digits (or
-//     a Corsica 2A/2B code) AND differ from the property code_insee —
+//     a Corsica 2A/2B code) AND differ from the property code_insee -
 //     that signals an arrondissement-vs-parent case and the idu is the
 //     canonical anchor.
-//  2. property code_insee — already the arrondissement for non-PLM
+//  2. property code_insee - already the arrondissement for non-PLM
 //     communes; the parent code on Paris/Lyon/Marseille, which the
 //     bundler returns empty for (logged as a soft skip).
 func (s *Source) resolveBatiINSEE(props FeatureProperties, parcelID string) string {
@@ -319,7 +319,7 @@ func (s *Source) resolveBatiINSEE(props FeatureProperties, parcelID string) stri
 	return props.CodeInsee
 }
 
-// allDigits reports whether s contains only ASCII digits — used to
+// allDigits reports whether s contains only ASCII digits - used to
 // avoid promoting a malformed parcel id prefix as an INSEE candidate.
 func allDigits(s string) bool {
 	if s == "" {
@@ -427,7 +427,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

@@ -10,8 +10,8 @@ upstream?".
 
 A maintenance run that walks thousands of listings against several
 upstreams is dominated by tail latency from the slowest one. When one
-upstream goes wedged — quota exhausted, anti-bot challenge, 5xx storm
-— the rest of the run keeps burning O(retries × backoff × listings)
+upstream goes wedged - quota exhausted, anti-bot challenge, 5xx storm
+- the rest of the run keeps burning O(retries × backoff × listings)
 seconds against it before each call finally surfaces an error.
 
 A breaker turns that into O(1) per call: once it trips, every further
@@ -32,7 +32,7 @@ breaker has tripped.
 
 ## The three APIs
 
-### `HTTPFetcher` — wraps `httpx.Client.GetBytes`
+### `HTTPFetcher` - wraps `httpx.Client.GetBytes`
 
 Most Sources use the `GET → bytes` shape. `HTTPFetcher` is the
 shortest path:
@@ -61,7 +61,7 @@ Trip triggers (any one flips the atomic):
 - A non-nil `RateWindow` whose sliding-window error rate breaches its
   threshold
 
-### `TransportCircuit` — for custom HTTP paths
+### `TransportCircuit` - for custom HTTP paths
 
 When you talk to `httpx.Client` directly (POST bodies, custom
 decoding, …) feed outcomes manually:
@@ -78,7 +78,7 @@ if cb.Tripped() {
 }
 ```
 
-### `ContentStreakBreaker` — for "HTTP 200 with no signal"
+### `ContentStreakBreaker` - for "HTTP 200 with no signal"
 
 Some upstreams answer 200 with a sign-in stub or an anti-bot
 interstitial cached at the CDN. The transport breakers cannot see
@@ -95,7 +95,7 @@ if err == nil {
     })
 }
 if tripped.Load() {
-    // 10 consecutive 200s with no marker — upstream is wedged
+    // 10 consecutive 200s with no marker - upstream is wedged
 }
 ```
 
@@ -122,9 +122,9 @@ that tripped its breaker today" with one predicate.
 
 Two snapshots:
 
-- `circuit.SnapshotCircuitStates()` — current state per Source
+- `circuit.SnapshotCircuitStates()` - current state per Source
   (Tripped bool). Emit one Prometheus gauge per Source.
-- `circuit.SnapshotCircuitTripCounts()` — monotonic count of false→true
+- `circuit.SnapshotCircuitTripCounts()` - monotonic count of false→true
   flips per Source. Emit a counter; resets on process restart.
 
 Both omit Sources with no registered breaker / zero count to keep
@@ -168,7 +168,7 @@ one per (Source, run) so a fresh run starts fresh.
 
 ## Resetting
 
-In production: never. A fresh process starts fresh atomics — that's
+In production: never. A fresh process starts fresh atomics - that's
 the whole semantic.
 
 In tests:

@@ -144,7 +144,7 @@ type sourceRenderer func(data any) (headline string, extra []string)
 // payload or an IsEmpty() Result short-circuits to the source's
 // "nothing here" message; only real data reaches f. Renderers whose
 // guard deviates from this exact preamble (cadastre, zonetendue) stay
-// bespoke — see their registration comments below.
+// bespoke - see their registration comments below.
 func typed[E any, P interface {
 	*E
 	IsEmpty() bool
@@ -219,10 +219,10 @@ func renderDVFAgg(r *dvfagg.Result) (string, []string) {
 	headline := fmt.Sprintf("%.0f €/m² médian (%d ventes)", r.PriceMedianEURM2, r.N)
 	var extra []string
 	if r.PriceP25EURM2 > 0 && r.PriceP75EURM2 > 0 {
-		extra = append(extra, fmt.Sprintf("dispersion P25–P75: %.0f–%.0f €/m²", r.PriceP25EURM2, r.PriceP75EURM2))
+		extra = append(extra, fmt.Sprintf("dispersion P25-P75: %.0f-%.0f €/m²", r.PriceP25EURM2, r.PriceP75EURM2))
 	}
 	if r.PriceMedianSmallEURM2 > 0 {
-		extra = append(extra, fmt.Sprintf("petites surfaces (18–55 m²): %.0f €/m² (%d ventes)", r.PriceMedianSmallEURM2, r.NSmall))
+		extra = append(extra, fmt.Sprintf("petites surfaces (18-55 m²): %.0f €/m² (%d ventes)", r.PriceMedianSmallEURM2, r.NSmall))
 	}
 	return headline, extra
 }
@@ -520,7 +520,7 @@ func renderQPV(r *qpv.Result) (string, []string) {
 	headline := fmt.Sprintf("has_qpv=%t (%s, %d QPV)", r.HasQPV, r.MatchLevel, r.QPVCount)
 	extra := make([]string, 0, len(r.QPVs)+1)
 	for _, q := range r.QPVs {
-		extra = append(extra, fmt.Sprintf("%s — %s", q.Code, q.Label))
+		extra = append(extra, fmt.Sprintf("%s - %s", q.Code, q.Label))
 	}
 	if r.NearestCode != "" {
 		extra = append(extra, fmt.Sprintf("nearest: %s (%.0f m)", r.NearestLabel, r.NearestMeters))
@@ -573,7 +573,7 @@ func noteSuffix(note string) string {
 	if note == "" {
 		return ""
 	}
-	return " — " + note
+	return " - " + note
 }
 
 func renderGPE(r *gpe.Result) (string, []string) {
@@ -597,7 +597,7 @@ func renderGeorisques(r *georisques.Result) (string, []string) {
 	if len(r.Summary.RedFlags) > 0 {
 		extra = append(extra, "red flags: "+strings.Join(r.Summary.RedFlags, ", "))
 	}
-	// ReportURL omitted from the default render — it's a 250+-char
+	// ReportURL omitted from the default render - it's a 250+-char
 	// deeplink with redundant query params. Callers who need it read
 	// `gazetteer query --json` and pick `dossier.results.georisques.data.report_url`.
 	return headline, extra
@@ -606,7 +606,7 @@ func renderGeorisques(r *georisques.Result) (string, []string) {
 func renderIRIS(r *iris.Result) (string, []string) {
 	headline := "IRIS " + r.CodeIRIS
 	if r.NomIRIS != "" {
-		headline += " — " + r.NomIRIS
+		headline += " - " + r.NomIRIS
 	}
 	if r.TypIRIS != "" {
 		headline += " (" + irisTypeLabel(r.TypIRIS) + ")"
@@ -664,7 +664,7 @@ func renderCDSR(r *cdsr.Result) (string, []string) {
 		if label == "" {
 			label = it.Address
 		}
-		extra = append(extra, fmt.Sprintf("%d m — %s (%s)", it.DistanceM, label, it.Commune))
+		extra = append(extra, fmt.Sprintf("%d m - %s (%s)", it.DistanceM, label, it.Commune))
 	}
 	return headline, extra
 }
@@ -673,7 +673,7 @@ func renderOLL(r *oll.Result) (string, []string) {
 	headline := fmt.Sprintf("loyer observé %.1f €/m²/mois", r.ObservedMedianEURPerM2)
 	parts := []string{}
 	if r.ObservedQ1EURPerM2 > 0 && r.ObservedQ3EURPerM2 > 0 {
-		parts = append(parts, fmt.Sprintf("IQR %.1f–%.1f", r.ObservedQ1EURPerM2, r.ObservedQ3EURPerM2))
+		parts = append(parts, fmt.Sprintf("IQR %.1f-%.1f", r.ObservedQ1EURPerM2, r.ObservedQ3EURPerM2))
 	}
 	if r.SampleSize > 0 {
 		parts = append(parts, fmt.Sprintf("%d obs", r.SampleSize))
@@ -697,7 +697,7 @@ func renderOLL(r *oll.Result) (string, []string) {
 func renderRPLS(r *rpls.Result) (string, []string) {
 	headline := fmt.Sprintf("%.1f%% logements sociaux (SRU)", r.LLSRate)
 	if r.Tier != "" {
-		headline += " — " + string(r.Tier)
+		headline += " - " + string(r.Tier)
 	}
 	return headline, nil
 }
@@ -731,7 +731,7 @@ func renderSitadel(r *sitadel.Result) (string, []string) {
 func renderRNC(r *rnc.Result) (string, []string) {
 	headline := "RNC " + r.Immatriculation
 	if r.Attention {
-		headline += " — à vérifier: " + strings.Join(r.Signals, ", ")
+		headline += " - à vérifier: " + strings.Join(r.Signals, ", ")
 	}
 	var lines []string
 	if r.LotsTotal > 0 {
@@ -776,10 +776,10 @@ func renderIPSEcoles(r *ipsecoles.Result) (string, []string) {
 		headline += fmt.Sprintf(" sur %d école(s)", r.SchoolCount)
 	}
 	if r.Tier != "" {
-		headline += " — " + string(r.Tier)
+		headline += " - " + string(r.Tier)
 	}
 	if r.IPSMin > 0 && r.IPSMax > 0 && r.IPSMin != r.IPSMax {
-		headline += fmt.Sprintf(" (band %.0f–%.0f)", r.IPSMin, r.IPSMax)
+		headline += fmt.Sprintf(" (band %.0f-%.0f)", r.IPSMin, r.IPSMax)
 	}
 	return headline, nil
 }

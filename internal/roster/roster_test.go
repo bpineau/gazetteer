@@ -37,7 +37,7 @@ func TestRosterCompleteness(t *testing.T) {
 	}
 }
 
-// TestRosterBuildAll exercises every constructor with realistic deps —
+// TestRosterBuildAll exercises every constructor with realistic deps -
 // a wiring typo (wrong Options field, nil-dep panic) fails here instead
 // of at first CLI/factory use.
 func TestRosterBuildAll(t *testing.T) {
@@ -70,7 +70,7 @@ func TestRosterBuildAll(t *testing.T) {
 // TestRosterQueryResultConvention pins the per-package typed-Query
 // convention: every source exposes a QueryResult method with signature
 // `func (s *Source) QueryResult(context.Context, gazetteer.Listing)
-// (*Result, error)` — the typed counterpart of gazetteer.Source.Query
+// (*Result, error)` - the typed counterpart of gazetteer.Source.Query
 // for callers holding a long-lived Source instance. A future source
 // without it (or with a drifting signature) fails here instead of at a
 // consumer's call site.
@@ -129,7 +129,7 @@ func TestRosterCLIOptIn(t *testing.T) {
 }
 
 // TestRosterLiveSet pins which sources count as live (may do network
-// I/O in Query) — widening or narrowing it changes what
+// I/O in Query) - widening or narrowing it changes what
 // factory.OfflineSourceNames callers collect, so make it an explicit
 // test edit.
 func TestRosterLiveSet(t *testing.T) {

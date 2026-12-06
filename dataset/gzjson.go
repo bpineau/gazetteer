@@ -9,8 +9,8 @@ import (
 	"sync"
 )
 
-// ReadGzJSON decodes a gzipped JSON artifact — the standard processed
-// format of the embedded commune-keyed indexes — into a freshly allocated
+// ReadGzJSON decodes a gzipped JSON artifact - the standard processed
+// format of the embedded commune-keyed indexes - into a freshly allocated
 // T. The JSON is streamed through the decoder, so the gunzipped body is
 // never materialised as one buffer (some artifacts gunzip to >100 MB).
 // The stream must hold one JSON value and nothing after it, and its gzip
@@ -40,7 +40,7 @@ func ReadGzJSON[T any](r io.Reader, errPrefix string) (*T, error) {
 	return &v, nil
 }
 
-// WriteGzJSON gzip-compresses the JSON encoding of v to dst — the inverse
+// WriteGzJSON gzip-compresses the JSON encoding of v to dst - the inverse
 // of ReadGzJSON, used by transforms to emit the processed artifact.
 func WriteGzJSON(dst io.Writer, v any) error {
 	zw := gzip.NewWriter(dst)
@@ -64,7 +64,7 @@ func WriteGzJSON(dst io.Writer, v any) error {
 //
 // The dir from the first call wins for the process lifetime. An artifact
 // that is neither in the datadir nor embedded (ErrUnavailable) yields a
-// zero-valued *T — graceful degradation, not an error: it means the
+// zero-valued *T - graceful degradation, not an error: it means the
 // (non-embedded) dataset was simply never downloaded.
 type Lazy[T any] struct {
 	once sync.Once

@@ -3,7 +3,7 @@
     "name": "ademe",
     "version": 6,
     "default": true,
-    "summary": "DPE (energy performance certificate) at the address — class, GES, dwelling attrs.",
+    "summary": "DPE (energy performance certificate) at the address - class, GES, dwelling attrs.",
     "inputs": [
       "address",
       "surface (disambiguates multiple DPE)"
@@ -18,7 +18,7 @@
     "name": "anct",
     "version": 2,
     "default": true,
-    "summary": "ANCT programmes — Action Cœur de Ville / Petites Villes de Demain / ORT (Denormandie).",
+    "summary": "ANCT programmes - Action Cœur de Ville / Petites Villes de Demain / ORT (Denormandie).",
     "inputs": [
       "INSEE"
     ],
@@ -36,7 +36,7 @@
     "name": "bdnb",
     "version": 4,
     "default": false,
-    "summary": "Base de Données Nationale des Bâtiments — building age, type, dwelling count (opt-in).",
+    "summary": "Base de Données Nationale des Bâtiments - building age, type, dwelling count (opt-in).",
     "inputs": [
       "address"
     ],
@@ -50,7 +50,7 @@
     "name": "bpe",
     "version": 2,
     "default": true,
-    "summary": "INSEE BPE — curated commerce / health / services facility counts per commune.",
+    "summary": "INSEE BPE - curated commerce / health / services facility counts per commune.",
     "inputs": [
       "INSEE"
     ],
@@ -202,7 +202,7 @@
     "name": "dvf",
     "version": 10,
     "default": true,
-    "summary": "Demandes de Valeurs Foncières — historical transaction price €/m² (median + quartiles).",
+    "summary": "Demandes de Valeurs Foncières - historical transaction price €/m² (median + quartiles).",
     "inputs": [
       "property_type",
       "INSEE or address",
@@ -223,7 +223,7 @@
     "name": "dvfagg",
     "version": 9,
     "default": true,
-    "summary": "Per-commune DVF aggregate — median €/m² + quartiles (3-year window, apartment sales, offline).",
+    "summary": "Per-commune DVF aggregate - median €/m² + quartiles (3-year window, apartment sales, offline).",
     "inputs": [
       "INSEE"
     ],
@@ -288,7 +288,7 @@
     "name": "filoiris",
     "version": 2,
     "default": true,
-    "summary": "INSEE Filosofi income at IRIS (sub-commune) level — median + taux de pauvreté + Gini.",
+    "summary": "INSEE Filosofi income at IRIS (sub-commune) level - median + taux de pauvreté + Gini.",
     "inputs": [
       "Listing.IRIS"
     ],
@@ -306,7 +306,7 @@
     "name": "filosofi",
     "version": 1,
     "default": true,
-    "summary": "INSEE Filosofi income — median revenu disponible + minima-sociaux %, by commune.",
+    "summary": "INSEE Filosofi income - median revenu disponible + minima-sociaux %, by commune.",
     "inputs": [
       "INSEE"
     ],
@@ -390,7 +390,7 @@
     "name": "links",
     "version": 3,
     "default": true,
-    "summary": "Deep links to third-party tools (maps, prices/DVF, Géorisques, PLU, commune fiche) for the address — built from coordinates / INSEE / address, no HTTP.",
+    "summary": "Deep links to third-party tools (maps, prices/DVF, Géorisques, PLU, commune fiche) for the address - built from coordinates / INSEE / address, no HTTP.",
     "inputs": [
       "lat/lon or INSEE or address"
     ],
@@ -423,7 +423,7 @@
     "name": "logiris",
     "version": 2,
     "default": true,
-    "summary": "INSEE census housing structure at IRIS — renter share, social-housing share, vacancy.",
+    "summary": "INSEE census housing structure at IRIS - renter share, social-housing share, vacancy.",
     "inputs": [
       "Listing.IRIS"
     ],
@@ -536,7 +536,7 @@
     "name": "rnc",
     "version": 5,
     "default": true,
-    "summary": "Copropriété context from the Registre National d'Immatriculation (syndic type, mandate status, lots, construction period, cadastral parcelles, QPV, ANAH-aided, ACV/PVD programme perimeters). Low-confidence 'à vérifier' triage hint (governance vacuum, non-pro syndic on a large copro, large+old+QPV fragile archetype); NO hard distress flag — financials/procedures/arrêtés are redacted upstream.",
+    "summary": "Copropriété context from the Registre National d'Immatriculation (syndic type, mandate status, lots, construction period, cadastral parcelles, QPV, ANAH-aided, ACV/PVD programme perimeters). Low-confidence 'à vérifier' triage hint (governance vacuum, non-pro syndic on a large copro, large+old+QPV fragile archetype); NO hard distress flag - financials/procedures/arrêtés are redacted upstream.",
     "inputs": [
       "INSEE",
       "lat/lon or address (improves unit matching)"

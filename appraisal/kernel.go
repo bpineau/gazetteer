@@ -7,9 +7,9 @@ import (
 )
 
 // kernel.go holds the synthesis math shared by PricePerM2 and RentValue.
-// Both consolidations follow the same pipeline — MAD outlier rejection,
+// Both consolidations follow the same pipeline - MAD outlier rejection,
 // weighted mean over the survivors, confidence from contributor count and
-// per-input confidence average — over the same integer-cents convention;
+// per-input confidence average - over the same integer-cents convention;
 // only the input/output envelope types differ.
 
 // Stable ExcludedWhy reasons, shared by PriceInput and RentInput.

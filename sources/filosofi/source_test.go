@@ -60,10 +60,10 @@ func TestQuery_GoldenCases(t *testing.T) {
 	cases := []struct {
 		insee   string
 		wantOK  bool
-		minFlag RiskFlag // sanity floor — different communes have different flag profiles.
+		minFlag RiskFlag // sanity floor - different communes have different flag profiles.
 	}{
-		{"75116", true, RiskLow},      // Paris 16e — high income.
-		{"93066", true, RiskHigh},     // Saint-Denis (93) — high minima.
+		{"75116", true, RiskLow},      // Paris 16e - high income.
+		{"93066", true, RiskHigh},     // Saint-Denis (93) - high minima.
 		{"99999", false, RiskUnknown}, // Synthetic.
 	}
 	for _, c := range cases {

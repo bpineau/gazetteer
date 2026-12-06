@@ -13,7 +13,7 @@ import (
 // marshal→unmarshal unchanged. The framework reconstitutes Result.Data via the
 // factory registered in each source's init(); a Result that does not round-trip
 // silently loses its payload in any JSON-persisted Dossier (cache, API, CLI
-// --json). One test guards all sources — current and future — mirroring
+// --json). One test guards all sources - current and future - mirroring
 // TestEverySourceImplementsEmptyReporter.
 func TestEverySourceDossierJSONRoundtrips(t *testing.T) {
 	for _, name := range gazetteer.RegisteredNames() {

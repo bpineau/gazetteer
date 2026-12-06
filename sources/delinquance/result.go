@@ -13,9 +13,9 @@ const (
 // neighbourhood where solvent tenants don't want to live?". Inputs
 // are drug-trafficking, street-violence and unarmed-robbery rates;
 // burglary is INTENTIONALLY omitted (it is anti-correlated with
-// social distress — luxury / tourist areas are the prime targets).
+// social distress - luxury / tourist areas are the prime targets).
 // See classifyRisk in this file for the calibration. Informative
-// only — never folded into a score by this Source.
+// only - never folded into a score by this Source.
 type RiskFlag string
 
 const (
@@ -31,7 +31,7 @@ func (f RiskFlag) String() string { return string(f) }
 
 // Result is the typed payload returned by Source.Query.
 //
-// The rate map is keyed by the SSMSI indicator's short English handle —
+// The rate map is keyed by the SSMSI indicator's short English handle -
 // see label2handle in transform.go for the upstream French → handle
 // mapping. Every rate is expressed in events per 1 000 inhabitants per
 // year (or per 1 000 logements for the burglary indicator, which is the
@@ -73,7 +73,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -82,7 +82,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on. Drawn
@@ -99,7 +99,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// commune was missing from the dataset — the framework records
+// commune was missing from the dataset - the framework records
 // Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {
@@ -115,7 +115,7 @@ func (r *Result) IsEmpty() bool {
 // is degraded (open drug-dealing scenes, street violence). The signal
 // is meant to flag the kind of commune where a landlord ends up with
 // less-solvent tenants, more vacancy, more squatting risk, and
-// in-building safety issues — NOT to flag where crime happens to be
+// in-building safety issues - NOT to flag where crime happens to be
 // reported (which would be e.g. central Paris because that is where
 // the foot traffic is).
 //
@@ -125,7 +125,7 @@ func (r *Result) IsEmpty() bool {
 //   - violence_outside_family : street agressions
 //   - robbery_unarmed   : muggings / phone snatches
 //
-// Burglary is INTENTIONALLY OMITTED — luxury / tourist neighbourhoods
+// Burglary is INTENTIONALLY OMITTED - luxury / tourist neighbourhoods
 // (Neuilly, Paris 16e, Paris 8e) score high on burglary precisely
 // BECAUSE there is value worth stealing; treating burglary as a
 // social-distress signal would invert the desired ranking.
@@ -141,7 +141,7 @@ func (r *Result) IsEmpty() bool {
 //	medium : everything in between
 //
 // Per-inhabitant denominator distortion: Paris/Lyon/Marseille
-// arrondissements have ambient (daytime / tourist) populations 5–15×
+// arrondissements have ambient (daytime / tourist) populations 5-15×
 // their resident counts, so even pure-residential arrondissements
 // score "high" by absolute thresholds. classifyRisk returns
 // RiskUnknown for those communes; consumers should compose
@@ -186,9 +186,9 @@ func classifyRates(rate func(name string) (float64, bool)) RiskFlag {
 // being much larger than the resident population SSMSI uses as the
 // denominator.
 //
-// The current heuristic covers the three biggest offenders —
-// arrondissement-split Paris (75101–75120), Lyon (69381–69389) and
-// Marseille (13201–13216). Future versions may add data-driven
+// The current heuristic covers the three biggest offenders -
+// arrondissement-split Paris (75101-75120), Lyon (69381-69389) and
+// Marseille (13201-13216). Future versions may add data-driven
 // detection (population density, hotel capacity, employment
 // gravity) for the long tail.
 func hasInflatedPerInhabitantRates(insee string) bool {

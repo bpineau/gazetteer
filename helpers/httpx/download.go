@@ -94,7 +94,7 @@ func (c *Client) Download(ctx context.Context, url, destPath string, opts Downlo
 	}
 
 	// Downloads stream arbitrarily large bodies, so the client-wide
-	// request Timeout (which covers the FULL body read) must not apply —
+	// request Timeout (which covers the FULL body read) must not apply -
 	// it would abort any file slower than ~60 s mid-stream. Use a
 	// timeout-free shallow copy of the client (same transport: rate
 	// limits, retries, headers) under a per-download deadline instead.
@@ -199,7 +199,7 @@ func (c *Client) Download(ctx context.Context, url, destPath string, opts Downlo
 	// stays consistent with the file at rest.
 	//
 	// Only image types are corrected; PDFs and other binary types are left
-	// as-is — http.DetectContentType is unreliable for PDF (first bytes may
+	// as-is - http.DetectContentType is unreliable for PDF (first bytes may
 	// be a BOM or a comment and the detector falls back to text/plain).
 	finalPath := destPath
 	if currentExt := filepath.Ext(destPath); currentExt == ".jpg" || currentExt == ".jpeg" ||
@@ -211,7 +211,7 @@ func (c *Client) Download(ctx context.Context, url, destPath string, opts Downlo
 				finalPath = corrected
 			}
 			// On rename error: keep the original path; content is still
-			// served — the browser will mis-decode it but it's not lost.
+			// served - the browser will mis-decode it but it's not lost.
 		}
 	}
 

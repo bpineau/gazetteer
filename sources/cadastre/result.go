@@ -2,7 +2,7 @@ package cadastre
 
 import "github.com/bpineau/gazetteer/helpers/banx"
 
-// Confidence values are not exposed by this Source — the result is
+// Confidence values are not exposed by this Source - the result is
 // either present (the API Carto returned a parcel under the lat/lon) or
 // empty (IsEmpty() == true). The bâti enrichment is opt-in and either
 // fills in or fails soft; both outcomes are encoded on the Result
@@ -10,11 +10,11 @@ import "github.com/bpineau/gazetteer/helpers/banx"
 
 // Result is the typed payload returned by Source.Query. The wire
 // contract leaves the door open for multi-parcel responses (v2 candidate
-// — marchand-de-bien view) by exposing Parcels as a slice, but v1
+// - marchand-de-bien view) by exposing Parcels as a slice, but v1
 // always populates exactly 0 or 1 entry.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// Parcels carries the cadastral parcel(s) under the listing's
@@ -47,7 +47,7 @@ type Result struct {
 	// when the bâti enrichment soft-failed.
 	BatiCount *int `json:"bati_count_on_parcel,omitempty"`
 
-	// EmpriseRatio is BatiM2 / ContenanceM2 — the share of the parcel
+	// EmpriseRatio is BatiM2 / ContenanceM2 - the share of the parcel
 	// covered by buildings. Nil when either factor is missing. Values
 	// can legitimately exceed 1.0 on buildings that overhang the parcel
 	// boundary (centroid PIP + raw building area is a small but
@@ -55,13 +55,13 @@ type Result struct {
 	EmpriseRatio *float64 `json:"emprise_ratio,omitempty"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
 }
 
-// Parcel is the typed shape of a single cadastral parcel — the Etalab
+// Parcel is the typed shape of a single cadastral parcel - the Etalab
 // 14-char id (and its 4 components) + the surface, exposed in three
 // equivalent units for investor ergonomics, + a deeplink to the
 // cadastre viewer.
@@ -92,7 +92,7 @@ type Parcel struct {
 	Numero string `json:"numero"`
 
 	// ContenanceM2 is the parcel's official surface in square meters
-	// (as recorded by the cadastre — not always physically exact, but
+	// (as recorded by the cadastre - not always physically exact, but
 	// the legal reference).
 	ContenanceM2 int `json:"contenance_m2"`
 
@@ -114,12 +114,12 @@ type Parcel struct {
 // produced a Result. Consumers that need to log or audit how the answer
 // was derived read these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// Lat / Lon are the coordinates the Source used to build the
 	// query URL. Echoed verbatim from the listing inputs (no rounding
-	// here — URL builder caps at LatLonDecimals decimals).
+	// here - URL builder caps at LatLonDecimals decimals).
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
 
@@ -163,7 +163,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// FeatureCollection from API Carto carried zero parcels — the
+// FeatureCollection from API Carto carried zero parcels - the
 // framework records Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {
@@ -174,11 +174,11 @@ func (r *Result) IsEmpty() bool {
 
 // MakeParcel composes a Parcel from its raw upstream components and
 // pre-computes the derived ares / hectares values and the MapURL. The
-// derivations are pure functions of contenanceM2 and id — exposed as a
+// derivations are pure functions of contenanceM2 and id - exposed as a
 // helper so parser tests and the Source code path share a single
 // implementation.
 //
-// When idu is non-empty it wins over the recomposed ParcelID — the
+// When idu is non-empty it wins over the recomposed ParcelID - the
 // upstream id is authoritative (notably for Paris / Lyon / Marseille
 // where it embeds the arrondissement code instead of the parent
 // commune INSEE).

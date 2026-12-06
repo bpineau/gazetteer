@@ -1,7 +1,7 @@
 package sensible
 
 // zoneCommunes maps a QRR zone code (zoneRow.Code) to the INSEE codes of the
-// communes its perimeter intersects — the commune-grain view that batch
+// communes its perimeter intersects - the commune-grain view that batch
 // consumers (gazetteer/overview, screening tables) join on, where the
 // point-in-polygon path has no coordinates.
 //

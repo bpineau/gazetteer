@@ -8,7 +8,7 @@
 // minima-sociaux percentage and a coarse income-risk flag (low /
 // medium / high / unknown).
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := filosofi.NewSource(filosofi.Options{})

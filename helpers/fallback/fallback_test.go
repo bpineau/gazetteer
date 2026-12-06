@@ -14,7 +14,7 @@ func quietLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, &slog.HandlerOptions{Level: slog.LevelError}))
 }
 
-// TestWalk_FirstErrorsSecondSucceeds — first tier errors, second
+// TestWalk_FirstErrorsSecondSucceeds - first tier errors, second
 // succeeds; the second's Output wins and the Source field is stamped.
 func TestWalk_FirstErrorsSecondSucceeds(t *testing.T) {
 	want := Output{EurPerM2Cents: 12345, LevelUsed: "city", SampleSize: 42}
@@ -44,7 +44,7 @@ func TestWalk_FirstErrorsSecondSucceeds(t *testing.T) {
 	}
 }
 
-// TestWalk_AllSkipped — every tier returns success but each is filtered
+// TestWalk_AllSkipped - every tier returns success but each is filtered
 // out by SkipOn; Walk returns ErrNoTierSucceeded with the skip reasons
 // joined.
 func TestWalk_AllSkipped(t *testing.T) {
@@ -70,7 +70,7 @@ func TestWalk_AllSkipped(t *testing.T) {
 	}
 }
 
-// TestWalk_ZeroSampleTriggersSkip — first tier succeeds with sample==0
+// TestWalk_ZeroSampleTriggersSkip - first tier succeeds with sample==0
 // and SkipOn fires; second tier wins.
 func TestWalk_ZeroSampleTriggersSkip(t *testing.T) {
 	skipIfEmpty := func(o Output) bool { return o.SampleSize == 0 }
@@ -102,7 +102,7 @@ func TestWalk_ZeroSampleTriggersSkip(t *testing.T) {
 	}
 }
 
-// TestWalk_EmptyLadder — no tiers means an immediate ErrNoTierSucceeded.
+// TestWalk_EmptyLadder - no tiers means an immediate ErrNoTierSucceeded.
 func TestWalk_EmptyLadder(t *testing.T) {
 	_, err := Walk(context.Background(), quietLogger(), nil, Input{})
 	if err == nil || !errors.Is(err, ErrNoTierSucceeded) {
@@ -110,7 +110,7 @@ func TestWalk_EmptyLadder(t *testing.T) {
 	}
 }
 
-// TestWalk_ContextCancelledBetweenTiers — when ctx is cancelled before
+// TestWalk_ContextCancelledBetweenTiers - when ctx is cancelled before
 // the next tier runs, Walk surfaces the ctx error verbatim.
 func TestWalk_ContextCancelledBetweenTiers(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -136,7 +136,7 @@ func TestWalk_ContextCancelledBetweenTiers(t *testing.T) {
 	}
 }
 
-// TestWalk_NilSkipOnAcceptsAnyOutput — a tier whose SkipOn is nil wins
+// TestWalk_NilSkipOnAcceptsAnyOutput - a tier whose SkipOn is nil wins
 // even with a zero-sample output.
 func TestWalk_NilSkipOnAcceptsAnyOutput(t *testing.T) {
 	ladder := []Tier{

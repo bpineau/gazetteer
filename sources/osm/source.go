@@ -62,17 +62,17 @@ const MaxNearestStationMeters = 5000.0
 
 // ErrNoCatalog is returned by Query when the Source was constructed
 // without a usable catalog (or one was supplied but is empty). Treated
-// as a transient blocker by stateful callers — once the catalog is
+// as a transient blocker by stateful callers - once the catalog is
 // loaded via UpdateCatalog the next call succeeds.
 var ErrNoCatalog = errors.New("osm: catalog not loaded")
 
 // Options configures an osm Source. The zero value is usable: every
-// field has a sane default. Catalog may be nil — the Source then
+// field has a sane default. Catalog may be nil - the Source then
 // returns ErrNoCatalog until UpdateCatalog is called with a non-empty
 // catalog (typically by a background refresh goroutine).
 type Options struct {
 	// Catalog overrides the station catalog. When nil, NewSource loads it
-	// via Load(DataDir) — a refreshed copy in the datadir takes precedence
+	// via Load(DataDir) - a refreshed copy in the datadir takes precedence
 	// over the embedded baseline. Tests inject a stub here.
 	Catalog *Catalog
 
@@ -115,7 +115,7 @@ func NewSource(opts Options) *Source {
 
 // Datasets implements gazetteer.DatasetProvider, exposing the station
 // catalog to the dataset refresh tooling (rebuilt from a live Overpass
-// refresh — see transform).
+// refresh - see transform).
 func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 
 // UpdateCatalog atomically replaces the Source's station catalog.
@@ -219,7 +219,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		}
 	}
 
-	// 2. Live Overpass fallback — covers points the catalog can't answer (a
+	// 2. Live Overpass fallback - covers points the catalog can't answer (a
 	//    zone the baseline doesn't cover, or no catalog at all).
 	if s.fetcher != nil {
 		st, hav, walk, n, err := s.liveNearest(ctx, lat, lon)
@@ -296,7 +296,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

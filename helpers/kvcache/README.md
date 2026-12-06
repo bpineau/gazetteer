@@ -1,4 +1,4 @@
-# kvcache — pluggable persistent key/value cache contract
+# kvcache - pluggable persistent key/value cache contract
 
 A backend-agnostic persistent key/value cache interface used across the
 project: the BAN geocoder cache, the DVF per-commune section cache, and

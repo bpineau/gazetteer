@@ -1,15 +1,15 @@
-// keyfacts.go — pure helper transforms from the BDNB result payload
+// keyfacts.go - pure helper transforms from the BDNB result payload
 // (as decoded into a map[string]any from EnrichPayload.Result) into the
 // few "key facts" callers want to surface front-and-center on a detail
 // page.
 //
 // These functions DO NOT touch the parser, the fetcher, or the result
-// blob shape — they read the already-marshalled JSON tree. Adding a new
+// blob shape - they read the already-marshalled JSON tree. Adding a new
 // key fact never bumps any persisted-payload schema version: it's a
 // pure projection over data that is already being persisted.
 //
 // All extractors return `(value, ok)`: `ok==false` means the field was
-// absent, null, or of the wrong type (defensive parsing — never panic
+// absent, null, or of the wrong type (defensive parsing - never panic
 // on a malformed payload).
 package bdnb
 
@@ -84,7 +84,7 @@ func ExtractDwellingCount(result map[string]any) (int, bool) {
 
 // ExtractBuildingDPEClass returns the DPE class as the BDNB rolls it up
 // at the BUILDING level (`dpe.classe_bilan`). This is the bilan-globale
-// class — a building can have a different class from the auctioned unit
+// class - a building can have a different class from the auctioned unit
 // itself (an A unit on top of a G building, for instance). Returns
 // (uppercase letter, true) for valid A..G; ("", false) otherwise.
 func ExtractBuildingDPEClass(result map[string]any) (string, bool) {
@@ -173,7 +173,7 @@ func ExtractABFPerimeter(result map[string]any) (bool, bool) {
 }
 
 // ExtractPLUBatiPatrimonial reports whether the building falls in a
-// PLU "patrimonial" zone (`risks.zone_plu_bati_patrimonial`) — a
+// PLU "patrimonial" zone (`risks.zone_plu_bati_patrimonial`) - a
 // communal-level restriction that constrains demolition + facade
 // modifications, similar in spirit to but separate from ABF.
 // Returns (value, true) when the field is present; (_, false) when
@@ -187,7 +187,7 @@ func ExtractPLUBatiPatrimonial(result map[string]any) (bool, bool) {
 }
 
 // ExtractUsagePrincipal returns the building's principal usage
-// (`building.usage_principal`) — typically "Résidentiel individuel" /
+// (`building.usage_principal`) - typically "Résidentiel individuel" /
 // "Résidentiel collectif" / "Tertiaire" / "Industriel". Empty /
 // missing → not surfaced.
 func ExtractUsagePrincipal(result map[string]any) (string, bool) {

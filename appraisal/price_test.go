@@ -150,7 +150,7 @@ func TestPricePerM2_DefaultWeightsByName(t *testing.T) {
 func TestPricePerM2_UnknownSourceUsesDefaultWeight(t *testing.T) {
 	t.Parallel()
 
-	// "mystery" is unknown — falls back to opts.DefaultWeight (0.4 default).
+	// "mystery" is unknown - falls back to opts.DefaultWeight (0.4 default).
 	// dvf at 5000 (w=0.9), mystery at 9000 (w=0.4) →
 	// (5000*0.9 + 9000*0.4) / 1.3 = 8100/1.3 ≈ 6230.77 €/m².
 	d := buildDossier(map[string]fakeEntry{
@@ -312,7 +312,7 @@ func TestPricePerM2_StatusOKEmptyKept(t *testing.T) {
 	t.Parallel()
 
 	// StatusOKEmpty should still be considered if Data implements
-	// PriceEstimator — the typed payload itself decides what to return.
+	// PriceEstimator - the typed payload itself decides what to return.
 	d := buildDossier(map[string]fakeEntry{
 		"dvf": {
 			data:   fakePriceEstimator{eurPerM2Cents: 5_000_00, confidence: ConfidenceMedium},
@@ -334,7 +334,7 @@ func TestPricePerM2_EmptyEstimateExcludedFromMean(t *testing.T) {
 	t.Parallel()
 
 	// A price scraper that found no listing returns a ZERO estimate. Like
-	// rent, a zero reading must NOT enter the weighted mean — otherwise one
+	// rent, a zero reading must NOT enter the weighted mean - otherwise one
 	// empty scraper halves the consolidated price. Only dvf has data here.
 	d := buildDossier(map[string]fakeEntry{
 		"dvf":             {data: fakePriceEstimator{eurPerM2Cents: 5_000_00, confidence: ConfidenceMedium}},

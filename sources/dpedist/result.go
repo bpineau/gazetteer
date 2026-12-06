@@ -30,7 +30,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query.
 	Evidence Evidence `json:"-"`
 }

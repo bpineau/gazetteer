@@ -1,7 +1,7 @@
 package zonescore
 
 // This package imports concrete sources/* (which themselves import appraisal).
-// That is cycle-free ONLY because appraisal does NOT import this package — keep
+// That is cycle-free ONLY because appraisal does NOT import this package - keep
 // it that way: never re-export zonescore from appraisal.
 import (
 	"fmt"
@@ -21,7 +21,7 @@ import (
 	"github.com/bpineau/gazetteer/sources/vacance"
 )
 
-// scoreRendement — the dominant axis: gross yield from the consolidated price
+// scoreRendement - the dominant axis: gross yield from the consolidated price
 // and the LEGALLY CHARGEABLE rent. yield% = rent€/m²/month × 12 / price€/m² × 100.
 //
 // The rent is RentConsolidated.EffectiveEURPerM2, the market blend clamped by
@@ -29,7 +29,7 @@ import (
 // market reading sits above the ceiling often enough to matter, and a yield
 // computed on a rent the landlord cannot legally charge is an invitation to
 // overbid. EffectiveEURPerM2's own godoc says it is "the rent a rental-yield
-// decision should use", and overview.GrossYieldPct has always used it — this
+// decision should use", and overview.GrossYieldPct has always used it - this
 // axis, which carries the heaviest weight of the six, read the raw blend. On a
 // 10 000 €/m² address with a 28 €/m²/month blend against a 25 €/m²/month
 // majoré, that scored a 3.4 % yield at 7.2 where the legal 3.0 % scores 0.
@@ -37,7 +37,7 @@ import (
 // The 3 %→0 / 8 %→100 band encodes the yield-first thesis: below ~3 % gross a
 // French rental is a capital play, not income (often negative cash-flow after
 // costs); 8 %+ is the genuine high-yield secondary-market territory the profile
-// rewards. The band spreads the common 4–6 % zone across the middle of the scale
+// rewards. The band spreads the common 4-6 % zone across the middle of the scale
 // where it discriminates best.
 func scoreRendement(d gazetteer.Dossier) axisResult {
 	price := appraisal.PricePerM2(d)
@@ -83,7 +83,7 @@ func priceRentSources(p appraisal.PriceConsolidated, r appraisal.RentConsolidate
 	return sortedKeys(set)
 }
 
-// scoreTension — lettability: rental tension (locservice), the inverse of the
+// scoreTension - lettability: rental tension (locservice), the inverse of the
 // vacancy rate and the rental-market depth. Vacancy + renter share come from
 // the IRIS-level census housing (logiris) when available, else the
 // commune-level vacancy (vacance).
@@ -99,8 +99,8 @@ func scoreTension(d gazetteer.Dossier) axisResult {
 		}
 	}
 	// Vacancy + rental-market depth. Prefer the IRIS-level census housing
-	// reading (logiris) — sharper where neighbourhoods diverge within a
-	// commune — over the commune-level vacancy (vacance). A low vacancy AND
+	// reading (logiris) - sharper where neighbourhoods diverge within a
+	// commune - over the commune-level vacancy (vacance). A low vacancy AND
 	// a high renter share both mark a deep, tight rental market.
 	if li, ok := gazetteer.Get[*logiris.Result](d, logiris.Name); ok && !li.IsEmpty() {
 		// Combine vacancy + rental-market depth into ONE subscore, so logiris
@@ -143,7 +143,7 @@ func tensionLabelScore(l string) (float64, bool) {
 	}
 }
 
-// scoreSolvabilite — tenant reliability: median income + the social-distress
+// scoreSolvabilite - tenant reliability: median income + the social-distress
 // flag (filoiris at IRIS level, else filosofi at commune level) and the
 // unemployment gap vs national (chomage).
 func scoreSolvabilite(d gazetteer.Dossier) axisResult {
@@ -170,8 +170,8 @@ func scoreSolvabilite(d gazetteer.Dossier) axisResult {
 
 // incomeSubscore returns the income component of solvabilité (0..100), the
 // source it came from and the median used. It prefers the IRIS-level
-// Filosofi reading (filoiris) — sharper where intra-commune income varies
-// most, exactly the dense IDF zones — and falls back to the commune-level
+// Filosofi reading (filoiris) - sharper where intra-commune income varies
+// most, exactly the dense IDF zones - and falls back to the commune-level
 // reading (filosofi). Both map a risk flag + the median (lerp 14k→30k €)
 // to a score and average them. ok is false when neither source is present.
 func incomeSubscore(d gazetteer.Dossier) (score float64, source string, median int, ok bool) {
@@ -203,7 +203,7 @@ func incomeScore(flag string, medianEUR int) (float64, bool) {
 	return mean(fs...)
 }
 
-// scoreSecurite — safety from the SSMSI social-distress flag (delinquance).
+// scoreSecurite - safety from the SSMSI social-distress flag (delinquance).
 func scoreSecurite(d gazetteer.Dossier) axisResult {
 	dl, ok := gazetteer.Get[*delinquance.Result](d, delinquance.Name)
 	if !ok || dl.IsEmpty() {
@@ -231,10 +231,10 @@ func riskFlagScore(flag string) (float64, bool) {
 	}
 }
 
-// scoreFiscalite — net-yield drag: the communal TFPB rate (lower → higher
+// scoreFiscalite - net-yield drag: the communal TFPB rate (lower → higher
 // score). The rate is a percentage (e.g. 35.5). A zero rate means no voted rate
 // is available (a V1-fallback taxefonciere result), so the axis is simply not
-// scorable then — not a 0 % tax.
+// scorable then - not a 0 % tax.
 func scoreFiscalite(d gazetteer.Dossier) axisResult {
 	tf, ok := gazetteer.Get[*taxefonciere.Result](d, taxefonciere.Name)
 	if !ok || tf.TauxTFPBApplied <= 0 {
@@ -248,7 +248,7 @@ func scoreFiscalite(d gazetteer.Dossier) axisResult {
 	}
 }
 
-// scoreAcces — access + livability: walk time to transit (osm) and the inverse
+// scoreAcces - access + livability: walk time to transit (osm) and the inverse
 // of the cumulative-nuisance tier (nuisances).
 func scoreAcces(d gazetteer.Dossier) axisResult {
 	var subs []*float64

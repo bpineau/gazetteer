@@ -115,7 +115,7 @@ func TestMADOutliers(t *testing.T) {
 
 func TestMADOutliersZeroMAD(t *testing.T) {
 	// MAD == 0 (majority identical): nothing must be flagged, even the
-	// off value — the historical appraisal-kernel behaviour.
+	// off value - the historical appraisal-kernel behaviour.
 	vals := []float64{5, 5, 5, 50}
 	for i, flagged := range MADOutliers(vals, 2.5) {
 		if flagged {

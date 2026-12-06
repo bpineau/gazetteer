@@ -2,7 +2,7 @@
 // address across every dimension that matters when evaluating a property as an
 // investment (price, rents, demand, solvency, taxes, safety, transport,
 // hazards, building quality, social/regulatory context, …). Each dimension is a
-// Source returning a fully-typed Result with documented, unit-bearing fields —
+// Source returning a fully-typed Result with documented, unit-bearing fields -
 // that typed data is the point. An optional appraisal/zonescore layer
 // consolidates a few dimensions into a score, but most callers want the
 // underlying Results.
@@ -10,18 +10,18 @@
 // New here? The fastest start is factory.NewDefault(ctx), which wires every
 // stable source in one call (the Quick start below shows the manual Builder
 // path for when you need to customise). AI coding agents should read AGENTS.md
-// at the repo root first — it is the token-dense, one-shot orientation guide,
+// at the repo root first - it is the token-dense, one-shot orientation guide,
 // and `gazetteer sources catalog --json` dumps every source's capabilities.
 //
 // # Concepts
 //
-//   - Listing — the universal input (address + coords + property attrs)
-//   - Source — a named, versioned data origin (Query(ctx, listing) → (any, error))
-//   - Result — the framework envelope around a Source's typed payload
-//   - Dossier — the aggregated output of one Client.Collect call
-//   - Builder / Client — configure sources, then run them in parallel
-//   - Normalizer — canonicalises a free-text address into a Listing
-//   - kvcache.Cache — pluggable persistent KV cache consumed by Sources
+//   - Listing - the universal input (address + coords + property attrs)
+//   - Source - a named, versioned data origin (Query(ctx, listing) → (any, error))
+//   - Result - the framework envelope around a Source's typed payload
+//   - Dossier - the aggregated output of one Client.Collect call
+//   - Builder / Client - configure sources, then run them in parallel
+//   - Normalizer - canonicalises a free-text address into a Listing
+//   - kvcache.Cache - pluggable persistent KV cache consumed by Sources
 //     that need cross-run memo (e.g. dvf section catalogue,
 //     banx.CachedGeocoder)
 //

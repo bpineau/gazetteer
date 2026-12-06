@@ -109,7 +109,7 @@ func TestHazardProfile_ThreeSourcesConfidenceHigh(t *testing.T) {
 func TestHazardProfile_NoImplementers(t *testing.T) {
 	t.Parallel()
 
-	// Sources present but none satisfy HazardReporter — empty consolidated.
+	// Sources present but none satisfy HazardReporter - empty consolidated.
 	d := buildDossier(map[string]fakeEntry{
 		"dvf":   {data: nonHazardData{}},
 		"ademe": {data: nonHazardData{}},
@@ -190,7 +190,7 @@ func TestHazardProfile_EmptyDossier(t *testing.T) {
 func TestHazardProfile_StatusOKEmptyKept(t *testing.T) {
 	t.Parallel()
 
-	// StatusOKEmpty still implements HazardReporter — kept (the typed
+	// StatusOKEmpty still implements HazardReporter - kept (the typed
 	// payload decides whether it has risks to report).
 	d := buildDossier(map[string]fakeEntry{
 		"georisques": {
@@ -214,7 +214,7 @@ func TestHazardProfile_EmptyReportDoesNotInflateConfidence(t *testing.T) {
 	// An empty/skipped source returns the zero-value HazardReport{} (no risks,
 	// Confidence Low). Real implementers (catnat with decrees, georisques with
 	// a present reading) set Confidence High. The consolidated Confidence must
-	// count only sources that actually reported — an empty contributor must not
+	// count only sources that actually reported - an empty contributor must not
 	// bump a single real source from Low to Medium. Same class as the
 	// empty-estimate guard in RentValue/PricePerM2.
 	d := buildDossier(map[string]fakeEntry{
@@ -232,7 +232,7 @@ func TestHazardProfile_EmptyReportDoesNotInflateConfidence(t *testing.T) {
 	if got.Confidence != ConfidenceLow {
 		t.Errorf("Confidence = %v, want Low (only 1 real contributor; the empty source must not inflate it)", got.Confidence)
 	}
-	// Inputs stays complete for attribution — the empty one is still listed.
+	// Inputs stays complete for attribution - the empty one is still listed.
 	if len(got.Inputs) != 2 {
 		t.Errorf("Inputs len = %d, want 2 (all contributors kept for attribution)", len(got.Inputs))
 	}

@@ -23,7 +23,7 @@ import (
 
 // sourceDescriptor is the curated, machine-readable description of a Source:
 // the prose an agent (or human) needs to use it correctly that cannot be
-// derived by reflection. Keep it in sync with the source — the
+// derived by reflection. Keep it in sync with the source - the
 // catalog-completeness test fails the build if a registered source has no
 // descriptor (or a descriptor names an unregistered source).
 type sourceDescriptor struct {
@@ -47,7 +47,7 @@ type sourceDescriptor struct {
 	// Batch reports that the source package exports a batch-read path
 	// (`Load(dir)` returning a per-process index with direct lookups,
 	// e.g. dvfagg.Load(dir).Lookup(insee)) that skips the Listing/Query
-	// machinery — for whole-territory screening. See docs/helpers.md.
+	// machinery - for whole-territory screening. See docs/helpers.md.
 	Batch bool `json:"batch,omitempty"`
 
 	// MinCoordPrecision is the coarsest geocoder granularity the source accepts
@@ -58,7 +58,7 @@ type sourceDescriptor struct {
 
 // inputClause is one typed requirement on the Listing: satisfied when ANY
 // of the AnyOf tokens is present (so "INSEE or address" is one clause).
-// Optional clauses enrich the Result but never gate it — `--explain` must
+// Optional clauses enrich the Result but never gate it - `--explain` must
 // not report them as missing requirements.
 type inputClause struct {
 	AnyOf    []string
@@ -96,7 +96,7 @@ func (c inputClause) MarshalJSON() ([]byte, error) {
 // source set, so it cannot silently drift.
 var sourceDescriptors = map[string]sourceDescriptor{
 	"dvf": {
-		Summary:  "Demandes de Valeurs Foncières — historical transaction price €/m² (median + quartiles).",
+		Summary:  "Demandes de Valeurs Foncières - historical transaction price €/m² (median + quartiles).",
 		Inputs:   []inputClause{need("property_type"), need("INSEE", "address"), optional("for €-total", "surface")},
 		Coverage: "national", Feeds: []string{"appraisal.PricePerM2", "zonescore: rendement (price)"},
 	},
@@ -114,7 +114,7 @@ var sourceDescriptors = map[string]sourceDescriptor{
 	},
 	"dvfagg": {
 		Batch:   true,
-		Summary: "Per-commune DVF aggregate — median €/m² + quartiles (3-year window, apartment sales, offline).",
+		Summary: "Per-commune DVF aggregate - median €/m² + quartiles (3-year window, apartment sales, offline).",
 		Inputs:  []inputClause{need("INSEE")}, Coverage: "national",
 		Feeds: []string{"appraisal.PricePerM2", "prospection: commune-level price benchmark"},
 	},
@@ -133,19 +133,19 @@ var sourceDescriptors = map[string]sourceDescriptor{
 	},
 	"filosofi": {
 		Batch:   true,
-		Summary: "INSEE Filosofi income — median revenu disponible + minima-sociaux %, by commune.",
+		Summary: "INSEE Filosofi income - median revenu disponible + minima-sociaux %, by commune.",
 		Inputs:  []inputClause{need("INSEE")}, Coverage: "national",
 		Feeds: []string{"zonescore: solvabilité (commune income)"},
 	},
 	"filoiris": {
 		Batch:   true,
-		Summary: "INSEE Filosofi income at IRIS (sub-commune) level — median + taux de pauvreté + Gini.",
+		Summary: "INSEE Filosofi income at IRIS (sub-commune) level - median + taux de pauvreté + Gini.",
 		Inputs:  []inputClause{need("Listing.IRIS")}, Coverage: "national dataset; effective coverage Île-de-France (the only IRIS resolver is IDF-scoped)",
 		Feeds: []string{"zonescore: solvabilité (IRIS income, preferred over filosofi)"},
 	},
 	"logiris": {
 		Batch:   true,
-		Summary: "INSEE census housing structure at IRIS — renter share, social-housing share, vacancy.",
+		Summary: "INSEE census housing structure at IRIS - renter share, social-housing share, vacancy.",
 		Inputs:  []inputClause{need("Listing.IRIS")}, Coverage: "Île-de-France",
 		Feeds: []string{"zonescore: tension (IRIS vacancy + renter depth, preferred over vacance)"},
 	},
@@ -174,7 +174,7 @@ var sourceDescriptors = map[string]sourceDescriptor{
 	},
 	"rnc": {
 		Batch:             true,
-		Summary:           "Copropriété context from the Registre National d'Immatriculation (syndic type, mandate status, lots, construction period, cadastral parcelles, QPV, ANAH-aided, ACV/PVD programme perimeters). Low-confidence 'à vérifier' triage hint (governance vacuum, non-pro syndic on a large copro, large+old+QPV fragile archetype); NO hard distress flag — financials/procedures/arrêtés are redacted upstream.",
+		Summary:           "Copropriété context from the Registre National d'Immatriculation (syndic type, mandate status, lots, construction period, cadastral parcelles, QPV, ANAH-aided, ACV/PVD programme perimeters). Low-confidence 'à vérifier' triage hint (governance vacuum, non-pro syndic on a large copro, large+old+QPV fragile archetype); NO hard distress flag - financials/procedures/arrêtés are redacted upstream.",
 		Inputs:            []inputClause{need("INSEE"), optional("improves unit matching", "lat/lon", "address")},
 		Coverage:          "national",
 		Feeds:             []string{"buyer due-diligence: copropriété context + fragility triage (fiche only)"},
@@ -242,11 +242,11 @@ var sourceDescriptors = map[string]sourceDescriptor{
 		MinCoordPrecision: iris.MinCoordPrecision,
 	},
 	"ademe": {
-		Summary: "DPE (energy performance certificate) at the address — class, GES, dwelling attrs.",
+		Summary: "DPE (energy performance certificate) at the address - class, GES, dwelling attrs.",
 		Inputs:  []inputClause{need("address"), optional("disambiguates multiple DPE", "surface")}, Coverage: "national (live API)",
 	},
 	"bdnb": {
-		Summary: "Base de Données Nationale des Bâtiments — building age, type, dwelling count (opt-in).",
+		Summary: "Base de Données Nationale des Bâtiments - building age, type, dwelling count (opt-in).",
 		Inputs:  []inputClause{need("address")}, Coverage: "national (per-key quota; opt-in)",
 	},
 	"dpedist": {
@@ -255,7 +255,7 @@ var sourceDescriptors = map[string]sourceDescriptor{
 	},
 	"bpe": {
 		Batch:   true,
-		Summary: "INSEE BPE — curated commerce / health / services facility counts per commune.",
+		Summary: "INSEE BPE - curated commerce / health / services facility counts per commune.",
 		Inputs:  []inputClause{need("INSEE")}, Coverage: "national",
 	},
 	"education": {
@@ -299,7 +299,7 @@ var sourceDescriptors = map[string]sourceDescriptor{
 	},
 	"anct": {
 		Batch:   true,
-		Summary: "ANCT programmes — Action Cœur de Ville / Petites Villes de Demain / ORT (Denormandie).",
+		Summary: "ANCT programmes - Action Cœur de Ville / Petites Villes de Demain / ORT (Denormandie).",
 		Inputs:  []inputClause{need("INSEE")}, Coverage: "national",
 	},
 	"cartofriches": {
@@ -340,7 +340,7 @@ type catalogEntry struct {
 
 // buildCatalog assembles the full catalog: every registered source, in name
 // order, with its curated descriptor, its Version/Default from the CLI
-// registry (best-effort — "version 0" when the source can't be built without
+// registry (best-effort - "version 0" when the source can't be built without
 // live deps), and its reflected zero-value Result schema.
 func buildCatalog() []catalogEntry {
 	deps := &runtimeDeps{}

@@ -1,7 +1,7 @@
 // Package cadastre is a gazetteer.Source for the French cadastre.
 //
 // Given a Listing with usable lat/lon, the Source returns the
-// cadastral parcel containing that point — parcel id, contenance
+// cadastral parcel containing that point - parcel id, contenance
 // (surface), commune INSEE, and a clickable link to the Etalab
 // cadastre viewer (`https://cadastre.data.gouv.fr/map?...`). When
 // IncludeBati is opted-in, the Source also computes the count and
@@ -13,12 +13,12 @@
 //
 // The Source queries two upstreams:
 //
-//   - `apicarto.ign.fr/api/cadastre/parcelle?geom={Point}` — IGN's
+//   - `apicarto.ign.fr/api/cadastre/parcelle?geom={Point}` - IGN's
 //     public API Carto returns a GeoJSON FeatureCollection of the
 //     parcel(s) intersecting the queried lat/lon. No auth, no quota
 //     documented.
 //   - (opt-in) `cadastre.data.gouv.fr/bundler/cadastre-etalab/communes/
-//     {insee}/geojson/batiments` — Etalab's per-commune building
+//     {insee}/geojson/batiments` - Etalab's per-commune building
 //     polygon dump (Content-Type: application/vnd.geo+json, served
 //     gzipped, a few MB per commune). Cached in-process per INSEE
 //     (DefaultBatiCache, bounded to DefaultBatiCacheMaxCommunes dumps,
@@ -41,7 +41,7 @@
 //
 // Standard rhythm. ~1 req/s per upstream (per-host). API Carto is
 // fast (~150 ms) ; the bâtiments dump dominates wall time when bâti
-// is enabled — that's why the in-process cache exists.
+// is enabled - that's why the in-process cache exists.
 //
 // # Example
 //
@@ -55,7 +55,7 @@
 //	    return
 //	}
 //	p := r.Parcels[0]
-//	fmt.Printf("parcel %s — %d m² — %s\n", p.ID, p.ContenanceM2, p.MapURL)
+//	fmt.Printf("parcel %s - %d m² - %s\n", p.ID, p.ContenanceM2, p.MapURL)
 //	if r.BatiM2 != nil && r.EmpriseRatio != nil {
 //	    fmt.Printf("emprise: %.0f m² (%.0f %%)\n", *r.BatiM2, *r.EmpriseRatio*100)
 //	}

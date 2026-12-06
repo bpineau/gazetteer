@@ -42,7 +42,7 @@ func newTestClient(t *testing.T, opts Options) *Client {
 	return c
 }
 
-// Test #1 — rate-limit observable: 10 GETs with RL=5/s and burst=1
+// Test #1 - rate-limit observable: 10 GETs with RL=5/s and burst=1
 // must take at least ~1.6 s (i.e. (10-1)/5 = 1.8s, allow some slack).
 func TestRateLimit_Observable(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -71,7 +71,7 @@ func TestRateLimit_Observable(t *testing.T) {
 	}
 }
 
-// Test #2 — retry on 503 then 200.
+// Test #2 - retry on 503 then 200.
 func TestRetry_503_then_200(t *testing.T) {
 	var n int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -101,7 +101,7 @@ func TestRetry_503_then_200(t *testing.T) {
 	}
 }
 
-// Test #2b — 503 forever returns ErrTooManyRetries.
+// Test #2b - 503 forever returns ErrTooManyRetries.
 func TestRetry_TooManyRetries(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(503)
@@ -125,7 +125,7 @@ func TestRetry_TooManyRetries(t *testing.T) {
 	}
 }
 
-// Test #3 — cache hit fresh: 2 GETs for same URL → only 1 server hit.
+// Test #3 - cache hit fresh: 2 GETs for same URL → only 1 server hit.
 func TestCache_FreshHit(t *testing.T) {
 	var hits int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -172,7 +172,7 @@ func TestCache_FreshHit(t *testing.T) {
 	}
 }
 
-// Test #4 — cache 304 revalidation with ETag.
+// Test #4 - cache 304 revalidation with ETag.
 func TestCache_Revalidation_304(t *testing.T) {
 	var hits int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -215,7 +215,7 @@ func TestCache_Revalidation_304(t *testing.T) {
 	}
 }
 
-// Test #5 — Retry-After honoured.
+// Test #5 - Retry-After honoured.
 func TestRetry_HonoursRetryAfter(t *testing.T) {
 	var n int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -246,7 +246,7 @@ func TestRetry_HonoursRetryAfter(t *testing.T) {
 	}
 }
 
-// Test #6 — Download: sha256 correct, .tmp cleaned on error,
+// Test #6 - Download: sha256 correct, .tmp cleaned on error,
 // rename atomic, SkipIfExists no-network.
 func TestDownload_SHA256_Atomic_Skip(t *testing.T) {
 	payload := []byte("gazetteer-download-payload")
@@ -317,8 +317,8 @@ func TestDownload_SHA256_Atomic_Skip(t *testing.T) {
 // httpx: when ctx IS tagged, Download must produce snapshots under
 // <SnapshotDir>/<source>/<date>/<runID>/, just like GetBytes does.
 //
-// (The other half of the fix — making sure the caller's pipeline
-// propagates the tagged ctx into Download — lives outside this
+// (The other half of the fix - making sure the caller's pipeline
+// propagates the tagged ctx into Download - lives outside this
 // package; this test only covers the contract httpx itself owes.)
 func TestSnapshot_DocumentsTaggedBySource(t *testing.T) {
 	payload := []byte("PDFlikepayload")
@@ -349,7 +349,7 @@ func TestSnapshot_DocumentsTaggedBySource(t *testing.T) {
 	// text/json/html/xml/image), so the file extension on disk is .bin.
 	matches, _ := filepath.Glob(filepath.Join(snapDir, "licitor", "*", "run-bug12", "*"))
 	if len(matches) != 1 {
-		// The fall-through bucket — the symptom we're guarding against.
+		// The fall-through bucket - the symptom we're guarding against.
 		bad, _ := filepath.Glob(filepath.Join(snapDir, "_", "*", "_", "*"))
 		t.Fatalf("expected 1 tagged snapshot, got %d ; untagged fall-through bucket: %d files",
 			len(matches), len(bad))
@@ -360,7 +360,7 @@ func TestSnapshot_DocumentsTaggedBySource(t *testing.T) {
 	}
 }
 
-// Test #7 — Snapshot: file produced, JSON valid, base64 encoding for binary.
+// Test #7 - Snapshot: file produced, JSON valid, base64 encoding for binary.
 func TestSnapshot_Produced(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -422,7 +422,7 @@ func TestSnapshot_Produced(t *testing.T) {
 	}
 }
 
-// Test #8 — Bypass cache.
+// Test #8 - Bypass cache.
 func TestBypassCache(t *testing.T) {
 	var hits int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -449,7 +449,7 @@ func TestBypassCache(t *testing.T) {
 	}
 }
 
-// Test #9 — Concurrent rate-limit on 2 hosts: each host rate limit
+// Test #9 - Concurrent rate-limit on 2 hosts: each host rate limit
 // applies independently.
 func TestRateLimit_TwoHosts_Independent(t *testing.T) {
 	mk := func(reqLog *atomic.Int32) *httptest.Server {
@@ -494,7 +494,7 @@ func TestRateLimit_TwoHosts_Independent(t *testing.T) {
 	}
 }
 
-// A32 regression — staticcheck U1000 finding on ratelimit.go:19.
+// A32 regression - staticcheck U1000 finding on ratelimit.go:19.
 //
 // `rateLimitTransport.mu` was declared but never Lock/Unlocked. The slow
 // path of `limiterFor` constructs a `*rate.Limiter` and races to insert
@@ -539,7 +539,7 @@ func ptrHex(s string) uintptr {
 	return p
 }
 
-// Test #10 — No goroutine leak after Client.Close().
+// Test #10 - No goroutine leak after Client.Close().
 //
 // We don't import goleak (it's not strictly needed) and instead measure
 // runtime.NumGoroutine() before and after a small workload. Allow a small
@@ -588,7 +588,7 @@ func TestNoGoroutineLeak(t *testing.T) {
 	}
 }
 
-// Test #11 — colly compatibility surface: Transport() returns the same
+// Test #11 - colly compatibility surface: Transport() returns the same
 // underlying RoundTripper exposed to the world. This test is minimal as
 // the spec says: a real colly integration test is out of scope here
 // (colly is wired by individual sources).
@@ -1109,12 +1109,12 @@ func TestAcceptEncoding_AutoDecompressed(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ae := r.Header.Get("Accept-Encoding")
 		if !strings.Contains(ae, "gzip") {
-			// caller didn't ask for gzip — return plaintext
+			// caller didn't ask for gzip - return plaintext
 			w.Header().Set("Content-Type", "text/plain")
 			_, _ = w.Write(plain)
 			return
 		}
-		// caller asked for gzip — encode and serve
+		// caller asked for gzip - encode and serve
 		var buf bytes.Buffer
 		gz := gzip.NewWriter(&buf)
 		_, _ = gz.Write(plain)
@@ -1136,7 +1136,7 @@ func TestAcceptEncoding_AutoDecompressed(t *testing.T) {
 	// and `body` will start with the gzip magic bytes 0x1f 0x8b. After the
 	// fix, body must equal the plaintext.
 	if len(body) >= 2 && body[0] == 0x1f && body[1] == 0x8b {
-		t.Fatalf("body still gzipped — Go did NOT auto-decompress: " +
+		t.Fatalf("body still gzipped - Go did NOT auto-decompress: " +
 			"Accept-Encoding likely set by httpx.browserClientHints which " +
 			"opts the request out of auto-decompression")
 	}
@@ -1221,7 +1221,7 @@ func TestGuessExt(t *testing.T) {
 }
 
 // Downloads must survive bodies that stream longer than the client-wide
-// request Timeout — that deadline spans the full body read, which is
+// request Timeout - that deadline spans the full body read, which is
 // wrong for large raw files (the bug aborted >60s dataset downloads).
 func TestDownload_OutlivesClientTimeout(t *testing.T) {
 	t.Parallel()

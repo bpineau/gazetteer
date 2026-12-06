@@ -11,8 +11,8 @@ import "github.com/bpineau/gazetteer/helpers/communes"
 //   - Métropolitain (excluding Corsica): 2-digit prefix (e.g. 75001 → "75",
 //     56000 → "56").
 //   - Corsica: the 5-digit zip is split between Corse-du-Sud (2A) and
-//     Haute-Corse (2B). Per La Poste, 20000–20199 belong to Corse-du-Sud
-//     and 20200–20620 belong to Haute-Corse; the rule used here splits
+//     Haute-Corse (2B). Per La Poste, 20000-20199 belong to Corse-du-Sud
+//     and 20200-20620 belong to Haute-Corse; the rule used here splits
 //     on the third digit ("20[01]XX" → "2A", "20[2-7]XX" → "2B"), which
 //     covers every urban auction commune (Ajaccio, Sartène, Bastia,
 //     Biguglia).
@@ -23,11 +23,11 @@ import "github.com/bpineau/gazetteer/helpers/communes"
 // This is the canonical encoding that downstream tables key on
 // (tribunals.department_code, PappersDeptToSlug). For the looser
 // "do these two zips fall in the same département for cross-source
-// matching?" predicate, use ZipsShareDepartment — which treats every
+// matching?" predicate, use ZipsShareDepartment - which treats every
 // Corsican zip as belonging to a single département so cross-island
 // matching still folds.
 func DeptFromZip(zip string) string {
-	// Delegates to the canonical implementation in helpers/communes —
+	// Delegates to the canonical implementation in helpers/communes -
 	// administrative-geography knowledge has one home; this alias stays
 	// for banx's existing callers.
 	return communes.DeptFromZip(zip)
@@ -37,7 +37,7 @@ func DeptFromZip(zip string) string {
 // separate from Guadeloupe onto their real département. Saint-Barthélemy (977)
 // and Saint-Martin (978) were split off Guadeloupe in 2007 but kept postal
 // codes inside the 971xx range, so "971" is the prefix of three départements,
-// not one — and the two islands sit ~230 km from Guadeloupe.
+// not one - and the two islands sit ~230 km from Guadeloupe.
 var saintMartinBarthZips = map[string]string{
 	"97133": "977", // Saint-Barthélemy
 	"97150": "978", // Saint-Martin

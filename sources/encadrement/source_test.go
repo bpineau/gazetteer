@@ -198,7 +198,7 @@ func TestLyonZoneLabel(t *testing.T) {
 }
 
 // TestClampPiece pins the rooms → piece-bucket clamp. 0 means "unknown",
-// which cellFilter reads as "span every bucket" — never as a studio.
+// which cellFilter reads as "span every bucket" - never as a studio.
 func TestClampPiece(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -240,7 +240,7 @@ func intp(n int) *int { return &n }
 // TestQuery_LyonFourRoomsIsCapped is the regression for the dropped
 // open-ended bucket: up to source v4 the Lyon snapshot published nothing
 // above three rooms, so every T4+ in Lyon and Villeurbanne came back
-// IsEmpty() — indistinguishable from an address outside the perimeter, which
+// IsEmpty() - indistinguishable from an address outside the perimeter, which
 // downstream reads as "no legal cap" and lets an uncapped market rent stand.
 func TestQuery_LyonFourRoomsIsCapped(t *testing.T) {
 	t.Parallel()

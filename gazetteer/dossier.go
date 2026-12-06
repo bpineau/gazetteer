@@ -18,7 +18,7 @@ type Dossier struct {
 }
 
 // OK reports whether the named Source returned successfully WITH useful
-// data (StatusOK). StatusOKEmpty returns false here — use Get[T] to
+// data (StatusOK). StatusOKEmpty returns false here - use Get[T] to
 // inspect the typed payload's IsEmpty() if you care.
 func (d Dossier) OK(name string) bool {
 	r, ok := d.Results[name]
@@ -54,7 +54,7 @@ func (d Dossier) Skipped() map[string]Result {
 
 // Get extracts a typed Data value from a Dossier. Returns (zero, false)
 // when the Source is absent, failed, or the Data does not match T.
-// Both StatusOK and StatusOKEmpty yield (data, true) — the caller can
+// Both StatusOK and StatusOKEmpty yield (data, true) - the caller can
 // distinguish "has useful data" via the source-specific IsEmpty() if
 // the Data type implements EmptyReporter.
 func Get[T any](d Dossier, name string) (T, bool) {
@@ -65,7 +65,7 @@ func Get[T any](d Dossier, name string) (T, bool) {
 	}
 	// A zero-value Status ("") is treated as OK so consumers that
 	// construct Result literals in tests without explicitly stamping
-	// Status still see their Data — matches the historical iota=0=OK
+	// Status still see their Data - matches the historical iota=0=OK
 	// behaviour of the int Status type.
 	switch r.Status {
 	case "", StatusOK, StatusOKEmpty:
@@ -128,7 +128,7 @@ func (d *Dossier) UnmarshalJSON(b []byte) error {
 				if err := json.Unmarshal(r.Data, val); err != nil {
 					// A registered Source whose payload no longer
 					// parses into its typed Result is a wire-format
-					// drift the caller MUST see — silently dropping
+					// drift the caller MUST see - silently dropping
 					// the payload would hide schema mismatches that
 					// only manifest as "nil Data" downstream. Fail
 					// the whole UnmarshalJSON so the caller can

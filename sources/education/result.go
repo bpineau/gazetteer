@@ -4,7 +4,7 @@ package education
 // count of OPEN establishments broken down by Type, plus the total.
 type Result struct {
 	// NbEcole is the count of "Ecole" rows (maternelle + élémentaire +
-	// primaire — the dataset does not split them on the type field).
+	// primaire - the dataset does not split them on the type field).
 	NbEcole int `json:"nb_ecole"`
 
 	// NbCollege is the count of "Collège" rows.
@@ -14,7 +14,7 @@ type Result struct {
 	NbLycee int `json:"nb_lycee"`
 
 	// NbMedicoSocial is the count of "Médico-social" establishments
-	// (IME, ITEP, etc.) — included for completeness; usually low
+	// (IME, ITEP, etc.) - included for completeness; usually low
 	// rental-investor relevance.
 	NbMedicoSocial int `json:"nb_medico_social,omitempty"`
 
@@ -31,7 +31,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query.
 	Evidence Evidence `json:"-"`
 }

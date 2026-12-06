@@ -15,7 +15,7 @@ const (
 )
 
 // WithHTTPClient stores an HTTP client in ctx for Sources to read with
-// HTTPClientFrom. Callers normally don't set this — the Builder propagates
+// HTTPClientFrom. Callers normally don't set this - the Builder propagates
 // its configured client into ctx before invoking Source.Query.
 //
 // # Sources: where does my HTTP client come from?
@@ -26,7 +26,7 @@ const (
 //     `*http.Client` or `*httpx.Client`). Most Sources expose this
 //     field so individual tests can swap a fake transport without
 //     building a full Builder.
-//  2. Otherwise, fall back to HTTPClientFrom(ctx) — the Builder
+//  2. Otherwise, fall back to HTTPClientFrom(ctx) - the Builder
 //     propagates the configured client this way so the same Client
 //     instance is shared across every Source in a Collect call.
 //  3. If neither is set, HTTPClientFrom returns DefaultHTTPClient.

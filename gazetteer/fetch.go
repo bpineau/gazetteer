@@ -12,9 +12,9 @@ import (
 // Fetcher is the injectable fetch seam every live-HTTP Source exposes on
 // its Options (conventionally as an `Fetcher gazetteer.Fetcher` field,
 // consulted before the built-in FetchUpstream path). Injecting one lets a
-// caller put its own machinery between the Source and the network —
+// caller put its own machinery between the Source and the network -
 // circuit breakers, quota trippers, request mirroring, recorded fixtures
-// — while keeping the Source's URL building and response parsing.
+// - while keeping the Source's URL building and response parsing.
 // helpers/circuit.HTTPFetcher and helpers/circuit.FuncFetcher implement
 // it.
 //
@@ -26,7 +26,7 @@ import (
 //     unwrapped errors classify as StatusFailedTransient.
 //   - An injected Fetcher fully replaces FetchUpstream, including each
 //     Source's 404→empty-payload mapping (see the Source's fetch godoc
-//     for its default NotFoundBody) — handle 404 accordingly.
+//     for its default NotFoundBody) - handle 404 accordingly.
 type Fetcher interface {
 	Fetch(ctx context.Context, url string) ([]byte, error)
 }
@@ -42,7 +42,7 @@ type FetchSpec struct {
 	Accept string
 
 	// NotFoundBody, when non-nil, is returned verbatim for a 404 response
-	// instead of an error — for APIs where 404 means "no data here" (the
+	// instead of an error - for APIs where 404 means "no data here" (the
 	// caller supplies the empty payload its parser expects). When nil, 404
 	// maps to ErrUpstreamPermanent like any other 4xx.
 	NotFoundBody []byte
@@ -56,7 +56,7 @@ type FetchSpec struct {
 //     ErrUpstreamPermanent
 //   - other 4xx                  → ErrUpstreamPermanent
 //
-// A nil client falls back to HTTPClientFrom(ctx) — the standard per-Source
+// A nil client falls back to HTTPClientFrom(ctx) - the standard per-Source
 // precedence (Options.HTTPClient first, Builder-propagated client second).
 // This is the shared body of every live-HTTP source's fetch helper; only
 // the Accept header and the 404 policy vary per upstream.

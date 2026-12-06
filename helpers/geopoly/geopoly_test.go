@@ -118,8 +118,8 @@ func TestMultiPolygonCovers(t *testing.T) {
 func TestDegenerateRingsIgnored(t *testing.T) {
 	poly := Polygon{
 		{{0, 0}, {1, 0}, {1, 1}, {0, 1}}, // valid outer
-		{{0.5, 0.5}, {0.6, 0.5}},         // degenerate (2 pts) — ignored
-		{},                               // empty — ignored
+		{{0.5, 0.5}, {0.6, 0.5}},         // degenerate (2 pts) - ignored
+		{},                               // empty - ignored
 	}
 	if !poly.Covers(Point{0.5, 0.5}) {
 		t.Error("degenerate inner rings should not affect coverage")
@@ -151,7 +151,7 @@ func TestBound(t *testing.T) {
 func TestBoundSpansAllRings(t *testing.T) {
 	mp := MultiPolygon{{
 		{{0, 0}, {1, 0}, {1, 1}, {0, 1}}, // ring 0
-		{{5, 5}, {6, 5}, {6, 6}, {5, 6}}, // ring 1 — disjoint, far past ring 0
+		{{5, 5}, {6, 5}, {6, 6}, {5, 6}}, // ring 1 - disjoint, far past ring 0
 	}}
 	got := mp.Bound()
 	want := BBox{MinLon: 0, MinLat: 0, MaxLon: 6, MaxLat: 6}
@@ -160,7 +160,7 @@ func TestBoundSpansAllRings(t *testing.T) {
 	}
 	p := Point{5.5, 5.5}
 	if !got.Contains(p) {
-		t.Error("Bound() excludes ring-1 point — a bbox prefilter would wrongly reject it")
+		t.Error("Bound() excludes ring-1 point - a bbox prefilter would wrongly reject it")
 	}
 	if !mp.Covers(p) {
 		t.Error("Covers(ring-1 point) = false")

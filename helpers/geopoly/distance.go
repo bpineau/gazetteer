@@ -4,7 +4,7 @@ import "math"
 
 // Distance to a boundary, in metres.
 //
-// The obvious cheap answer — the distance to the nearest VERTEX — is wrong by
+// The obvious cheap answer - the distance to the nearest VERTEX - is wrong by
 // up to half an edge length, and administrative boundaries are not drawn at a
 // uniform density: a long straight stretch is published as two vertices
 // kilometres apart. Measured over the QPV contours this repo embeds, half the

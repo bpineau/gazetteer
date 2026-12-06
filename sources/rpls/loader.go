@@ -63,7 +63,7 @@ var lazyIndex dataset.Lazy[Index]
 
 // Load returns the singleton index, resolving the processed artifact from
 // dir (the datadir) with a fallback to the embedded copy, and parsing it on
-// first call. Subsequent calls are constant-time and ignore dir — the dir
+// first call. Subsequent calls are constant-time and ignore dir - the dir
 // from the first call wins for the process lifetime. A dataset that is
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
@@ -82,7 +82,7 @@ func parseIndex(r io.Reader) (*Index, error) {
 }
 
 // Lookup returns the entry for the given INSEE. `ok` is false when the
-// commune is absent (rare — DOM-COM communes that are not in the SRU
+// commune is absent (rare - DOM-COM communes that are not in the SRU
 // inventory).
 func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if idx == nil {

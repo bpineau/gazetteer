@@ -21,7 +21,7 @@ type Client struct {
 }
 
 // New builds a Client. It returns an error only on obviously-broken
-// configurations (e.g. MaxRetries < 0 — currently those are normalised to
+// configurations (e.g. MaxRetries < 0 - currently those are normalised to
 // safe defaults so the function never errors in v1, but the signature is
 // reserved).
 func New(opts Options) (*Client, error) {
@@ -48,7 +48,7 @@ func New(opts Options) (*Client, error) {
 func (c *Client) Transport() http.RoundTripper { return c.transport }
 
 // Close releases any pooled connections. Safe to call multiple times.
-// Currently mostly here for symmetry — nothing else needs cleanup.
+// Currently mostly here for symmetry - nothing else needs cleanup.
 func (c *Client) Close() error {
 	if t, ok := c.resolved.innerTransport.(*http.Transport); ok {
 		t.CloseIdleConnections()
@@ -144,18 +144,18 @@ func (c *Client) GetBytes(ctx context.Context, url string, hdr http.Header) ([]b
 // Captured live from a real Chrome session via `nc -l 4242`.
 // Bump alongside DefaultUserAgent when Chrome rolls a major.
 //
-// IMPORTANT — Accept-Encoding is intentionally OMITTED from this bundle.
+// IMPORTANT - Accept-Encoding is intentionally OMITTED from this bundle.
 // Go's net/http only auto-decompresses gzip when the user did NOT set
 // Accept-Encoding manually. Setting "gzip, deflate, br, zstd" ourselves
 // opts us OUT of the auto-decompression and forced 198 locservice parses
 // to fail before this fix was applied (regression test
 // TestAcceptEncoding_AutoDecompressed). Without this header, the stdlib
-// transparently appends `Accept-Encoding: gzip` and decodes the response —
+// transparently appends `Accept-Encoding: gzip` and decodes the response -
 // exactly what every parser in the project wants. The trade-off (we lose
 // brotli + zstd negotiation) is acceptable at our volume (< 1 K req/min).
 // Out-of-tree scrapers that need a specific Accept-Encoding (e.g.
 // `identity` to force the upstream to skip compression) are free to
-// set it explicitly per-request — that overrides this default bundle.
+// set it explicitly per-request - that overrides this default bundle.
 var browserClientHints = [...]struct {
 	name, value string
 }{

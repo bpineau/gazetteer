@@ -41,7 +41,7 @@ func TestSectionDiscoverer_CacheMissReturnsNil(t *testing.T) {
 // TestSectionDiscoverer_GeoPrimeAndRead pins the reduced-geometry cache
 // round-trip, including the empty (inverted-infinity ±Inf) box, which
 // is not representable in plain JSON and must survive via the Empty
-// wire flag — restored as an emptyBBox() so the "unknown extent ⇒ keep
+// wire flag - restored as an emptyBBox() so the "unknown extent ⇒ keep
 // the section" prefilter semantics are preserved.
 func TestSectionDiscoverer_GeoPrimeAndRead(t *testing.T) {
 	d := NewSectionDiscoverer(memcache.New(), nil)

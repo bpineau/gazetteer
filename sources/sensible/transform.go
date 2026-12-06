@@ -20,12 +20,12 @@ import (
 	"github.com/bpineau/gazetteer/helpers/geopoly"
 )
 
-// coordDecimals rounds contour coordinates to ~1 m — far within the fidelity
+// coordDecimals rounds contour coordinates to ~1 m - far within the fidelity
 // of police-perimeter boundaries, and keeps the embedded artifact compact
 // (~150 KB gzipped).
 const coordDecimals = 5
 
-// rawName is the datadir filename for the upstream raw input — the ministère
+// rawName is the datadir filename for the upstream raw input - the ministère
 // de l'Intérieur QRR contours, a zipped ESRI shapefile (WGS84).
 const rawName = "qrr_contours.zip"
 
@@ -36,7 +36,7 @@ const rawName = "qrr_contours.zip"
 const rawURL = "https://static.data.gouv.fr/resources/quartiers-de-reconquete-republicaine-1/20240212-104429/qrr-agreges.zip"
 
 // metaSource is the provenance string recorded in the rebuilt artifact.
-const metaSource = "data.gouv.fr ministère de l'Intérieur — Quartiers de Reconquête Républicaine (contours agrégés)"
+const metaSource = "data.gouv.fr ministère de l'Intérieur - Quartiers de Reconquête Républicaine (contours agrégés)"
 
 // metaCRS records the coordinate system of the embedded geometry.
 const metaCRS = "WGS84 (EPSG:4326, lon/lat)"
@@ -93,7 +93,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		}
 		vague, _ := strconv.ParseFloat(strings.TrimSpace(a["vague"]), 64)
 		// All rings of one shapefile record form ONE even-odd polygon (outer
-		// rings union, nested rings subtract) — geopoly.Polygon semantics.
+		// rings union, nested rings subtract) - geopoly.Polygon semantics.
 		poly := make(geopoly.Polygon, 0, len(rings))
 		for _, ring := range rings {
 			r := make(geopoly.Ring, 0, len(ring))
@@ -175,7 +175,7 @@ func zipMember(zr *zip.Reader, suffix string) ([]byte, error) {
 // readSHPPolygons parses an ESRI shapefile holding type-5 (Polygon) records
 // and returns, per record, its rings as [vertex][lon,lat]. Null shapes
 // (type 0) yield an empty ring list. Only the subset of the spec the QRR file
-// uses is implemented — single .shp, no .shx index needed (records are walked
+// uses is implemented - single .shp, no .shx index needed (records are walked
 // sequentially).
 func readSHPPolygons(b []byte) ([][][][2]float64, error) {
 	const headerLen = 100
@@ -229,7 +229,7 @@ func readSHPPolygons(b []byte) ([][][][2]float64, error) {
 }
 
 // readDBF parses a dBASE III attribute table into one map per record (field
-// name → trimmed string value). Character and numeric fields only — all the
+// name → trimmed string value). Character and numeric fields only - all the
 // QRR file carries. The .cpg sidecar declares UTF-8, which is also the
 // assumption here.
 func readDBF(b []byte) ([]map[string]string, error) {

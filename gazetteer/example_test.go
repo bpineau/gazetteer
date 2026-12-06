@@ -18,7 +18,7 @@ type exDvfPayload struct {
 func (p *exDvfPayload) IsEmpty() bool { return p.SampleSize == 0 }
 
 // exSource is a minimal Source implementation that returns a fixed
-// exDvfPayload — meant only to make the godoc Example self-contained.
+// exDvfPayload - meant only to make the godoc Example self-contained.
 type exSource struct{}
 
 func (*exSource) Name() string { return "ex-dvf" }
@@ -60,7 +60,7 @@ func ExampleGet() {
 // JSON-roundtripped Dossier can reconstitute concrete types.
 //
 // Once Register has been called, gazetteer.Get[*PluginPayload] works
-// against a Dossier reconstituted via json.Unmarshal — without the
+// against a Dossier reconstituted via json.Unmarshal - without the
 // registration, the typed Data would silently be left nil.
 func ExampleRegister() {
 	// In a real plugin this would live in `func init()`.

@@ -12,7 +12,7 @@ import (
 
 // validateProcessed is the generic well-formedness check Refresh applies to
 // a freshly produced processed artifact when the Set supplies no Validate
-// of its own. It is intentionally shallow — a structural smoke test that
+// of its own. It is intentionally shallow - a structural smoke test that
 // catches an empty or truncated transform output, not a schema check. A
 // Source that wants its real parser to gate publication sets Set.Validate.
 //

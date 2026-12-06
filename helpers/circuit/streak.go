@@ -16,7 +16,7 @@ import (
 // validator once per Observe call from arbitrary goroutines.
 //
 // A nil validator is treated as "every non-empty body is signal-bearing"
-// — useful for tests and as a safe default.
+// - useful for tests and as a safe default.
 type ContentValidator func(body []byte) bool
 
 // ContentStreakBreaker trips a shared *atomic.Bool after N consecutive
@@ -54,7 +54,7 @@ type ContentStreakBreaker struct {
 //     never carries a blank key. Sharing a source label with an existing
 //     TransportCircuit / HTTPFetcher is allowed: the registry stores the
 //     last registered pointer and both breakers can flip the same flag
-//     (typical wiring — one shared *atomic.Bool per upstream).
+//     (typical wiring - one shared *atomic.Bool per upstream).
 //   - threshold is the number of consecutive empty-content observations
 //     required to trip the flag. A non-positive value disables the
 //     counter (every Observe is a no-op).
@@ -95,7 +95,7 @@ func (b *ContentStreakBreaker) Tripped() bool {
 // Observe folds one response outcome into the streak counter.
 //
 // When validator is nil, the body is treated as signal-bearing iff
-// len(body) > 0 — a conservative default that prevents accidental trips
+// len(body) > 0 - a conservative default that prevents accidental trips
 // on callers that haven't supplied a real validator yet.
 //
 // Semantics:
@@ -105,7 +105,7 @@ func (b *ContentStreakBreaker) Tripped() bool {
 //     transition is counted by the metrics).
 //
 // Safe to call on a nil receiver, with a nil flag, or with a non-positive
-// threshold — each is a no-op.
+// threshold - each is a no-op.
 func (b *ContentStreakBreaker) Observe(body []byte, validator ContentValidator) {
 	if b == nil || b.flag == nil || b.threshold <= 0 {
 		return

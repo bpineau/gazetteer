@@ -10,7 +10,7 @@ const (
 )
 
 // SkipReason sentinels populated on empty (no-match) results. Stable
-// wire contract — downstream consumers group on these values.
+// wire contract - downstream consumers group on these values.
 const (
 	SkipReasonNoData = "no_data"
 )
@@ -42,7 +42,7 @@ const (
 // LocService tension/budget scores + scale + description + confidence.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// TensionLabel is the tensiometer bucket derived from TensionScore.
@@ -88,7 +88,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived (e.g.
 	// a downstream payload's method params).
@@ -100,7 +100,7 @@ type Result struct {
 // was derived (e.g. a downstream payload's method params) read
 // these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source resolved for the
@@ -111,7 +111,7 @@ type Evidence struct {
 	// (e.g. "studio", "T2", "F3"); empty for the "all types" call.
 	Logement string `json:"logement"`
 
-	// LogementUsed is the keyword that yielded data — may differ from
+	// LogementUsed is the keyword that yielded data - may differ from
 	// Logement when the Source fell back to "" (all-types).
 	LogementUsed string `json:"logement_used"`
 
@@ -140,7 +140,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// LocService page carried no measurement (no_data) — the framework
+// LocService page carried no measurement (no_data) - the framework
 // records Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

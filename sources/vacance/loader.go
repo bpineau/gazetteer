@@ -32,13 +32,13 @@ var set = dataset.Set{
 
 // Entry is one commune's row from the INSEE base logement census.
 type Entry struct {
-	// Log is P21_LOG — total logements.
+	// Log is P21_LOG - total logements.
 	Log int `json:"log"`
-	// Vac is P21_LOGVAC — vacant logements.
+	// Vac is P21_LOGVAC - vacant logements.
 	Vac int `json:"vac"`
-	// RP is P21_RP — résidences principales.
+	// RP is P21_RP - résidences principales.
 	RP int `json:"rp"`
-	// RSec is P21_RSECOCC — résidences secondaires + logements occasionnels.
+	// RSec is P21_RSECOCC - résidences secondaires + logements occasionnels.
 	RSec int `json:"rsec"`
 	// VacancyRatePct is the pre-computed VAC/LOG ratio (percent),
 	// rounded to two decimals.
@@ -72,7 +72,7 @@ var lazyIndex dataset.Lazy[Index]
 
 // Load returns the singleton index, resolving the processed artifact from
 // dir (the datadir) with a fallback to the embedded copy, and parsing it on
-// first call. Subsequent calls are constant-time and ignore dir — the dir
+// first call. Subsequent calls are constant-time and ignore dir - the dir
 // from the first call wins for the process lifetime. A dataset that is
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
@@ -91,7 +91,7 @@ func parseIndex(r io.Reader) (*Index, error) {
 }
 
 // Lookup returns the entry for the given INSEE. `ok` is false when the
-// commune is absent (rare — a handful of communes dropped from the
+// commune is absent (rare - a handful of communes dropped from the
 // census between vintages).
 func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if idx == nil {

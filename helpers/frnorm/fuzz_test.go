@@ -81,7 +81,7 @@ func FuzzNormaliseSpace(f *testing.F) {
 	f.Fuzz(func(t *testing.T, s string) {
 		got := NormaliseSpace(s)
 		if !utf8.ValidString(s) {
-			// Malformed UTF-8 input — `for…range` may emit U+FFFD which
+			// Malformed UTF-8 input - `for…range` may emit U+FFFD which
 			// grows the output ; we only require no panic.
 			return
 		}
@@ -147,7 +147,7 @@ func FuzzExtractZipCity(f *testing.F) {
 		"75001 Paris 1er",
 		"97150 Saint-Martin",
 		"  75011    Paris  ",
-		"123456 Paris", // 6 digits — must NOT match cleanly
+		"123456 Paris", // 6 digits - must NOT match cleanly
 		"75011Paris",   // no separator
 	} {
 		f.Add(s)

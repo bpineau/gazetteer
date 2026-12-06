@@ -102,7 +102,7 @@ func TestSource_OutOfScope_GracefulEmpty(t *testing.T) {
 	})
 	s := NewSource(Options{Index: idx})
 
-	// An address in Marseille (13) — out of the loaded scope.
+	// An address in Marseille (13) - out of the loaded scope.
 	res, err := s.QueryResult(context.Background(), gazetteer.Listing{INSEE: "13055", Address: "1 rue de la République, Marseille"})
 	if err != nil {
 		t.Fatalf("out-of-scope query errored (must be graceful empty): %v", err)

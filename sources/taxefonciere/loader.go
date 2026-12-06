@@ -134,7 +134,7 @@ func (idx *V1Index) UnmarshalJSON(b []byte) error {
 // V2Entry carries the voted TFPB rate and the TEOM rate for a single
 // commune (or department fallback). Both rates are expressed in percent
 // of the valeur locative cadastrale and are typically in the
-// 20–55 % band for TFPB and 5–20 % band for TEOM.
+// 20-55 % band for TFPB and 5-20 % band for TEOM.
 type V2Entry struct {
 	TFPBPct float64 `json:"tfpb_pct,omitempty"`
 	TEOMPct float64 `json:"teom_pct,omitempty"`

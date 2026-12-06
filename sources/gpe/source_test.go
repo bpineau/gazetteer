@@ -36,7 +36,7 @@ func TestQuery_NearStadeDeFrance(t *testing.T) {
 		t.Errorf("nearest = %+v, want a close station with a line", res.Nearest)
 	}
 	if res.Within3000m < res.Within1500m {
-		t.Errorf("within3000 (%d) < within1500 (%d) — impossible", res.Within3000m, res.Within1500m)
+		t.Errorf("within3000 (%d) < within1500 (%d) - impossible", res.Within3000m, res.Within1500m)
 	}
 }
 

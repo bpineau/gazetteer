@@ -10,8 +10,8 @@ import (
 
 // sourceFactory is the CLI-side view of one roster entry: the shared
 // constructor plus the CLI's default-selection policy. The enumeration
-// itself lives in internal/roster — the single list the library factory
-// and this CLI both consume — so the CLI can never know a different set
+// itself lives in internal/roster - the single list the library factory
+// and this CLI both consume - so the CLI can never know a different set
 // of sources than factory.NewDefault wires.
 type sourceFactory struct {
 	Name    string
@@ -25,7 +25,7 @@ type sourceFactory struct {
 // affecting peers.
 //
 // Defaults: every source except the roster's CLIOptIn entries (today
-// bdnb — its public endpoint throttles anonymous traffic; use
+// bdnb - its public endpoint throttles anonymous traffic; use
 // `--source bdnb` when the building-attributes signal matters).
 func sourceCatalog() []sourceFactory {
 	entries := roster.Entries()

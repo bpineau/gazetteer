@@ -23,7 +23,7 @@
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := cartofriches.NewSource(cartofriches.Options{})

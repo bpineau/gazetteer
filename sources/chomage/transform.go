@@ -168,7 +168,7 @@ func readRates(raw dataset.RawSet) ([]string, map[string][]float64, error) {
 	keptCols := qCols[start:]
 	quarters := append([]string(nil), allQuarters[start:]...)
 	if quarters[len(quarters)-1] != latestQuarter {
-		return nil, nil, fmt.Errorf("chomage: latest quarter %q != pinned %q (edition drift — bump the URLs and latestQuarter)", quarters[len(quarters)-1], latestQuarter)
+		return nil, nil, fmt.Errorf("chomage: latest quarter %q != pinned %q (edition drift - bump the URLs and latestQuarter)", quarters[len(quarters)-1], latestQuarter)
 	}
 
 	zes := make(map[string][]float64)

@@ -52,7 +52,7 @@ func TestLoadBatiPolygons_PrecomputesCentroidAndArea(t *testing.T) {
 		if len(p.Parts) != len(p.Geometry) {
 			t.Errorf("polys[%d] has %d parts for %d member polygons", i, len(p.Parts), len(p.Geometry))
 		}
-		// Every part's Inside point must lie inside the geometry — the
+		// Every part's Inside point must lie inside the geometry - the
 		// invariant the whole in-parcel filter rests on.
 		for j, part := range p.Parts {
 			if !p.Geometry.Covers(part.Inside) {

@@ -4,7 +4,7 @@
 //
 // It hits the public Opendatasoft API hosted at
 // `data.education.gouv.fr` for the `fr-en-annuaire-education` dataset
-// — the canonical Annuaire de l'Éducation Nationale, updated daily by
+// - the canonical Annuaire de l'Éducation Nationale, updated daily by
 // the Ministère de l'Éducation Nationale. One HTTP GET per Listing,
 // no auth required, no documented rate limit.
 //
@@ -13,7 +13,7 @@
 //   - presence of an école primaire keeps family demand high
 //   - presence of a lycée stabilises late-teen / student demand
 //   - REP / REP+ classified establishments correlate with social
-//     tension — not surfaced here directly (the field is on every
+//     tension - not surfaced here directly (the field is on every
 //     row) but the raw count by type still informs neighbourhood
 //     attractiveness
 //
@@ -25,7 +25,7 @@
 // Property type is irrelevant. The school catalog covers every French
 // commune (including DOM-TOM).
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := education.NewSource(education.Options{})

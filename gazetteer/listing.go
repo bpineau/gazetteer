@@ -59,7 +59,7 @@ type Listing struct {
 // Coords returns the listing's coordinates when both are present, finite,
 // within range (latitude -90..90, longitude -180..180) and not the (0, 0)
 // null-island placeholder, which no French address resolves to. This is the canonical "does the listing carry usable coordinates"
-// test — spatial sources and renderers should use it rather than
+// test - spatial sources and renderers should use it rather than
 // hand-checking the Lat/Lon pointers.
 func (l Listing) Coords() (lat, lon float64, ok bool) {
 	if l.Lat == nil || l.Lon == nil {

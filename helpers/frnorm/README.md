@@ -1,4 +1,4 @@
-# frnorm — French free-text normalizers
+# frnorm - French free-text normalizers
 
 Side-effect-free helpers for parsing the shapes that turn up everywhere in
 French free-form text: prices, dates, postcodes, accents, whitespace and
@@ -20,7 +20,7 @@ every consumer imports it.
   or a `time.Month`. Geocoding, INSEE lookup, currency conversion all
   belong elsewhere.
 - **FR conventions are first-class.** "1 234,56 €" parses; "1,234.56" is
-  garbage on purpose (the Anglo convention is rejected — see
+  garbage on purpose (the Anglo convention is rejected - see
   `ParseFRPriceToCentimes` doc).
 - **Accent folding preserves case.** `Étoile → Etoile`, `étoile → etoile`.
   Lower-casing is a separate concern that callers compose on top.
@@ -56,17 +56,17 @@ hhmm := frnorm.NormalizeHearingTime("14h30")
 See `go doc github.com/bpineau/gazetteer/helpers/frnorm` for the
 godoc-rendered surface. The exported helpers are:
 
-- `ParseFRPriceToCentimes(string) int64` — FR-formatted money → centimes
+- `ParseFRPriceToCentimes(string) int64` - FR-formatted money → centimes
 - `ExtractZipFromAddress(string) (zip string, ok bool)`
 - `ExtractZipCity(string) (zip, city string, ok bool)`
-- `FindZipIndex(string) (start, end int)` — low-level, returns the
+- `FindZipIndex(string) (start, end int)` - low-level, returns the
   `\d{5}` span (or -1, -1)
-- `FrenchMonth(string) (time.Month, bool)` — accepts "janvier", "janv.",
+- `FrenchMonth(string) (time.Month, bool)` - accepts "janvier", "janv.",
   "févr", "fev.", any common abbreviation
-- `StripAccents(string) string` — case-preserving Latin-1/A diacritic fold
-- `NormaliseSpace(string) string` — collapse NBSP, narrow NBSP, runs of
+- `StripAccents(string) string` - case-preserving Latin-1/A diacritic fold
+- `NormaliseSpace(string) string` - collapse NBSP, narrow NBSP, runs of
   whitespace; trim
-- `NormalizeHearingTime(string) string` — "14h30" / "14h" / "14H30 " → "14:30"
+- `NormalizeHearingTime(string) string` - "14h30" / "14h" / "14H30 " → "14:30"
 
 ## When to reach down a layer
 

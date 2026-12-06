@@ -1,5 +1,5 @@
 // Package bdnb is a gazetteer.Source that pulls a building's
-// characterisation from BDNB — the Base de Données Nationale des
+// characterisation from BDNB - the Base de Données Nationale des
 // Bâtiments published by CSTB.
 //
 // # Strategy
@@ -23,7 +23,7 @@
 //
 // # Rhythm & rate-limit
 //
-// Standard rhythm. 1 req/s on `api.bdnb.io` (per-host) — well under
+// Standard rhythm. 1 req/s on `api.bdnb.io` (per-host) - well under
 // the ~330 req/day budget allowed by the 10k/30d quota.
 package bdnb
 
@@ -80,7 +80,7 @@ func (s *flexString) UnmarshalJSON(b []byte) error {
 	case 'f':
 		*s = "false"
 	case '[':
-		// L8 — JSON array. We don't have any consumer that expects a list
+		// L8 - JSON array. We don't have any consumer that expects a list
 		// here (BDNB exposes flexString fields as scalar columns), but the
 		// API has been observed to occasionally return a 1-element array
 		// (e.g. `["A"]`) for `classe_bilan_dpe`. Unwrap to the first
@@ -99,7 +99,7 @@ func (s *flexString) UnmarshalJSON(b []byte) error {
 		}
 		*s = inner
 	case '{':
-		// Object — never observed in practice but defensible: store the
+		// Object - never observed in practice but defensible: store the
 		// compact JSON form as a fallback rather than crashing.
 		*s = flexString(strings.TrimSpace(string(b)))
 	default:
@@ -203,7 +203,7 @@ func ParseList(body []byte) ([]Row, error) {
 // row with the highest "completeness" (= more non-null business fields)
 // wins. Returns (-1, false) on an empty list.
 //
-// We never select "the last" or "an arbitrary" row — when several
+// We never select "the last" or "an arbitrary" row - when several
 // rows are returned (e.g. an `ilike` query returning multiple
 // buildings on the same street), we want a deterministic choice.
 func PickBest(rows []Row, wantBANID string) (int, bool) {
@@ -234,7 +234,7 @@ func PickBest(rows []Row, wantBANID string) (int, bool) {
 // PickBestByNumber tries to find the row whose libelle_adr starts with
 // `wantNum` followed by a non-digit. This is the post-filter applied
 // when an `ilike` query returned several rows on the same street and
-// the listing had a known street number — we want "9 RUE AUBERT", not
+// the listing had a known street number - we want "9 RUE AUBERT", not
 // "8 RUE AUBERT". Returns (-1, false) when no row matches; callers
 // then fall back to PickBest.
 //
@@ -336,7 +336,7 @@ func PickConfidence(matched bool, banExactHit bool, fiabilite string) string {
 
 // BuildResult renders a Row into the typed Result struct (excluding the
 // Confidence / SampleSize / Skipped / Evidence fields, which are set by
-// the caller). Pure function — exposed so callers that drive their own
+// the caller). Pure function - exposed so callers that drive their own
 // HTTP transport (e.g. a quota-tripped fetcher) can reuse the same
 // row→Result projection without invoking Source.Query.
 func BuildResult(r Row) *Result {

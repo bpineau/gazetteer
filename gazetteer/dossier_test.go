@@ -162,7 +162,7 @@ func TestDossier_JSONRoundtrip(t *testing.T) {
 
 func TestDossier_JSONRoundtrip_UnknownNamePreservesEnvelope(t *testing.T) {
 	// A Dossier with an unregistered source name should unmarshal cleanly
-	// but leave Data == nil (the raw bytes are dropped — registry-less
+	// but leave Data == nil (the raw bytes are dropped - registry-less
 	// unmarshal is best-effort).
 	js := `{"results":{"unknown_source":{"name":"unknown_source","version":1,"status":"ok","data":{"x":1}}}}`
 	var d Dossier
@@ -186,7 +186,7 @@ func TestDossier_JSONRoundtrip_UnknownNamePreservesEnvelope(t *testing.T) {
 // that a payload whose registered factory can't parse the bytes
 // (schema drift, wire-format corruption) surfaces as an UnmarshalJSON
 // error rather than silently leaving Data == nil. This is the case
-// the caller MUST see — a registered source with a typed Result whose
+// the caller MUST see - a registered source with a typed Result whose
 // shape no longer matches the wire payload is a class-B silent leak
 // otherwise.
 func TestDossier_JSONRoundtrip_RegisteredNameJSONErrorSurfaces(t *testing.T) {

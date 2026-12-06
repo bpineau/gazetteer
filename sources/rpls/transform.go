@@ -28,7 +28,7 @@ const rawURL = "https://www.data.gouv.fr/api/1/datasets/r/b0d30277-3a14-4673-a98
 const metaSource = `data.gouv.fr "Taux de logements sociaux dans les Communes" (r/b0d30277, vintage 2024)`
 
 // metaNote documents the field semantics in the rebuilt artifact.
-const metaNote = "SRU rate (loi SRU article 55) — share of logements locatifs sociaux over résidences principales; computation excludes intermediate LLS. A commune reporting 0% commonly means it is below SRU obligation thresholds."
+const metaNote = "SRU rate (loi SRU article 55) - share of logements locatifs sociaux over résidences principales; computation excludes intermediate LLS. A commune reporting 0% commonly means it is below SRU obligation thresholds."
 
 // dataYear is the SRU vintage of the upstream resource. The CSV does not
 // carry it inline; keep it in sync with the resource above.

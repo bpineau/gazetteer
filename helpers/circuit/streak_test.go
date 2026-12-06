@@ -72,7 +72,7 @@ func TestContentStreakBreaker_SignalBearing_ResetsStreak(t *testing.T) {
 	if got := b.ConsecutiveEmpty(); got != 0 {
 		t.Fatalf("ConsecutiveEmpty after signal = %d want 0", got)
 	}
-	// Two more empties should not trip — streak restarted from zero.
+	// Two more empties should not trip - streak restarted from zero.
 	b.Observe(nil, v)
 	b.Observe(nil, v)
 	if flag.Load() {
@@ -105,7 +105,7 @@ func TestContentStreakBreaker_NilValidator_FallbackToLen(t *testing.T) {
 }
 
 // TestContentStreakBreaker_NilReceiver_NoOp pins that a nil breaker is a
-// safe sink — callers that haven't wired a breaker yet can still call
+// safe sink - callers that haven't wired a breaker yet can still call
 // Observe / Tripped / ConsecutiveEmpty without panicking.
 func TestContentStreakBreaker_NilReceiver_NoOp(t *testing.T) {
 	var b *ContentStreakBreaker
@@ -133,7 +133,7 @@ func TestContentStreakBreaker_NilFlag_NoOp(t *testing.T) {
 }
 
 // TestContentStreakBreaker_NonPositiveThreshold_NoOp pins that a
-// non-positive threshold disables the counter — useful for "wire the
+// non-positive threshold disables the counter - useful for "wire the
 // shape, defer the policy" wiring sites.
 func TestContentStreakBreaker_NonPositiveThreshold_NoOp(t *testing.T) {
 	ResetCircuitStateRegistryForTest()
@@ -150,7 +150,7 @@ func TestContentStreakBreaker_NonPositiveThreshold_NoOp(t *testing.T) {
 }
 
 // TestContentStreakBreaker_TripOnceOnly pins that crossing the threshold
-// multiple times in a row only records ONE trip count — the metrics
+// multiple times in a row only records ONE trip count - the metrics
 // counter is monotonic per false→true transition, not per Observe.
 func TestContentStreakBreaker_TripOnceOnly(t *testing.T) {
 	ResetCircuitStateRegistryForTest()
@@ -174,7 +174,7 @@ func TestContentStreakBreaker_TripOnceOnly(t *testing.T) {
 }
 
 // TestContentStreakBreaker_RegistersInStateSnapshot pins that the flag
-// shows up in SnapshotCircuitStates — the gauge counterpart to the
+// shows up in SnapshotCircuitStates - the gauge counterpart to the
 // monotonic trip counter, shared with TransportCircuit / HTTPFetcher.
 func TestContentStreakBreaker_RegistersInStateSnapshot(t *testing.T) {
 	ResetCircuitStateRegistryForTest()
@@ -199,7 +199,7 @@ func TestContentStreakBreaker_RegistersInStateSnapshot(t *testing.T) {
 }
 
 // TestContentStreakBreaker_ObserveSignal pins the low-level entry point
-// that bypasses the validator — callers with parser-sentinel info pass
+// that bypasses the validator - callers with parser-sentinel info pass
 // the signal-bearing classification directly.
 func TestContentStreakBreaker_ObserveSignal(t *testing.T) {
 	ResetCircuitStateRegistryForTest()

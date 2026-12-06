@@ -8,23 +8,23 @@ package dvf
 // in an extra geographic post-filter around the auction's geocoded
 // (lat, lon):
 //
-//  1. address_radius — primary INSEE, then keep mutations within a
+//  1. address_radius - primary INSEE, then keep mutations within a
 //     DVFAddressRadiusMeters disk around (auction.lat, auction.lon).
 //     SkipOn'd to commune when (lat, lon) is missing OR fewer than
 //     MinSampleSizeAddressRadius mutations survive the radius cut.
 //     The radius is clipped to the primary commune's cadastral
-//     sections — cross-border sales (auction near an INSEE boundary)
+//     sections - cross-border sales (auction near an INSEE boundary)
 //     are NOT fetched.
-//  2. commune       — the auction's resolved INSEE.
-//  3. neighborhood  — communes within 5 km of the primary
+//  2. commune       - the auction's resolved INSEE.
+//  3. neighborhood  - communes within 5 km of the primary
 //     (gazetteer.communes.Neighbors).
-//  4. department    — every commune sharing the primary's department.
+//  4. department    - every commune sharing the primary's department.
 //
 // We do NOT model "primary endpoint vs. backup endpoint" tiers here:
 // DVF has a single API (dvf-api.data.gouv.fr) and HTTP-level retries
 // already live inside httpx.Client. The ladder captures the GEOGRAPHIC
 // fallback that was previously a `for i, communesINSEE := range levels`
-// loop in Enrich — same behavior, declarative shape, structured logs.
+// loop in Enrich - same behavior, declarative shape, structured logs.
 
 import (
 	"context"
@@ -42,19 +42,19 @@ type tierContext struct {
 	window Window // the date range the cohort is drawn from (AsOf - CutoffYears .. AsOf)
 
 	// Auction-level inputs the address_radius tier needs:
-	// auctionLat/auctionLon are the post-filter anchor — when either is
+	// auctionLat/auctionLon are the post-filter anchor - when either is
 	// nil the radius tier returns sample=0 so SkipOn falls through to
 	// commune.
 	auctionLat *float64
 	auctionLon *float64
 
 	// memo dedupes the upstream fetches shared by the geographic
-	// superset tiers — see queryMemo. One per Query.
+	// superset tiers - see queryMemo. One per Query.
 	memo *queryMemo
 
 	// Filled in by the winning tier so the caller can shape Evidence
 	// + p25/p75 quartiles without re-running the fan-out. Each Try
-	// overwrites them; only the last (winning) write matters —
+	// overwrites them; only the last (winning) write matters -
 	// tierContext is already shared by pointer.
 	totalRaw        int
 	sectionsQueried int
@@ -67,7 +67,7 @@ type tierContext struct {
 //
 // The ladder is rebuilt for every Query call because each tier closes
 // over per-call state (target type_local, date window, INSEE list,
-// scratch counters for methodParams). The cost is negligible — four
+// scratch counters for methodParams). The cost is negligible - four
 // struct allocations.
 func (s *Source) buildLadder(insee string, tc *tierContext) []fallback.Tier {
 	// SkipOn for the commune / neighborhood rungs: zoom out when the
@@ -87,27 +87,27 @@ func (s *Source) buildLadder(insee string, tc *tierContext) []fallback.Tier {
 	return []fallback.Tier{
 		{
 			Name:        "address_radius",
-			Description: "DVF Etalab — primary INSEE fan-out, post-filtered to a 500 m disk around (auction.lat, auction.lon)",
+			Description: "DVF Etalab - primary INSEE fan-out, post-filtered to a 500 m disk around (auction.lat, auction.lon)",
 			Try:         s.makeTryAddressRadius(primary, tc),
 			SkipOn:      belowMinRadius,
 		},
 		{
 			Name:        "commune",
-			Description: "DVF Etalab — primary INSEE only",
+			Description: "DVF Etalab - primary INSEE only",
 			Try:         s.makeTryLevel(primary, tc, "commune"),
 			SkipOn:      belowMin,
 		},
 		{
 			Name:        "neighborhood",
-			Description: "DVF Etalab — communes within 5 km of primary",
+			Description: "DVF Etalab - communes within 5 km of primary",
 			Try:         s.makeTryLevel(neighbors, tc, "neighborhood"),
 			SkipOn:      belowMin,
 		},
 		{
 			Name:        "department",
-			Description: "DVF Etalab — every commune in primary's department",
+			Description: "DVF Etalab - every commune in primary's department",
 			Try:         s.makeTryLevel(department, tc, "department"),
-			// Last rung — accept any non-error result, even sub-min /
+			// Last rung - accept any non-error result, even sub-min /
 			// zero-sample, so the enricher returns a low-confidence
 			// payload rather than a hard error. PickConfidence will
 			// downgrade to "low" for callers.
@@ -130,9 +130,9 @@ func (s *Source) makeTryLevel(communesINSEE []string, tc *tierContext, levelName
 		filtered := FilterMutations(muts, tc.target, tc.window)
 
 		// Persist the scratch counters so Query's Evidence reflects
-		// the WINNING tier's fan-out — not the cumulative effort across
-		// every tier. (Each tier overwrites; only the last write — the
-		// winner — matters.)
+		// the WINNING tier's fan-out - not the cumulative effort across
+		// every tier. (Each tier overwrites; only the last write - the
+		// winner - matters.)
 		tc.totalRaw = raw
 		tc.sectionsQueried = secCount
 		tc.communesQueried = communesINSEE
@@ -159,7 +159,7 @@ func (s *Source) makeTryLevel(communesINSEE []string, tc *tierContext, levelName
 //     "address_radius" and no error so SkipOn fires cleanly and the
 //     ladder falls through to the commune tier.
 //   - Otherwise fetches the mutations of the primary commune's sections
-//     that fall near the point (cf. fetchAddressRadiusMutations — a
+//     that fall near the point (cf. fetchAddressRadiusMutations - a
 //     bounding-box prefilter), then post-filters by HaversineKm ≤
 //     DVFAddressRadiusMeters / 1000.
 //   - When the tier wins (i.e. clears MinSampleSizeAddressRadius),
@@ -168,8 +168,8 @@ func (s *Source) makeTryLevel(communesINSEE []string, tc *tierContext, levelName
 //     divergence in the logs without re-fetching.
 //
 // The comparison p50 is computed from the SAME (prefiltered-section)
-// mutation pool the radius post-filter operates on — a superset of the
-// disk, not the whole commune — so it needs no extra API fan-out.
+// mutation pool the radius post-filter operates on - a superset of the
+// disk, not the whole commune - so it needs no extra API fan-out.
 func (s *Source) makeTryAddressRadius(communesINSEE []string, tc *tierContext) func(ctx context.Context, in fallback.Input) (fallback.Output, error) {
 	return func(ctx context.Context, _ fallback.Input) (fallback.Output, error) {
 		if err := ctx.Err(); err != nil {

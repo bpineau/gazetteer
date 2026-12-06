@@ -3,7 +3,7 @@ package appraisal
 import "github.com/bpineau/gazetteer/gazetteer"
 
 // PriceSourceNames returns the names of every registered source whose
-// typed Result implements PriceEstimator — the contributors PricePerM2
+// typed Result implements PriceEstimator - the contributors PricePerM2
 // will consider. Derived from the gazetteer payload registry, so it
 // includes out-of-tree plugins whose packages have been imported (a
 // source only registers when its package init runs).
@@ -15,14 +15,14 @@ func PriceSourceNames() []string {
 }
 
 // RentSourceNames returns the names of every registered source whose
-// typed Result implements RentEstimator — the contributors RentValue
+// typed Result implements RentEstimator - the contributors RentValue
 // will consider. Same registry-derived semantics as PriceSourceNames.
 func RentSourceNames() []string {
 	return sourceNamesImplementing[RentEstimator]()
 }
 
 // HazardSourceNames returns the names of every registered source whose
-// typed Result implements HazardReporter — the contributors
+// typed Result implements HazardReporter - the contributors
 // HazardProfile will consider. Same registry-derived semantics as
 // PriceSourceNames.
 func HazardSourceNames() []string {

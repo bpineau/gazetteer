@@ -1,4 +1,4 @@
-// Package httpx — error types.
+// Package httpx - error types.
 //
 // Three categories cover the failure modes a caller cares about:
 //   - ErrHTTP        : the server answered, but with a non-2xx status (4xx or 5xx).

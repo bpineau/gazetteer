@@ -24,7 +24,7 @@ const rawName = "cartofriches_friches.raw.csv"
 const rawURL = "https://www.data.gouv.fr/fr/datasets/r/74feb3ed-5f9f-4ef8-8fab-b0128d569a99"
 
 // metaSource is the provenance string recorded in the rebuilt artifact.
-const metaSource = "data.gouv.fr / Cerema — Cartofriches (sites de friches référencés)"
+const metaSource = "data.gouv.fr / Cerema - Cartofriches (sites de friches référencés)"
 
 // metaNote describes the aggregation in the rebuilt artifact.
 const metaNote = "Aggregate per commune: count of referenced wasteland / brownfield sites, breakdown by type + status, total unite_fonciere surface (m²)."

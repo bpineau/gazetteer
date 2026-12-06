@@ -9,7 +9,7 @@ import (
 )
 
 // BaseURL is the BDNB PostgREST endpoint root. Variable (not const)
-// so tests can swap it with httptest.NewServer.URL — same pattern as
+// so tests can swap it with httptest.NewServer.URL - same pattern as
 // the other HTTP-backed Sources.
 var BaseURL = "https://api.bdnb.io/v1/bdnb/donnees/batiment_groupe_complet"
 
@@ -22,7 +22,7 @@ const DefaultLimit = 20
 
 // SelectFields is the canonical comma-separated list of columns the
 // Source requests via PostgREST's `select=`. Trims the response from
-// 100+ columns down to ~30 fields the parser actually consumes —
+// 100+ columns down to ~30 fields the parser actually consumes -
 // keeping payload size predictable + saving bandwidth.
 //
 // Order matches Row groupings (identity, building, DPE, risks,
@@ -109,7 +109,7 @@ const (
 var ErrInsufficientFilter = errors.New("bdnb: insufficient filter inputs")
 
 // URLForBANID builds the URL filtering by INSEE (indexed) +
-// `cle_interop_adr_principale_ban` exact match. INSEE is required —
+// `cle_interop_adr_principale_ban` exact match. INSEE is required -
 // without it the PostgREST query times out (we observed HTTP 500
 // 57014 on the live API).
 func URLForBANID(insee, banID string) (string, error) {
@@ -129,7 +129,7 @@ func URLForBANID(insee, banID string) (string, error) {
 // URLForAddress builds the URL filtering by INSEE (indexed) + a
 // case-insensitive ILIKE pattern on `libelle_adr_principale_ban`. The
 // `pattern` is wrapped with `*` wildcards on both sides if it does not
-// already contain one — PostgREST converts `*` to `%`.
+// already contain one - PostgREST converts `*` to `%`.
 //
 // INSEE is required for the same reason as URLForBANID.
 func URLForAddress(insee, pattern string) (string, error) {
@@ -151,7 +151,7 @@ func URLForAddress(insee, pattern string) (string, error) {
 
 // AddressParts is the structured output of ParseAddress: street number
 // (if any) + the most discriminating words of the street name. Used by
-// the Source to (a) build the ilike pattern (street name only —
+// the Source to (a) build the ilike pattern (street name only -
 // dropping the number lets the ilike match BDNB rows that have a
 // different street-type label) and (b) post-filter the BDNB rows by
 // matching number when the listing had one.
@@ -209,7 +209,7 @@ var rangeOrphanTokens = map[string]bool{
 // FRONT of StreetTokens (the orphans always sit immediately after the
 // number) and stop at the first non-orphan. Bare connectors that
 // happen to appear mid-name ("Schley et Saint-François", "Brieuse et
-// de la Forêt") are NOT touched — those are genuinely ambiguous and
+// de la Forêt") are NOT touched - those are genuinely ambiguous and
 // fraddr can't disambiguate without a smarter parser.
 func IlikePatternFor(parts AddressParts) string {
 	toks := parts.StreetTokens

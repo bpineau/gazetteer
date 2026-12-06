@@ -236,7 +236,7 @@ func (idx *Index[T]) ResolveWhere(lat, lon float64, keep func(T) bool) (T, bool)
 }
 
 // Nearest returns the payload of the feature whose BOUNDARY is closest to
-// (lat, lon), that distance in metres, and ok=true — considering only features
+// (lat, lon), that distance in metres, and ok=true - considering only features
 // whose boundary is within maxMeters. ok is false when none qualifies.
 //
 // Distance is to the nearest boundary EDGE, via
@@ -250,11 +250,11 @@ func (idx *Index[T]) ResolveWhere(lat, lon float64, keep func(T) bool) (T, bool)
 //
 // Note what the distance does NOT say: a point deep INSIDE a feature is far
 // from its boundary, exactly like a point far outside. Callers that must tell
-// the two apart test Resolve (or geopoly.Covers) first — which is what qpv and
+// the two apart test Resolve (or geopoly.Covers) first - which is what qpv and
 // sensible do.
 //
 // Features whose bounding box, expanded by maxMeters, does not contain the
-// point are rejected without touching their geometry — in the common
+// point are rejected without touching their geometry - in the common
 // "point is far from every feature" case this skips >99 % of the distance
 // computations.
 func (idx *Index[T]) Nearest(lat, lon, maxMeters float64) (T, float64, bool) {

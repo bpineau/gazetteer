@@ -27,7 +27,7 @@ func TestFoldArrondissement(t *testing.T) {
 		{"", ""},
 		{"7510", "7510"},     // 4-digit, untouched
 		{"751011", "751011"}, // 6-digit, untouched
-		// 752xx (Paris postcode prefix but NOT arrondissement INSEE) — untouched
+		// 752xx (Paris postcode prefix but NOT arrondissement INSEE) - untouched
 		{"75200", "75200"},
 	}
 	for _, c := range cases {

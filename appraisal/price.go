@@ -16,7 +16,7 @@ type PriceEstimator interface {
 // PriceEstimate is one source's contribution to the consolidated
 // price-per-m² synthesis.
 type PriceEstimate struct {
-	// EurPerM2Cents is the price-per-m² in centimes (÷100 for €/m²) — the
+	// EurPerM2Cents is the price-per-m² in centimes (÷100 for €/m²) - the
 	// integer-cents convention shared with appraisal.RentEstimate.
 	EurPerM2Cents int64
 	Confidence    Confidence
@@ -38,12 +38,12 @@ type PriceEstimate struct {
 const DatasetDVF = "dvf"
 
 // EURPerM2 returns the estimate in euros per m² (the cents field ÷ 100)
-// — for callers that render or compare without caring about the
+// - for callers that render or compare without caring about the
 // integer-cents convention.
 func (e PriceEstimate) EURPerM2() float64 { return float64(e.EurPerM2Cents) / 100 }
 
 // PriceOptions configures PricePerM2's synthesis logic. Zero-valued
-// fields fall back to library defaults — pass an empty value to opt into
+// fields fall back to library defaults - pass an empty value to opt into
 // every default.
 type PriceOptions struct {
 	// Weights overrides per-source weights. When a name is in this map

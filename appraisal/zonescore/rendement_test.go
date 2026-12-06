@@ -61,7 +61,7 @@ func rendementAxis(t *testing.T, d gazetteer.Dossier) Axis {
 // TestScoreRendement_CappedByEncadrement pins that the heaviest axis scores
 // the rent that may LEGALLY be charged, not the market blend. Scoring the raw
 // blend rewarded a yield the landlord cannot collect, in exactly the zones
-// where the gap is widest — and overbidding on such a yield is what the score
+// where the gap is widest - and overbidding on such a yield is what the score
 // exists to prevent.
 func TestScoreRendement_CappedByEncadrement(t *testing.T) {
 	t.Parallel()

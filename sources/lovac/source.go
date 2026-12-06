@@ -64,13 +64,13 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 // Query implements gazetteer.Source. Pipeline:
 //
 //  1. Require Listing.INSEE (5-digit). Without it the Source emits
-//     gazetteer.ErrInsufficientInputs — the wrapper is responsible
+//     gazetteer.ErrInsufficientInputs - the wrapper is responsible
 //     for resolving INSEE from (zip, city).
 //  2. Look up the commune in the embedded LOVAC index.
 //  3. Return (*Result, nil). Missing communes (secret statistique)
 //     surface as IsEmpty().
 //
-// Property type is irrelevant for this source — the vacance rate
+// Property type is irrelevant for this source - the vacance rate
 // applies to the whole commune.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	insee := strings.TrimSpace(l.INSEE)
@@ -110,7 +110,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

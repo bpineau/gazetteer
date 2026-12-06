@@ -51,8 +51,8 @@ type Result struct {
 	PriceMedianEURM2 float64 `json:"price_median_eur_m2"`
 	PriceP25EURM2    float64 `json:"price_p25_eur_m2"`
 	PriceP75EURM2    float64 `json:"price_p75_eur_m2"`
-	// PriceMedianSmallEURM2 is the median €/m² restricted to 18–55 m²
-	// (the figure to pair with a T1–T2 rent). Zero when n_small == 0.
+	// PriceMedianSmallEURM2 is the median €/m² restricted to 18-55 m²
+	// (the figure to pair with a T1-T2 rent). Zero when n_small == 0.
 	PriceMedianSmallEURM2 float64 `json:"price_median_small_eur_m2"`
 	// N / NSmall are sample sizes (reliability).
 	N      int    `json:"n"`
@@ -103,7 +103,7 @@ const (
 //
 // Confidence tracks the sample size and dispersion: a large, tight commune
 // (N≥50, P75/P25<2) is High; a solid one (N≥15) Medium; a thin or bimodal
-// market Low. An empty aggregate returns a zero-value Low estimate — callers
+// market Low. An empty aggregate returns a zero-value Low estimate - callers
 // gate on IsEmpty first.
 func (r *Result) PriceEstimate() appraisal.PriceEstimate {
 	if r == nil {

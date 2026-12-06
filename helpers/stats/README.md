@@ -1,4 +1,4 @@
-# stats — shared numeric conventions
+# stats - shared numeric conventions
 
 The small numeric utilities shared across source transforms, the
 appraisal synthesis kernel and the overview join: median, percentile,

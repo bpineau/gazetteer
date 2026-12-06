@@ -24,12 +24,12 @@ the seven types below covers ~95 % of day-to-day use.
 The `Dossier` of typed `Result`s is the product. An **optional** convenience
 layer sits on top: `appraisal.PricePerM2`, `appraisal.RentValue` and
 `appraisal.HazardProfile` run secondary synthesis over the Dossier, and
-`appraisal/zonescore` folds it into a 0–100 score (`Compute` / `Compare`,
+`appraisal/zonescore` folds it into a 0-100 score (`Compute` / `Compare`,
 surfaced via the CLI `appraise` / `compare`). Skip it if you just want the data.
 
 ## Types
 
-### `Listing` — the universal input
+### `Listing` - the universal input
 
 ```go
 type Listing struct {
@@ -54,7 +54,7 @@ present and returns `gazetteer.ErrInsufficientInputs` if not.
 gate per-Source eligibility (DVF skips parking lots; residential-only
 Sources skip commercial; etc.).
 
-### `Source` — a named, versioned data origin
+### `Source` - a named, versioned data origin
 
 ```go
 type Source interface {
@@ -71,9 +71,9 @@ type Source interface {
 - `Query` returns a typed payload; the framework wraps the (payload,
   error) pair into a `Result`.
 
-A Source MAY implement optional interfaces — see [plugins.md](plugins.md).
+A Source MAY implement optional interfaces - see [plugins.md](plugins.md).
 
-### `Result` — the framework envelope
+### `Result` - the framework envelope
 
 ```go
 type Result struct {
@@ -89,7 +89,7 @@ type Result struct {
 ```
 
 `Status` classifies the outcome (see below). `ElapsedMS` records how long
-each Source's Query took (success or failure alike) — the signal behind
+each Source's Query took (success or failure alike) - the signal behind
 `Builder.WithPerSourceTimeout`, which bounds any single Source so a slow
 one cannot drag the whole Dossier. A factory-built Client sets it to
 `factory.DefaultPerSourceTimeout` (45 s); a hand-built Builder leaves it
@@ -97,7 +97,7 @@ disabled unless you call the method (see its godoc).
 `Data` is a pointer to a
 package-defined typed struct (`*dvf.Result`, `*osm.Result`, …).
 `Evidence`, when populated, captures input fingerprint, ladder tier
-used, resolver provenance — anything that helps a downstream consumer
+used, resolver provenance - anything that helps a downstream consumer
 reproduce the answer.
 
 JSON round-trip caveats: `Data` is restored typed (via the registered
@@ -106,7 +106,7 @@ factory); `Evidence` is marshaled but restored as raw
 round-trips as its message string, so gate retry logic on `Status`,
 which survives, not on `errors.Is` chains.
 
-### `Status` — outcome taxonomy
+### `Status` - outcome taxonomy
 
 | Status              | Meaning                                       |
 |---------------------|-----------------------------------------------|
@@ -115,7 +115,7 @@ which survives, not on `errors.Is` chains.
 | `skipped_prereq`    | inputs missing or property type unsupported   |
 | `failed_transient`  | network / 5xx / generic error                 |
 | `failed_antibot`    | anti-bot interstitial detected                |
-| `failed_outdated`   | parser cannot read the response — operator fix|
+| `failed_outdated`   | parser cannot read the response - operator fix|
 | `failed_permanent`  | upstream broken in a way the source can't fix |
 
 The Client translates each Source error to one of these via the sentinel
@@ -123,7 +123,7 @@ table in `gazetteer/errors.go`. A Source that panics is recovered by the
 Client into `failed_permanent` (a retry would only reproduce the bug);
 the other Sources complete normally.
 
-### `Dossier` — the aggregated output
+### `Dossier` - the aggregated output
 
 ```go
 type Dossier struct {
@@ -168,7 +168,7 @@ dossier := client.Collect(ctx, listing)
 `Collect` runs every Source in parallel (bounded by
 `WithMaxConcurrency` if set). Per-Source errors land on the `Result`
 envelope; `Collect` itself never returns an error.
-`Client.SourceNames()` enumerates what this Client will run — use it to
+`Client.SourceNames()` enumerates what this Client will run - use it to
 validate `CollectSome` subsets or compute "all but X" lists (contrast
 with `gazetteer.RegisteredNames()`, the process-wide payload registry).
 
@@ -186,7 +186,7 @@ client, _ := b.Without("bdnb").Build()
 // factory shortcut for the same deny-list:
 client, _ = factory.NewDefaultWith(ctx, factory.Options{Exclude: []string{"bdnb"}})
 
-// On the Client: collect only a named subset for one call — e.g. the cheap
+// On the Client: collect only a named subset for one call - e.g. the cheap
 // embedded Sources first, before paying for the slow live APIs.
 fast := client.CollectSome(ctx, listing, "dvfagg", "carteloyers", "delinquance")
 ```
@@ -240,7 +240,7 @@ Client.Collect(ctx, listing)
 
 - `Collect` propagates the configured HTTP client and logger via the
   context-key helpers (`gazetteer.WithHTTPClient`, `WithLogger`).
-- Sources read these via the `*From(ctx)` helpers — see
+- Sources read these via the `*From(ctx)` helpers - see
   `gazetteer/context.go`.
 - A Source MAY override the HTTP client per-instance via its own
   `Options.HTTPClient` field.

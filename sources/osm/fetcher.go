@@ -28,7 +28,7 @@ type OverpassFetcher interface {
 // Concurrency-safe : the underlying httpx.Client carries its own
 // per-host limiter. When the primary endpoint returns a non-2xx
 // response, Query tries each fallback in order and returns the first
-// success — making catalog refresh resilient to individual mirror
+// success - making catalog refresh resilient to individual mirror
 // outages.
 //
 // Observability: each per-mirror failure inside the fallback loop is
@@ -54,7 +54,7 @@ type HTTPOverpassFetcher struct {
 	// consecutive failures is skipped (a hung mirror must not tax every
 	// one of the ~96 refresh sub-queries with a full attempt timeout),
 	// but every mirrorProbeEvery-th skip lets a probe through so a
-	// recovered mirror rejoins — long-lived fetchers (the live Source's
+	// recovered mirror rejoins - long-lived fetchers (the live Source's
 	// fallback path) must not blacklist a mirror forever.
 	mu      sync.Mutex
 	streaks map[string]int
@@ -62,7 +62,7 @@ type HTTPOverpassFetcher struct {
 }
 
 // NewHTTPOverpassFetcher returns a fetcher bound to c. `endpoint` may
-// be empty — it then falls back to the package-level OverpassEndpoint.
+// be empty - it then falls back to the package-level OverpassEndpoint.
 // The package-level OverpassFallbackEndpoints list is used automatically.
 // The logger defaults to slog.Default(); callers wanting per-test
 // capture call SetLogger, which is safe to use while a Query is in
@@ -156,7 +156,7 @@ func (f *HTTPOverpassFetcher) log() *slog.Logger {
 // raw response bytes. Times out per the caller-supplied context ; the
 // Overpass server itself caps individual queries at OverpassTimeoutSeconds.
 //
-// The interpreter expects the QL string under the `data` form-field —
+// The interpreter expects the QL string under the `data` form-field -
 // not as a JSON body, not as a raw body. We post `application/x-www-form-urlencoded`
 // with `data=<urlencoded QL>` so the request matches the protocol the
 // public mirrors all serve.
@@ -223,7 +223,7 @@ func (f *HTTPOverpassFetcher) Query(ctx context.Context, ql string) ([]byte, err
 		)
 		lastErr = err
 	}
-	// All mirrors down — escalate so the operator sees a single ERROR
+	// All mirrors down - escalate so the operator sees a single ERROR
 	// instead of N anonymous warns. The error itself is still propagated
 	// upstream so the caller (catalog refresh) aborts.
 	logger.Error("osm.all_mirrors_failed",
@@ -309,7 +309,7 @@ func (f *HTTPOverpassFetcher) queryOne(ctx context.Context, endpoint, ql string)
 //     beats no result for an isolated mirror hiccup).
 //   - A per-dept HTTP 200 with zero parsed stations is logged at warn
 //     level via `osm.mirror_returned_empty`. The mirror sometimes returns
-//     `[]` silently instead of an error when overloaded — without this
+//     `[]` silently instead of an error when overloaded - without this
 //     guard the refresh would happily declare success while writing an
 //     empty catalog to disk.
 //   - After the loop, the merged station count is validated against
@@ -370,7 +370,7 @@ func RefreshCatalogFromOverpassByDepts(ctx context.Context, fetcher OverpassFetc
 			continue
 		}
 		if len(stations) == 0 {
-			// 200 OK with `[]` — symptom of an overloaded mirror that
+			// 200 OK with `[]` - symptom of an overloaded mirror that
 			// silently serves an empty response instead of returning a
 			// 429 / 504. Track separately from `failed` so the
 			// post-loop threshold check can distinguish "mirror dead"
@@ -383,7 +383,7 @@ func RefreshCatalogFromOverpassByDepts(ctx context.Context, fetcher OverpassFetc
 			continue
 		}
 		// Companion query: routes + stop_areas so we can populate
-		// Station.Lines. Failures here are warned-and-continued — we
+		// Station.Lines. Failures here are warned-and-continued - we
 		// still want the stations even when the lines lookup hiccups
 		// (better "Lourmel" than nothing).
 		var routes []Route

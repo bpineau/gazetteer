@@ -3,11 +3,11 @@
 // programmes run by the ANCT (Agence Nationale de la Cohésion des
 // Territoires):
 //
-//   - Action Cœur de Ville (ACV) — 245 medium-sized cities with State
+//   - Action Cœur de Ville (ACV) - 245 medium-sized cities with State
 //     support for downtown revitalisation.
-//   - Petites Villes de Demain (PVD) — ~1 600 small communes (< 20 000
+//   - Petites Villes de Demain (PVD) - ~1 600 small communes (< 20 000
 //     hab) with central functions, supported on the same model.
-//   - Opération de Revitalisation de Territoire (ORT) — the legal
+//   - Opération de Revitalisation de Territoire (ORT) - the legal
 //     wrapper enabling several derogations, notably the Denormandie
 //     tax device on renovated rentals.
 //
@@ -24,7 +24,7 @@
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := anct.NewSource(anct.Options{})

@@ -13,20 +13,20 @@ func TestDeptFromZip(t *testing.T) {
 		zip  string
 		want string
 	}{
-		// Métropolitain — 2-digit dept.
+		// Métropolitain - 2-digit dept.
 		{"paris_11", "75011", "75"},
 		{"paris_centre", "75001", "75"},
 		{"vannes", "56000", "56"},
 		{"yvelines", "78210", "78"},
 		{"gironde", "33000", "33"},
 
-		// Corsica — 20XXX splits between 2A and 2B.
+		// Corsica - 20XXX splits between 2A and 2B.
 		{"ajaccio_20000", "20000", "2A"},
 		{"sartene_20100", "20100", "2A"},
 		{"bastia_20200", "20200", "2B"},
 		{"biguglia_20620", "20620", "2B"},
 
-		// DOM-TOM — 3-digit dept.
+		// DOM-TOM - 3-digit dept.
 		{"guadeloupe", "97100", "971"},
 		{"martinique", "97200", "972"},
 		{"guyane", "97300", "973"},
@@ -93,7 +93,7 @@ func TestZipsShareDepartment_CollectivitesAndMalformed(t *testing.T) {
 	}
 	for _, c := range cases {
 		if got := ZipsShareDepartment(c.a, c.b); got != c.want {
-			t.Errorf("ZipsShareDepartment(%q, %q) = %v, want %v — %s", c.a, c.b, got, c.want, c.why)
+			t.Errorf("ZipsShareDepartment(%q, %q) = %v, want %v - %s", c.a, c.b, got, c.want, c.why)
 		}
 	}
 }

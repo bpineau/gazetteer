@@ -15,11 +15,11 @@ import (
 // a building is not always one blob: a feature with two wings used to be
 // tested for containment on the FIRST wing's centroid and then credited with
 // BOTH wings' area. Whether a wing outside the parcel counted therefore
-// depended on the order the wings appear in the GeoJSON — same geometry,
+// depended on the order the wings appear in the GeoJSON - same geometry,
 // different BatiM2.
 type BatiPolygon struct {
 	// Geometry is the typed building footprint. Always at least one
-	// polygon — empty geometries are dropped at cache-load time.
+	// polygon - empty geometries are dropped at cache-load time.
 	Geometry geopoly.MultiPolygon
 
 	// Parts carries one entry per member polygon of Geometry, in the same
@@ -31,7 +31,7 @@ type BatiPolygon struct {
 // inside it, and its own planar area.
 type BatiPart struct {
 	// Inside is a point GUARANTEED to lie within this part (via
-	// geopoly.Polygon.RepresentativePoint, not its centroid — an L-shaped
+	// geopoly.Polygon.RepresentativePoint, not its centroid - an L-shaped
 	// footprint sits around its centroid, not on it).
 	Inside geopoly.Point
 
@@ -49,7 +49,7 @@ func (b BatiPolygon) AreaM2() float64 {
 }
 
 // AreaInM2 is the planar area of the parts that lie inside parcel, in m².
-// Zero when no part does — which is how the caller tells a building on this
+// Zero when no part does - which is how the caller tells a building on this
 // parcel from one merely nearby in the commune dump.
 func (b BatiPolygon) AreaInM2(parcel geopoly.MultiPolygon) float64 {
 	var total float64
@@ -62,7 +62,7 @@ func (b BatiPolygon) AreaInM2(parcel geopoly.MultiPolygon) float64 {
 }
 
 // BatiCache is the contract for the per-INSEE building polygon cache.
-// Implementations MUST be safe for concurrent use — a single gazetteer
+// Implementations MUST be safe for concurrent use - a single gazetteer
 // process can run several Query calls in parallel that may hit the
 // same INSEE.
 //

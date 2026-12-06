@@ -19,7 +19,7 @@ import (
 // address for binding decisions.
 //
 // Returns (cap, true) for every commune the embedded encadrement artifacts
-// cover (Paris 75101–75120, Lyon and Villeurbanne 69381–69389 and 69266, the
+// cover (Paris 75101-75120, Lyon and Villeurbanne 69381-69389 and 69266, the
 // two Seine-Saint-Denis EPT perimeters Plaine Commune and Est Ensemble) while
 // their grille is in force on day (encadrement.RegulationOn). Returns
 // (0, false) for all other communes, including the decreed rent-cap

@@ -1,7 +1,7 @@
-# antibot — Cloudflare / DataDome / Captcha interstitial detection
+# antibot - Cloudflare / DataDome / Captcha interstitial detection
 
 One detector for HTML pages fronted by Cloudflare, DataDome, or a
-generic "are you human" gate. Pure body / header inspection — no
+generic "are you human" gate. Pure body / header inspection - no
 network, no cookies, no challenge solving.
 
 ## Why this package exists
@@ -18,7 +18,7 @@ Legitimate pages on sites that subscribe to DataDome embed the
 DataDome client SDK at `js.datadome.co/tags.js` as a regular asset.
 **A naive substring match on the bare token "datadome" would
 systematically false-positive on every successful response** and turn
-it into a 24h ErrAntiBot skip — silently killing the consumer.
+it into a 24h ErrAntiBot skip - silently killing the consumer.
 
 Every marker in this package is chosen so that pages embedding tags.js
 parse cleanly. `TestDataDome_LegitTagsJS_NotBlocked` pins the
@@ -49,7 +49,7 @@ type DataDomeDetector   struct{}
 type CaptchaDetector    struct{}
 ```
 
-`headers` may be nil — body-only callers pass nil. Cloudflare's
+`headers` may be nil - body-only callers pass nil. Cloudflare's
 `cf-mitigated` response header is recognised when headers are present.
 
 ## Composite precedence

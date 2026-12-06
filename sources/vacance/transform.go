@@ -21,21 +21,21 @@ import (
 const rawName = "vacance.raw.zip"
 
 // rawURL is INSEE's "base-cc-logement-2021_csv.zip" (Recensement de la
-// Population 2021 — base communale logement, file 8202349 on insee.fr).
+// Population 2021 - base communale logement, file 8202349 on insee.fr).
 // The zip carries two members: the per-commune data CSV
 // (base-cc-logement-2021.CSV) and a meta_*.CSV variable dictionary. Bump
-// this URL — and dataYear / the P21_ column constants — when INSEE
+// this URL - and dataYear / the P21_ column constants - when INSEE
 // publishes a fresh census vintage.
 const rawURL = "https://www.insee.fr/fr/statistiques/fichier/8202349/base-cc-logement-2021_csv.zip"
 
 // metaSource is the provenance string recorded in the rebuilt artifact. It
 // is kept byte-identical to the committed embedded blob.
-const metaSource = "INSEE Recensement de la Population 2021 — base communale logement (file 8202349)"
+const metaSource = "INSEE Recensement de la Population 2021 - base communale logement (file 8202349)"
 
 // metaNote documents the derivation, recorded into the rebuilt artifact.
 // (The committed blob predates the gazetteer/lovac rename and still says
 // "gazetteer/vacance" here; a `refresh --go-embed-update vacance` rebuild
-// propagates this corrected text — it is provenance only, read by nothing
+// propagates this corrected text - it is provenance only, read by nothing
 // at query time.)
 const metaNote = "Demographic vacancy rate = P21_LOGVAC / P21_LOG. Distinct from the " +
 	"gazetteer/lovac source, which carries the LOVAC fiscal status (Taxe " +
@@ -131,7 +131,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		}
 		log, ok := parseCount(rec[logC])
 		if !ok || log <= 0 {
-			continue // suppressed or empty — cannot compute a rate
+			continue // suppressed or empty - cannot compute a rate
 		}
 		vac, ok := parseCount(rec[vacC])
 		if !ok {

@@ -7,7 +7,7 @@
 // Each enricher in this project fetches a €/m² estimate (or a geocoded
 // location, or a building identifier) for an address. The primary
 // strategy can fail in many ways: DataDome captcha, 5xx, request
-// timeout, upstream parser drift, or — the common case — a successful
+// timeout, upstream parser drift, or - the common case - a successful
 // response with a sample too small to be meaningful (e.g. a DVF query
 // on a cadastral section returning zero apartments).
 //
@@ -21,14 +21,14 @@
 //
 // A Tier is a strategy. Walk runs each Tier in order; the first one
 // that returns nil error AND produces an Output that does not satisfy
-// SkipOn wins. Walk does NOT retry within a tier — per-call retries
+// SkipOn wins. Walk does NOT retry within a tier - per-call retries
 // belong inside the Try function (typically delegated to helpers/httpx
 // whose retry middleware handles it for you).
 //
 // # When to reach down a layer
 //
 // The Input struct is intentionally narrow (address-shaped). When a
-// tier needs extras — a cadastral section, an INSEE code, a polygon —
+// tier needs extras - a cadastral section, an INSEE code, a polygon -
 // capture them in the closure that builds the Try function. The walker
 // is just orchestration; it is not a typed function over arbitrary
 // shapes.

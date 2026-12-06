@@ -11,7 +11,7 @@ const (
 )
 
 // ParseConfidence maps a source-side confidence label onto the
-// Confidence scale — the inverse of String. "high" and "medium" map to
+// Confidence scale - the inverse of String. "high" and "medium" map to
 // their levels; anything else (including "low", "none" and per-source
 // labels like "commune_median") is ConfidenceLow, the conservative
 // floor every estimator's hand-rolled switch already used.

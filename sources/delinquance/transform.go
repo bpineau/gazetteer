@@ -25,8 +25,8 @@ const rawName = "delinquance_communale.raw.csv.gz"
 // enregistrée par la police et la gendarmerie nationales" CSV (gzip),
 // published on data.gouv.fr (dataset slug
 // bases-statistiques-communale-departementale-et-regionale-…). data.gouv
-// mints a dated static path per revision; bump this — together with
-// targetYear below — when SSMSI publishes a new reference-year edition (the
+// mints a dated static path per revision; bump this - together with
+// targetYear below - when SSMSI publishes a new reference-year edition (the
 // slug page lists the current "COM … fichier csv compressé" resource).
 const rawURL = "https://static.data.gouv.fr/resources/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales/20260709-115942/donnee-data.gouv-2025-geographie2026-produit-le2026-06-25.csv.gz"
 

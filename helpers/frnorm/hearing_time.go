@@ -7,8 +7,8 @@ import (
 )
 
 // reHearingTime matches an "HH[:hH]MM[:SS]" hearing-time string.
-// Group 1 = hours (1–2 digits), group 2 = minutes (0–2 digits, optional),
-// group 3 = seconds (0–2 digits, optional).
+// Group 1 = hours (1-2 digits), group 2 = minutes (0-2 digits, optional),
+// group 3 = seconds (0-2 digits, optional).
 //
 // Accepts the following separators between hour and minute :
 //

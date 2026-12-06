@@ -350,8 +350,8 @@ func TestURLForINSEE(t *testing.T) {
 }
 
 // TestSource_InjectedFetcher pins the Options.Fetcher seam: when set,
-// the Source's whole fetch path goes through it — no HTTP server, no
-// HTTPClient — while URL building and parsing stay the Source's.
+// the Source's whole fetch path goes through it - no HTTP server, no
+// HTTPClient - while URL building and parsing stay the Source's.
 func TestSource_InjectedFetcher(t *testing.T) {
 	t.Parallel()
 	body := mustReadFixture(t, "bourg.json")

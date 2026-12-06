@@ -18,8 +18,8 @@ import (
 )
 
 // TestSource_InjectedFetcher pins the Options.Fetcher seam: when set,
-// the Source's whole fetch path goes through it — no HTTP server, no
-// HTTPClient — while URL building and parsing stay the Source's.
+// the Source's whole fetch path goes through it - no HTTP server, no
+// HTTPClient - while URL building and parsing stay the Source's.
 func TestSource_InjectedFetcher(t *testing.T) {
 	t.Parallel()
 
@@ -166,7 +166,7 @@ func TestSource_HappyPath(t *testing.T) {
 	}
 
 	// Confirm the URL hit by the upstream stub embeds the zip filter
-	// and the q_fields parameter — i.e. the URL builder is wired in.
+	// and the q_fields parameter - i.e. the URL builder is wired in.
 	u, err := url.Parse(srv.lastURL)
 	if err != nil {
 		t.Fatalf("parse captured URL: %v", err)
@@ -295,7 +295,7 @@ func TestSource_InsufficientInputs_NoStreetTokens(t *testing.T) {
 func TestSource_FallsBackToGeocoderForZip(t *testing.T) {
 	t.Parallel()
 
-	// Listing zip is missing — the Source must call the geocoder and
+	// Listing zip is missing - the Source must call the geocoder and
 	// use its PostCode in the URL filter.
 	body := mustReadFixture(t, "list_paris11.json")
 	srv := newStubServer(t, http.StatusOK, body)
@@ -402,7 +402,7 @@ func TestSource_PrefersStreetMatchOverWrongStreet(t *testing.T) {
 // TestSource_WrongStreetOnlyIsNotHigh asserts that when ONLY a
 // wrong-street row exists (number matches, DPE present, but the street
 // type differs: Cour vs Rue), the Source must not report high
-// confidence — a wrong-street pick is at most medium.
+// confidence - a wrong-street pick is at most medium.
 func TestSource_WrongStreetOnlyIsNotHigh(t *testing.T) {
 	t.Parallel()
 
@@ -612,7 +612,7 @@ func TestResult_JSONRoundtrip(t *testing.T) {
 }
 
 // TestSource_PopulatesEvidence pins the contract that Source.Query
-// stamps Evidence on every returned Result — both happy-path (where
+// stamps Evidence on every returned Result - both happy-path (where
 // MatchStrategy / Zip / Query / RawCount / PickedIndex / NumberMatched
 // / URL are all set) and skipped-empty path (where PickedIndex = -1
 // and RawCount is the raw row count from the upstream response).

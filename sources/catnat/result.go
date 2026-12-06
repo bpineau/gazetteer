@@ -5,19 +5,19 @@ import "github.com/bpineau/gazetteer/appraisal"
 // Confidence value returned in Result.Confidence. It reflects the authority of
 // the RECORD (GASPAR is the exhaustive official register), not present-day
 // exposure: a commune with a single 1985 decree still reads "high" because the
-// historical fact is certain — recency is conveyed separately by RecentCount /
+// historical fact is certain - recency is conveyed separately by RecentCount /
 // Tier / LastEventYear.
 const ConfidenceHigh = "high"
 
 // Tier classifies recent CatNat frequency (decrees in the recent window).
 const (
 	TierRare     = "rare"     // 0 in the recent window
-	TierModerate = "modéré"   // 1–3
+	TierModerate = "modéré"   // 1-3
 	TierFrequent = "fréquent" // ≥ 4
 )
 
 // Canonical risk categories surfaced in Result.ByCategory and contributed to
-// appraisal.HazardProfile. Stable snake_case identifiers — consumers translate
+// appraisal.HazardProfile. Stable snake_case identifiers - consumers translate
 // labels.
 const (
 	CatInondation       = "inondation"
@@ -36,7 +36,7 @@ type Result struct {
 	TotalArretes int `json:"total_arretes"`
 
 	// RecentCount is the number of decrees whose event began in the recent
-	// window (the last recentWindowYears years up to the dataset vintage —
+	// window (the last recentWindowYears years up to the dataset vintage -
 	// see Evidence.RefYear).
 	RecentCount int `json:"recent_count"`
 
@@ -53,7 +53,7 @@ type Result struct {
 	// Confidence is "high" on a populated reading, empty otherwise.
 	Confidence string `json:"confidence,omitempty"`
 
-	// Evidence captures reproducibility metadata. Sidecar — not wire data.
+	// Evidence captures reproducibility metadata. Sidecar - not wire data.
 	Evidence Evidence `json:"-"`
 }
 
@@ -102,7 +102,7 @@ func (r *Result) HazardReport() appraisal.HazardReport {
 
 // tierFor maps a recent-window decree count to its frequency tier. The cutoffs
 // are deliberately coarse: in a 10-year window, ≥ 4 recognised events marks a
-// commune that is repeatedly hit (a standing insurer concern), 1–3 is the
+// commune that is repeatedly hit (a standing insurer concern), 1-3 is the
 // common "occasionally affected" case, and 0 is quiet.
 func tierFor(recent int) string {
 	switch {

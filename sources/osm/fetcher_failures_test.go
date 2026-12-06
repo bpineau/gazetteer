@@ -227,7 +227,7 @@ func TestOverpassFetcher_AllMirrorsFail(t *testing.T) {
 }
 
 // TestOverpassFetcher_SkipThresholdAndProbe: a mirror that keeps failing is
-// skipped outright, but not forever — every mirrorProbeEvery-th skip lets a
+// skipped outright, but not forever - every mirrorProbeEvery-th skip lets a
 // probe through, so a recovered mirror rejoins the rotation.
 func TestOverpassFetcher_SkipThresholdAndProbe(t *testing.T) {
 	var hits int

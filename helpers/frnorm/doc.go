@@ -21,7 +21,7 @@
 //
 // frnorm is for the messy, human-typed FR input surface that arrives via
 // HTML scraping, PDF extraction or operator-supplied search filters. If
-// the input is already canonical — ISO-8601 dates, decimal-dot
-// monetary values from a JSON API, ASCII-only addresses — strconv,
+// the input is already canonical - ISO-8601 dates, decimal-dot
+// monetary values from a JSON API, ASCII-only addresses - strconv,
 // time.Parse and the stdlib regex / unicode packages are a better fit.
 package frnorm

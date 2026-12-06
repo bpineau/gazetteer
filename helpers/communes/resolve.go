@@ -5,7 +5,7 @@ import "strings"
 // DeptFromZip extracts the département code from a 5-digit French postal
 // code: 2-digit for métropole, 3-digit for DOM-TOM (97x/98x). Corsican
 // zips have no exact postal↔dept mapping: 200xx/201xx default to "2A"
-// (Corse-du-Sud), 202xx+ to "2B" (Haute-Corse) — the boundary is fuzzy,
+// (Corse-du-Sud), 202xx+ to "2B" (Haute-Corse) - the boundary is fuzzy,
 // callers that match against it should retry the other half on a miss
 // (ResolveINSEE does). Returns "" for malformed input.
 //
@@ -41,7 +41,7 @@ func DeptFromZip(zip string) string {
 }
 
 // ResolveINSEE resolves a (city, zip) pair to a 5-digit INSEE code fully
-// offline — no BAN round-trip — using the embedded commune table plus
+// offline - no BAN round-trip - using the embedded commune table plus
 // the Paris/Lyon/Marseille postal-code conventions:
 //
 //   - Paris: zip 75001..75020 (and the 75116 exception) map directly to
@@ -54,7 +54,7 @@ func DeptFromZip(zip string) string {
 //
 // ok is false when nothing matches (unknown city, malformed zip). For
 // free-text addresses without a clean (city, zip) pair, use the live
-// banx.INSEEResolver cascade instead — this helper is for callers that
+// banx.INSEEResolver cascade instead - this helper is for callers that
 // already hold structured fields and want zero network I/O.
 func (t *Table) ResolveINSEE(city, zip string) (string, bool) {
 	zip = strings.TrimSpace(zip)

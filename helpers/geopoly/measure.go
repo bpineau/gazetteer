@@ -13,7 +13,7 @@ const EarthRadiusM = 6371000.0
 
 // Centroid returns the area-weighted centroid of the ring, in lon/lat
 // degrees. Implemented via the Shoelace centroid formula on the raw
-// lon/lat coords — accurate enough as a "pick a point representative of
+// lon/lat coords - accurate enough as a "pick a point representative of
 // the ring" tool for downstream point-in-polygon containment tests. For
 // tiny / very thin rings (signed area ≈ 0) the function falls back to
 // the arithmetic mean of the vertices, which is robust but coarse.
@@ -25,7 +25,7 @@ func (r Ring) Centroid() Point {
 	if n == 0 {
 		return Point{}
 	}
-	// Drop a duplicated closing vertex if present — the Shoelace
+	// Drop a duplicated closing vertex if present - the Shoelace
 	// formula expects an open ring, repeating the first point would
 	// double-count its contribution.
 	ring := r
@@ -69,7 +69,7 @@ func (r Ring) Centroid() Point {
 }
 
 // Centroid returns the centroid of the polygon's outer ring (ring 0).
-// Holes are ignored — the result is a representative point for the
+// Holes are ignored - the result is a representative point for the
 // polygon's boundary, not the mass centroid of the holed shape. Returns
 // the zero Point for an empty polygon.
 func (poly Polygon) Centroid() Point {
@@ -85,7 +85,7 @@ func (poly Polygon) Centroid() Point {
 // It is NOT a representative point for "is this shape inside that area?": it
 // ignores every member but the first, and even for that one the shoelace
 // centroid of a concave ring can fall outside the ring. Use
-// Polygon.RepresentativePoint per member instead — sources/cadastre does, and
+// Polygon.RepresentativePoint per member instead - sources/cadastre does, and
 // the bug that taught it is written up there.
 func (mp MultiPolygon) Centroid() Point {
 	if len(mp) == 0 {
@@ -97,7 +97,7 @@ func (mp MultiPolygon) Centroid() Point {
 // AreaM2 returns the planar area enclosed by the ring in square meters
 // using a local equirectangular projection at the ring's centroid
 // latitude. Accuracy is within ~0.5 % for shapes up to a few hectares
-// at French latitudes — fine for a footprint readout.
+// at French latitudes - fine for a footprint readout.
 //
 // Formula:
 //
@@ -214,8 +214,8 @@ func (mp MultiPolygon) AreaM2() float64 {
 // (holes excluded), or ok=false for a polygon that encloses nothing.
 //
 // Centroid is not that point. The shoelace centroid of a concave ring can fall
-// outside the ring entirely — an L-shaped building sits around its own
-// centroid, not on it — and Polygon.Centroid ignores holes, so a ring-shaped
+// outside the ring entirely - an L-shaped building sits around its own
+// centroid, not on it - and Polygon.Centroid ignores holes, so a ring-shaped
 // polygon puts it in the courtyard. Both read as "this shape is not inside
 // that area" to any Covers-based filter, which is how a building wholly inside
 // its parcel came back with a zero footprint.

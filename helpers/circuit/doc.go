@@ -64,7 +64,7 @@
 // # Example: ContentStreakBreaker
 //
 //	var tripped atomic.Bool
-//	// Same atomic — TransportCircuit + ContentStreakBreaker feed one flag.
+//	// Same atomic - TransportCircuit + ContentStreakBreaker feed one flag.
 //	cs := circuit.NewContentStreakBreaker("myscraper", 10, &tripped, slog.Default())
 //	body, err := fetcher.Fetch(ctx, url)
 //	if err == nil {
@@ -73,6 +73,6 @@
 //	    })
 //	}
 //	if tripped.Load() {
-//	    // skip remaining work for this run — transport-OK but content-empty streak
+//	    // skip remaining work for this run - transport-OK but content-empty streak
 //	}
 package circuit

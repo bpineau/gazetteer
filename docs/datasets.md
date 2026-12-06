@@ -1,6 +1,6 @@
 # Datasets: datadir, embedding & refresh
 
-Block-dataset sources (the offline ones — `delinquance`, `carteloyers`,
+Block-dataset sources (the offline ones - `delinquance`, `carteloyers`,
 `taxefonciere`, …) ship a pre-indexed CSV/JSON artifact. The `dataset`
 package lets that artifact be **overridden from a data directory** and
 **refreshed from upstream**, without rebuilding the library.
@@ -27,7 +27,7 @@ Resolution order (highest precedence first):
 For each artifact, a source loads, in order:
 
 1. the **datadir** copy `<datadir>/<name>`, **iff** its manifest entry records
-   the same library `Version()` (a deterministic schema-drift guard) — or iff
+   the same library `Version()` (a deterministic schema-drift guard) - or iff
    it has no manifest entry at all (a deliberately hand-placed file);
 2. otherwise the **embedded** copy;
 3. otherwise an **empty** result (a non-embedded dataset that was never
@@ -146,7 +146,7 @@ out-of-tree plugins.)
 
 The framework (datadir override, refresh engine, CLI, manifests) is complete,
 every block source is on the datadir-aware read path, and **every in-tree
-block source is refreshable** — each declares its real upstream `Raw` URL(s)
+block source is refreshable** - each declares its real upstream `Raw` URL(s)
 and a `Transform`, with an offline golden test. The transforms were validated
 end-to-end against the live upstream: each reproduces (or knowingly
 supersedes, when the upstream has a newer vintage) its committed artifact.

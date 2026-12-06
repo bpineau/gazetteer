@@ -14,7 +14,7 @@ import (
 // Upstream "Carte des loyers" CSVs (DHUP/ANIL, INRAE model), 2025 vintage,
 // published on data.gouv.fr (slug carte-des-loyers-indicateurs-de-loyers-
 // dannonce-par-commune-en-2025). One file per typology; data.gouv mints a
-// dated static path per vintage — bump these (and the embedded data) when a
+// dated static path per vintage - bump these (and the embedded data) when a
 // new vintage ships.
 const (
 	urlAppartement = "https://static.data.gouv.fr/resources/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025/20251211-145010/pred-app-mef-dhup.csv"

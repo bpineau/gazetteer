@@ -59,7 +59,7 @@ func TestLadder_Order(t *testing.T) {
 	// commune / neighborhood use the legacy MinSampleSize.
 	for i := 1; i <= 2; i++ {
 		if ladder[i].SkipOn == nil {
-			t.Errorf("ladder[%d] (%s): SkipOn nil — would never zoom out", i, ladder[i].Name)
+			t.Errorf("ladder[%d] (%s): SkipOn nil - would never zoom out", i, ladder[i].Name)
 			continue
 		}
 		if !ladder[i].SkipOn(fallback.Output{SampleSize: MinSampleSize - 1}) {

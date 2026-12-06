@@ -3,7 +3,7 @@ package geopoly
 import "math"
 
 // Point is a (lon, lat) coordinate in decimal degrees. Lon is the X axis and
-// Lat the Y axis — the GeoJSON axis order.
+// Lat the Y axis - the GeoJSON axis order.
 type Point struct {
 	Lon, Lat float64
 }
@@ -15,7 +15,7 @@ type Ring []Point
 
 // Polygon is a ring set evaluated under the even-odd rule (see Covers).
 // Conventionally ring 0 is the outer boundary and any further rings are holes
-// punched out of it — but the rule is purely even-odd, so two *disjoint* rings
+// punched out of it - but the rule is purely even-odd, so two *disjoint* rings
 // union (the shape some upstreams use to pack several detached parcels into one
 // "Polygon"), while a *nested* inner ring subtracts. Overlapping rings are
 // degenerate input and produce the symmetric difference.
@@ -66,7 +66,7 @@ func (mp MultiPolygon) Covers(p Point) bool {
 
 // BBox is an axis-aligned bounding box in (lon, lat) degrees. The zero-area
 // "empty" box returned by Bound for an empty geometry has Min > Max on both
-// axes, so Contains reports false for every point — letting callers use it as a
+// axes, so Contains reports false for every point - letting callers use it as a
 // cheap pre-reject without a separate emptiness flag.
 type BBox struct {
 	MinLon, MinLat, MaxLon, MaxLat float64
@@ -82,7 +82,7 @@ func (b BBox) Contains(p Point) bool {
 //
 // It spans all rings, not just ring 0: real-world data sometimes encodes
 // several disjoint regions as one Polygon with multiple top-level rings (the
-// even-odd rule unions them — see Covers), and such rings can extend beyond
+// even-odd rule unions them - see Covers), and such rings can extend beyond
 // ring 0. A box that only spanned ring 0 would let a Covers-prefilter wrongly
 // reject points that lie in another ring. True holes lie inside their outer
 // ring and so do not widen the box.

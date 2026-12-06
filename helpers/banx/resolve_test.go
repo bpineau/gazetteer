@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// fakeFullGeocoder scripts both the forward and reverse responses —
+// fakeFullGeocoder scripts both the forward and reverse responses -
 // implementing ReverseGeocoder unlocks ResolveINSEE's reverse step.
 type fakeFullGeocoder struct {
 	fwd    GeocodeResult

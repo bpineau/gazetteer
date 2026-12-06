@@ -1,4 +1,4 @@
-# fraddr — free-form French address parser
+# fraddr - free-form French address parser
 
 A tiny library that turns free-form French street addresses into a
 structured `Parts` value (street number with `bis`/`ter`/`quater` and
@@ -65,7 +65,7 @@ fmt.Println(fraddr.SameStreet(a, b), fraddr.SameStreet(a, c)) // true false
 5. **Extract the leading house number** (first digit run; "30-32" →
    "30", "32B" → "32").
 6. **Drop street-type tokens** (`rue`, `bd`, `imp.`, `chem`, …).
-7. **Cap at 3 remaining tokens** — beyond 3, the query
+7. **Cap at 3 remaining tokens** - beyond 3, the query
    over-constrains.
 
 ## API

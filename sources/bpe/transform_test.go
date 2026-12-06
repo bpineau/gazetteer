@@ -51,7 +51,7 @@ func TestTransform_Golden(t *testing.T) {
 			BucketInfirmier:          9, // D281
 		},
 		"75056": {
-			BucketGare:          4, // E107(1) + E108(2) + E109(1) — ARM row excluded
+			BucketGare:          4, // E107(1) + E108(2) + E109(1) - ARM row excluded
 			BucketGrandeSurface: 3, // B104(1) + B105(2)
 		},
 	}
@@ -106,7 +106,7 @@ func TestTransform_Golden(t *testing.T) {
 }
 
 // TestBucketMapMatchesDocOrder ensures every curated Bucket constant is
-// reachable from at least one FACILITY_TYPE code — i.e. the transform's
+// reachable from at least one FACILITY_TYPE code - i.e. the transform's
 // mapping covers the whole public bucket set, with no orphan bucket.
 func TestBucketMapMatchesDocOrder(t *testing.T) {
 	t.Parallel()

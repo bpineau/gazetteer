@@ -30,7 +30,7 @@ import (
 var circuitTripCounters sync.Map // map[string]*atomic.Int64
 
 // recordCircuitTrip increments the process-wide counter for source.
-// Called exactly once per (run × source) — at the moment a circuit
+// Called exactly once per (run × source) - at the moment a circuit
 // flips from false to true. A run that re-trips the same source by
 // resetting the atomic (not currently a code path) would double-count,
 // but the atomic is never reset within a process today.
@@ -44,7 +44,7 @@ func recordCircuitTrip(source string) {
 
 // tripCircuit flips flag from false to true, bumping the process-wide
 // trip counter on the transition only. Returns true exactly once per
-// flag lifetime — the false→true transition — so callers can attach
+// flag lifetime - the false→true transition - so callers can attach
 // one-shot side effects (e.g. the warn line) without re-checking the
 // CAS. A nil flag is a no-op that returns false.
 func tripCircuit(flag *atomic.Bool, source string) bool {
@@ -58,7 +58,7 @@ func tripCircuit(flag *atomic.Bool, source string) bool {
 // tripAndWarn is tripCircuit plus the single Warn line every streak-style
 // breaker in this package emits at the moment its threshold is crossed.
 // The message and attrs are passed through verbatim (consumers pin the
-// log shapes operationally — do not reword); `source` is always emitted
+// log shapes operationally - do not reword); `source` is always emitted
 // as the first attr. A nil lg falls back to slog.Default(). Idempotent:
 // an already-tripped flag yields neither a counter bump nor a log line.
 func tripAndWarn(flag *atomic.Bool, source, msg string, lg *slog.Logger, attrs ...slog.Attr) {
@@ -99,7 +99,7 @@ type CircuitTripCount struct {
 }
 
 // ResetCircuitTripCountersForTest wipes the process-local counter map.
-// Test-only — production code never resets the counters (the metric is
+// Test-only - production code never resets the counters (the metric is
 // monotonic per process lifetime).
 func ResetCircuitTripCountersForTest() {
 	circuitTripCounters.Range(func(k, _ any) bool {
@@ -110,7 +110,7 @@ func ResetCircuitTripCountersForTest() {
 
 // circuitStateRegistry tracks, per source, the live *atomic.Bool that
 // HTTPFetcher checks on every Fetch. Snapshot reads each pointer to
-// surface "is the circuit currently tripped?" — the gauge counterpart
+// surface "is the circuit currently tripped?" - the gauge counterpart
 // to the monotonic trip counter above.
 //
 // Registration happens in NewHTTPFetcher when a non-nil CircuitTripped
@@ -163,7 +163,7 @@ func SnapshotCircuitStates() []CircuitState {
 }
 
 // ResetCircuitStateRegistryForTest wipes the process-local state map.
-// Test-only — production never clears the registry (the pointers are
+// Test-only - production never clears the registry (the pointers are
 // owned by long-lived caller-owned Deps).
 func ResetCircuitStateRegistryForTest() {
 	circuitStateRegistry.Range(func(k, _ any) bool {
@@ -175,7 +175,7 @@ func ResetCircuitStateRegistryForTest() {
 // ErrCircuitOpen is returned by HTTPFetcher.Fetch when the shared
 // circuit-breaker atomic has been flipped before the call. Callers
 // that paginate or fan-out across many URLs should treat this as the
-// signal to bail the current loop without retry — the per-source flag
+// signal to bail the current loop without retry - the per-source flag
 // stays tripped for the rest of the process, so a retry would only
 // surface the same error after the next 5×exp-backoff retry tax.
 //
@@ -251,7 +251,7 @@ type HTTPFetcherOptions struct {
 	// MaxConsecutive429, when > 0, requires N successive HTTP 429
 	// responses (after httpx-level retries) with no intervening 2xx
 	// before flipping CircuitTripped. The default zero preserves the
-	// historic "trip on the first 429" semantic — useful for upstreams
+	// historic "trip on the first 429" semantic - useful for upstreams
 	// whose 429 is a hard quota signal (BDNB, ADEME). Set to N>0 for
 	// upstreams that 429 sporadically under load without exhausting a
 	// quota; the breaker only fires when the streak is sustained.
@@ -267,7 +267,7 @@ type HTTPFetcherOptions struct {
 
 	// RateWindow, when non-nil, enables a complementary sliding-window
 	// rate breaker fed alongside the consecutive-streak counters. Every
-	// Fetch outcome is forwarded to RateWindow.Observe — a 2xx feeds the
+	// Fetch outcome is forwarded to RateWindow.Observe - a 2xx feeds the
 	// ok side, a transport / deadline failure feeds the err side, and
 	// other errors are ignored. The rate-window catches "slow burn"
 	// failure modes (30-60 % of requests failing for several minutes
@@ -276,7 +276,7 @@ type HTTPFetcherOptions struct {
 	// zero.
 	//
 	// The RateWindow shares the same CircuitTripped / QuotaTripped
-	// atomic — both breaker paths flip the same flag, the caller
+	// atomic - both breaker paths flip the same flag, the caller
 	// checks Load() once on the hot path.
 	RateWindow *RateWindow
 }
@@ -300,7 +300,7 @@ type HTTPFetcher struct {
 	// machine: this fetcher additionally handles the quota header and
 	// the first-429-trips-immediately default, classifies a single
 	// error into both streaks independently, and re-reads thresholds
-	// from Options on every call — whereas TransportCircuit picks one
+	// from Options on every call - whereas TransportCircuit picks one
 	// streak per error (transport wins), ignores 429s by default, and
 	// is a full no-op without a flag. Unifying them would silently
 	// change one side's semantics; keep edits in sync by hand.
@@ -309,13 +309,13 @@ type HTTPFetcher struct {
 	// consecutive429 tracks the run of successive HTTP 429 responses
 	// since the last 2xx. Reset to 0 on each successful Fetch; reaching
 	// Options.MaxConsecutive429 trips the circuit. Only consulted when
-	// Options.MaxConsecutive429 > 0 — at zero, the first 429 trips
+	// Options.MaxConsecutive429 > 0 - at zero, the first 429 trips
 	// immediately via the quota-exhaustion path (back-compat).
 	consecutive429 atomic.Int32
 }
 
 // NewHTTPFetcher returns an HTTPFetcher bound to c with the provided
-// options. The Headers map is retained as-is — callers should treat
+// options. The Headers map is retained as-is - callers should treat
 // it as immutable after this call.
 //
 // When opts.CircuitTripped (or its legacy alias QuotaTripped) is
@@ -345,7 +345,7 @@ func (h *HTTPFetcher) Fetch(ctx context.Context, url string) ([]byte, error) {
 		}
 		return nil, errors.New(prefix + ": nil HTTPFetcher")
 	}
-	// Pre-flight breaker check (defence layer 2 of 3 — see also the
+	// Pre-flight breaker check (defence layer 2 of 3 - see also the
 	// per-enricher Enrich() guard one level up + the runner-level
 	// consecutive-failure disable one level above that). Once the
 	// shared atomic has been flipped, every further Fetch on this
@@ -386,7 +386,7 @@ func (h *HTTPFetcher) Fetch(ctx context.Context, url string) ([]byte, error) {
 		// see HTTP 429 (with MaxConsecutive429 == 0) or
 		// `x-quota-remaining: 0` we flip the atomic so the calling
 		// code's next ShouldRun short-circuits without burning another
-		// retry-backoff window. We never reset the flag — a fresh run
+		// retry-backoff window. We never reset the flag - a fresh run
 		// starts a fresh atomic. The process-wide trip counter is
 		// bumped on the false→true transition only so metrics count
 		// flips, not steady-state "still tripped" calls.
@@ -424,7 +424,7 @@ func (h *HTTPFetcher) Fetch(ctx context.Context, url string) ([]byte, error) {
 			}
 		}
 	}
-	// Sliding-window rate breaker. Fed every Fetch outcome — the
+	// Sliding-window rate breaker. Fed every Fetch outcome - the
 	// RateWindow internally ignores non-transport errors so we forward
 	// err verbatim. The 2xx case (err == nil) feeds the ok counter so
 	// the window's reset rule can fire after a quiet run.
@@ -462,7 +462,7 @@ func (h *HTTPFetcher) circuitFlag() *atomic.Bool {
 // cancellation / deadline, and the HTTP/2 connection-level errors
 // (http2.StreamError, *http2.GoAwayError, http2.ConnectionError)
 // that the stdlib http2 layer surfaces verbatim when an upstream
-// crashes mid-stream — georisques.gouv.fr's INTERNAL_ERROR episodes
+// crashes mid-stream - georisques.gouv.fr's INTERNAL_ERROR episodes
 // are this exact shape, and without explicit recognition the circuit
 // breaker fails to trip because http2.StreamError is neither a
 // *net.OpError nor a net.Error.
@@ -502,7 +502,7 @@ func isTransportOrDeadlineErr(err error) bool {
 		return true
 	}
 	// *url.Error wraps a transport-level error. Only count it when the
-	// underlying cause is itself transport-shaped — a 4xx that bubbles
+	// underlying cause is itself transport-shaped - a 4xx that bubbles
 	// up here would also be wrapped in *url.Error and we must not flip
 	// the breaker on application errors.
 	var uerr *url.Error
@@ -526,7 +526,7 @@ func isTransportOrDeadlineErr(err error) bool {
 // NOTE: the consec / consec429 pair mirrors HTTPFetcher's
 // consecutiveTransportErrors / consecutive429 streaks (same thresholds-
 // trip-warn shape, shared via tripAndWarn) but the gating semantics
-// differ deliberately — see the cross-reference comment on
+// differ deliberately - see the cross-reference comment on
 // HTTPFetcher.consecutiveTransportErrors before attempting to merge.
 type TransportCircuit struct {
 	source    string
@@ -537,7 +537,7 @@ type TransportCircuit struct {
 
 	// max429, when > 0, enables a parallel "consecutive 429 responses"
 	// streak counter. Set via SetMax429. A zero value disables the 429
-	// tracker entirely — callers that talk to a quota-aware upstream
+	// tracker entirely - callers that talk to a quota-aware upstream
 	// (BDNB header) should NOT use this counter, the HTTPFetcher flow
 	// is the right one for them.
 	//
@@ -551,7 +551,7 @@ type TransportCircuit struct {
 // source label is used for both the metrics gauge and the trip
 // warning. A nil flag yields a no-op tracker (every Observe / Tripped
 // returns the zero value); a non-positive threshold disables the
-// counter (only an explicit Trip() call could flip the flag — not
+// counter (only an explicit Trip() call could flip the flag - not
 // implemented today).
 //
 // When flag is non-nil, the pointer is registered in the process-wide
@@ -598,14 +598,14 @@ func (t *TransportCircuit) SetMax429(n int) {
 // Observe folds the outcome of one upstream call into the counter:
 //   - err == nil resets the transport streak AND the 429 streak.
 //   - isTransportOrDeadlineErr(err) ticks the transport streak; on
-//     threshold the atomic is flipped (idempotent — only the first
+//     threshold the atomic is flipped (idempotent - only the first
 //     transition is counted by the metrics).
 //   - an err wrapping *httpx.ErrHTTP{Status:429} ticks the 429 streak
 //     (when SetMax429(n>0) is enabled); on threshold the same atomic
 //     is flipped.
 //   - other errors are ignored (e.g. non-429 4xx, JSON decode failure).
 //
-// Safe to call on a nil receiver — the call is a no-op.
+// Safe to call on a nil receiver - the call is a no-op.
 //
 // Prefer ObserveCtx when the caller's context is at hand: a cancellation the
 // caller itself caused must not count against the upstream.
@@ -666,7 +666,7 @@ func (t *TransportCircuit) ObserveCtx(ctx context.Context, err error) {
 
 // errIs429 reports whether err is (or wraps) an *httpx.ErrHTTP with
 // status 429. The httpx retry layer surfaces the final 429 either
-// directly as *ErrHTTP or wrapped inside *ErrTooManyRetries — both
+// directly as *ErrHTTP or wrapped inside *ErrTooManyRetries - both
 // shapes are covered by errors.AsType's tree walk.
 func errIs429(err error) bool {
 	if err == nil {
@@ -677,7 +677,7 @@ func errIs429(err error) bool {
 }
 
 // respHasQuotaRemainingZero reports whether the upstream returned 2xx
-// with `x-quota-remaining: 0` — the budget is gone, the next call
+// with `x-quota-remaining: 0` - the budget is gone, the next call
 // would 429 anyway. BDNB / ADEME-style quota-aware APIs use this.
 func respHasQuotaRemainingZero(resp *httpx.Response) bool {
 	if resp == nil || resp.Header == nil {

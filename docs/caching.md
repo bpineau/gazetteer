@@ -32,9 +32,9 @@ Contract details:
 - **`Get` returns expired rows.** The store is a
   stale-while-revalidate buffer; the caller decides what to do with
   `ExpiresAt`.
-- **`Set` fills `FetchedAt`** when zero — callers don't need to
+- **`Set` fills `FetchedAt`** when zero - callers don't need to
   bookkeep.
-- **`ExpiresAt == nil` means "no TTL"** — kept until overwritten.
+- **`ExpiresAt == nil` means "no TTL"** - kept until overwritten.
 - **`DeleteExpired`** is the only operation that enforces TTL.
   Returns the number of rows removed; rows with nil ExpiresAt are
   untouched.
@@ -79,7 +79,7 @@ Run with `-race` to exercise the parallel-access sub-test.
 
 ## Backends
 
-### `helpers/kvcache/memcache` — in-memory
+### `helpers/kvcache/memcache` - in-memory
 
 ```go
 import "github.com/bpineau/gazetteer/helpers/kvcache/memcache"
@@ -96,7 +96,7 @@ only then evicts the least-recently-used one, so a long-lived server cannot
 grow without bound. Nothing sweeps on a timer, so below the ceiling expired
 rows are still there for a stale-while-revalidate read.
 
-### `gazetteer.NewKVMemCache()` — convenience re-export
+### `gazetteer.NewKVMemCache()` - convenience re-export
 
 ```go
 cache := gazetteer.NewKVMemCache()
@@ -106,7 +106,7 @@ Same backend as `memcache.New()`; saves callers a second import line.
 
 ### Persistent backends
 
-Out-of-scope for the library — implement the interface against any
+Out-of-scope for the library - implement the interface against any
 SQL / KV store (Bun, sqlite, Redis, …). The conformance suite gives
 you a hardness contract; pass it and the library considers your
 backend wired.
@@ -136,7 +136,7 @@ Some Sources expose a `Cache` slot on their Options:
 
 | Source              | What it caches                             | Default fallback |
 |---------------------|--------------------------------------------|------------------|
-| `helpers/banx.CachedGeocoder` | BAN forward + reverse responses    | none — caller supplies |
+| `helpers/banx.CachedGeocoder` | BAN forward + reverse responses    | none - caller supplies |
 | `sources/dvf.SectionDiscoverer` | per-INSEE cadastral section lists | in-memory memcache (`Options.SectionCache == nil`) |
 
 Plugins that scrape per-zone data typically follow the same pattern
@@ -145,7 +145,7 @@ in production; the in-memory default is fine for tests.
 
 ## Cache-key namespacing
 
-There is no namespace enforcement at the library level — every Source
+There is no namespace enforcement at the library level - every Source
 prefixes its keys with its name:
 
 ```
@@ -156,7 +156,7 @@ myplugin:<id>
 ```
 
 The sha256 truncation to 16 bytes (`hex.EncodeToString(h[:16])`) is
-the project convention — long enough that collisions are
+the project convention - long enough that collisions are
 statistically impossible at our cardinalities, short enough to keep
 keys readable.
 
@@ -164,9 +164,9 @@ keys readable.
 
 A Source memoising upstream responses should distinguish:
 
-- **Soft failures** (404, "no data") — cache them. The upstream
+- **Soft failures** (404, "no data") - cache them. The upstream
   answer is "permanently nothing" for these inputs.
-- **Hard failures** (transport, 5xx, 429) — DO NOT cache. The upstream
+- **Hard failures** (transport, 5xx, 429) - DO NOT cache. The upstream
   was unavailable; retrying later may succeed.
 
 Conflating the two locks a queue against a transiently-broken upstream

@@ -43,7 +43,7 @@ func TestNeighbors_Paris7e(t *testing.T) {
 	if !containsSelf {
 		t.Errorf("Neighbors must include self; got %v", got)
 	}
-	// Should include 75106 (Paris 6e) or 75108 (Paris 8e) — both within
+	// Should include 75106 (Paris 6e) or 75108 (Paris 8e) - both within
 	// 5 km of 75107.
 	hasAdj := false
 	for _, id := range got {

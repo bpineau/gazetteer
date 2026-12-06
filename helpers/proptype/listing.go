@@ -4,7 +4,7 @@ import "github.com/bpineau/gazetteer/gazetteer"
 
 // ToListingType maps a raw property-type string onto the coarse
 // gazetteer.Listing enum, through Normalize (so every alias the table
-// knows — "appartement", "studio", "villa", "local commercial", … —
+// knows - "appartement", "studio", "villa", "local commercial", … -
 // resolves). ok is false when the input is unrecognized OR when the
 // canonical type has no Listing equivalent (parking, cave, mixed,
 // parts, garage): those listings are not residential/land/commercial
@@ -13,7 +13,7 @@ import "github.com/bpineau/gazetteer/gazetteer"
 // (which most sources treat as "run anyway").
 //
 // This is the one bridge between the rich scraping-side vocabulary and
-// the four coarse source-gating values — consumers and the CLI share it
+// the four coarse source-gating values - consumers and the CLI share it
 // instead of each keeping a private switch.
 func ToListingType(raw string) (gazetteer.PropertyType, bool) {
 	switch Normalize(raw) {

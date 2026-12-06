@@ -6,11 +6,11 @@ type Result struct {
 	// expressed as a percentage in [0, 100].
 	VacancyRate float64 `json:"vacancy_rate"`
 
-	// VacantCount is P21_LOGVAC — the number of vacant logements
+	// VacantCount is P21_LOGVAC - the number of vacant logements
 	// observed in the census.
 	VacantCount int `json:"vacant_count,omitempty"`
 
-	// TotalLogements is P21_LOG — the total number of logements in the
+	// TotalLogements is P21_LOG - the total number of logements in the
 	// commune, all categories combined.
 	TotalLogements int `json:"total_logements,omitempty"`
 
@@ -33,7 +33,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -42,11 +42,11 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on. The
-	// vacance source does NOT fold arrondissements — Paris,
+	// vacance source does NOT fold arrondissements - Paris,
 	// Lyon and Marseille arrondissements carry their own rows.
 	INSEE string `json:"insee"`
 
@@ -59,7 +59,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// commune was missing from the embedded crosswalk — the framework
+// commune was missing from the embedded crosswalk - the framework
 // records Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

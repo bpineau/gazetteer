@@ -7,7 +7,7 @@ import (
 
 // metricSquare is a ring around (lat0, lon0) that is halfM metres from centre
 // to edge on BOTH axes. The longitude half-width is scaled by 1/cos(lat),
-// without which the shape is a square in degrees and a rectangle in metres —
+// without which the shape is a square in degrees and a rectangle in metres -
 // and every distance assertion below would be reading whichever side happened
 // to be nearer.
 func metricSquare(lat0, lon0, halfM float64) Ring {

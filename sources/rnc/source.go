@@ -149,7 +149,7 @@ func parcelles(refs []string) []Parcelle {
 var yearRe = regexp.MustCompile(`\d{4}`)
 
 // isPre1975 reports whether a construction period belongs to the pre-1975
-// grands-ensembles era — the buildings the "copropriété dégradée" literature
+// grands-ensembles era - the buildings the "copropriété dégradée" literature
 // is about. The upstream mixes two vocabularies for the same field (the
 // dominant enum tokens "AVANT_1949"/"DE_1961_A_1974"/… and free-form labels
 // like "Avant 1949"/"De 1949 à 1974"), so rather than enumerate them we take
@@ -199,7 +199,7 @@ func amberSignals(e *Entry) []string {
 	}
 
 	// The fragile archetype: a large, pre-1975 copropriété inside a quartier
-	// prioritaire — the "grand ensemble dégradé" profile. Requiring all three
+	// prioritaire - the "grand ensemble dégradé" profile. Requiring all three
 	// keeps precision high (it excludes, e.g., a large pre-war Haussmann
 	// building, which is old and large but not a fragility case).
 	if e.LotsTotal >= largeCoproLots && isPre1975(e.ConstructionPeriod) && e.QPVCode != "" {
@@ -222,7 +222,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

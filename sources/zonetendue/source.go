@@ -63,7 +63,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 //  1. Require Listing.INSEE. Without it, return
 //     gazetteer.ErrInsufficientInputs.
 //  2. Look up the commune in the embedded index.
-//  3. Absence from the index is the legal answer "non_tendue" — the
+//  3. Absence from the index is the legal answer "non_tendue" - the
 //     Source returns a populated Result with Tier=TierNonTendue and
 //     IsTendue=false. The framework will fold the IsEmpty() check
 //     onto StatusOKEmpty in that case (since the index missed), but
@@ -86,7 +86,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	}
 
 	// Paris / Lyon / Marseille arrondissement codes inherit the
-	// parent commune's classification — the dataset only stores the
+	// parent commune's classification - the dataset only stores the
 	// 75056 / 69123 / 13055 rows.
 	insee = communes.FoldArrondissement(insee)
 
@@ -100,7 +100,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		// Absence == non_tendue. Return a populated, non-empty Result
 		// so consumers reading r.Tier always get the legally correct
 		// answer. The framework will still flag StatusOK (the Result
-		// is not empty — Tier is populated).
+		// is not empty - Tier is populated).
 		return &Result{
 			Tier:       TierNonTendue,
 			IsTendue:   false,
@@ -123,7 +123,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

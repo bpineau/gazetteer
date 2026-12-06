@@ -35,7 +35,7 @@ func TestURLForLatLon_Happy(t *testing.T) {
 
 // TestURLForLatLon_OrderIsLonLat locks the GeoJSON Point coordinate
 // order: lon FIRST, lat SECOND. Inverting silently returns a parcel
-// in the wrong place (or zero features in oceans) — the kind of bug
+// in the wrong place (or zero features in oceans) - the kind of bug
 // you only catch in production. Lock it here.
 func TestURLForLatLon_OrderIsLonLat(t *testing.T) {
 	t.Parallel()

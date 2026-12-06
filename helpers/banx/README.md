@@ -1,12 +1,12 @@
-# banx — BAN (Base Adresse Nationale) client
+# banx - BAN (Base Adresse Nationale) client
 
 A small, opinionated Go client for the French national address service
 served by the IGN Géoplateforme at `data.geopf.fr/geocodage` (which replaced
 the retired `api-adresse.data.gouv.fr`, same contract). It bundles:
 
-- **Forward geocoding** — free-form FR address → lat/lon + INSEE
+- **Forward geocoding** - free-form FR address → lat/lon + INSEE
   commune code.
-- **Reverse geocoding** — lat/lon → INSEE + canonical label.
+- **Reverse geocoding** - lat/lon → INSEE + canonical label.
 - **A persistent cache layer** over any `kvcache.Cache` backend
   (in-memory for tests, on-disk for production).
 - **An `INSEEResolver` cascade** that tries forward first and falls
@@ -96,8 +96,8 @@ func main() {
 
 ## Dependencies
 
-- `github.com/bpineau/gazetteer/helpers/httpx` — the shared HTTP client.
-- `github.com/bpineau/gazetteer/helpers/kvcache` — the cache backend
+- `github.com/bpineau/gazetteer/helpers/httpx` - the shared HTTP client.
+- `github.com/bpineau/gazetteer/helpers/kvcache` - the cache backend
   interface (only used by `CachedGeocoder`; the raw `BANClient` itself
   has no kvcache dep).
 

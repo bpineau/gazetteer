@@ -5,12 +5,12 @@
 // merely *builds* well-known deep links from the listing's coordinates and
 // address fields (Lat/Lon, INSEE, city, address). The links point at maps and
 // aerial imagery, price/transaction explorers, hazard reports, urbanism (PLU)
-// viewers and commune fact-sheets — including tools whose data other sources
+// viewers and commune fact-sheets - including tools whose data other sources
 // already extract, so a human can cross-check the typed Results against the
 // original site in one click.
 //
 // It is a navigation convenience, deliberately not folded into the zone score.
-// Spatial-ish — it needs the listing's coordinates, INSEE, or an address.
+// Spatial-ish - it needs the listing's coordinates, INSEE, or an address.
 package links
 
 // Categories grouping the links, returned in Link.Category.
@@ -44,7 +44,7 @@ type Result struct {
 	// Links are the deep links.
 	Links []Link `json:"links"`
 
-	// Evidence captures which inputs the links were built from. Sidecar — not
+	// Evidence captures which inputs the links were built from. Sidecar - not
 	// wire data (json:"-").
 	Evidence Evidence `json:"-"`
 }
@@ -67,7 +67,7 @@ type Evidence struct {
 // (no usable inputs at all).
 func (r *Result) IsEmpty() bool { return r == nil || len(r.Links) == 0 }
 
-// Map returns the links as a key→URL map — the convenient shape for callers
+// Map returns the links as a key→URL map - the convenient shape for callers
 // that just want to look one up by key (e.g. m["pappersimmo"]).
 func (r *Result) Map() map[string]string {
 	if r == nil {

@@ -83,7 +83,7 @@ func TestCompare_YieldKnownRanksFirst(t *testing.T) {
 	}
 	// Sanity: the unknown-yield candidate really did have the higher raw composite.
 	if cmp.Entries[1].Score.Composite <= cmp.Entries[0].Score.Composite {
-		t.Errorf("expected noYield's composite (%.1f) to exceed withYield's (%.1f) — otherwise the test proves nothing",
+		t.Errorf("expected noYield's composite (%.1f) to exceed withYield's (%.1f) - otherwise the test proves nothing",
 			cmp.Entries[1].Score.Composite, cmp.Entries[0].Score.Composite)
 	}
 }

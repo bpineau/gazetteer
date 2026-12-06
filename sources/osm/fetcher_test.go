@@ -54,7 +54,7 @@ func TestQuery_HungPrimaryFallbackRescues(t *testing.T) {
 	}
 
 	// Streak skip: after mirrorSkipThreshold failures the hung mirror is
-	// skipped outright — Query goes straight to the healthy fallback.
+	// skipped outright - Query goes straight to the healthy fallback.
 	for range mirrorSkipThreshold { // already has 1 failure; overshoot is fine
 		_, _ = f.Query(ctx, "[out:json];node(1);out;")
 	}

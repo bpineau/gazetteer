@@ -36,7 +36,7 @@ type mutResult struct {
 
 // TestFetchMutations_CoalescesConcurrentSameKey verifies that two
 // overlapping fetches for the SAME (insee, section) collapse to ONE
-// upstream call — the cross-request single-flight guarantee.
+// upstream call - the cross-request single-flight guarantee.
 func TestFetchMutations_CoalescesConcurrentSameKey(t *testing.T) {
 	body := loadFixtureMutations(t, "dvfapi_mutations_75107_AD.json")
 
@@ -135,7 +135,7 @@ func TestFetchMutations_DifferentSectionsProceedInParallel(t *testing.T) {
 
 // TestFetchMutations_CancelledInitiatorDoesNotFailWaiter verifies that an
 // initiator whose ctx is cancelled mid-flight returns promptly with its own
-// ctx error WITHOUT cancelling the shared upstream request — the surviving
+// ctx error WITHOUT cancelling the shared upstream request - the surviving
 // waiter still receives the successful result.
 func TestFetchMutations_CancelledInitiatorDoesNotFailWaiter(t *testing.T) {
 	body := loadFixtureMutations(t, "dvfapi_mutations_75107_AD.json")
@@ -153,7 +153,7 @@ func TestFetchMutations_CancelledInitiatorDoesNotFailWaiter(t *testing.T) {
 		case <-release:
 		case <-r.Context().Done():
 			// If the initiator's cancellation leaked into the shared
-			// request, we'd land here — the test then fails on the empty
+			// request, we'd land here - the test then fails on the empty
 			// waiter result below.
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -210,7 +210,7 @@ func TestFetchMutations_CancelledInitiatorDoesNotFailWaiter(t *testing.T) {
 
 // TestFetchMutations_ErrorPropagatesToAllWaiters verifies that a failed
 // shared fetch surfaces as an error to every coalesced caller (never shared
-// as a successful empty response — the breaker-tripped path relies on this).
+// as a successful empty response - the breaker-tripped path relies on this).
 func TestFetchMutations_ErrorPropagatesToAllWaiters(t *testing.T) {
 	arrived := make(chan struct{}, 1)
 	release := make(chan struct{})

@@ -60,7 +60,7 @@ func TestRepresentativeT2Majore(t *testing.T) {
 // perimeter, which the commune screen used to miss entirely: the nine Lyon
 // arrondissements and Villeurbanne came back ok=false, so CommuneOverview
 // marked them Encadree=false and EffectiveRentEURM2HC left their market rent
-// uncapped — the one place a screen must not be optimistic.
+// uncapped - the one place a screen must not be optimistic.
 func TestRepresentativeT2Majore_Lyon(t *testing.T) {
 	t.Parallel()
 

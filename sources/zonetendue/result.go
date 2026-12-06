@@ -26,7 +26,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query.
 	Evidence Evidence `json:"-"`
 }
@@ -47,11 +47,11 @@ type Evidence struct {
 // Note on semantics: for this Source, "empty" means "the commune was
 // not found in the index", which the framework folds into a
 // StatusOKEmpty signal. BUT consumers should not interpret IsEmpty as
-// "no answer" — the absence itself IS the answer (non_tendue). Tier
+// "no answer" - the absence itself IS the answer (non_tendue). Tier
 // is always populated and TierNonTendue is a valid, complete reading.
 //
 // IsEmpty returns true ONLY when the Result is structurally empty (no
-// Tier set — should not happen on the happy path; defensive only).
+// Tier set - should not happen on the happy path; defensive only).
 func (r *Result) IsEmpty() bool {
 	if r == nil {
 		return true

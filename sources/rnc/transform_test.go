@@ -41,7 +41,7 @@ func TestTransform_Golden(t *testing.T) {
 		by[e.Immatriculation] = e
 	}
 
-	// Row 1: clean, professional syndic, small — no amber signal.
+	// Row 1: clean, professional syndic, small - no amber signal.
 	a1 := by["AA0000001"]
 	if got := amberSignals(ptrEntry(a1)); len(got) != 0 {
 		t.Errorf("AA0000001 signals = %v, want none", got)
@@ -99,7 +99,7 @@ func TestTransform_Golden(t *testing.T) {
 		t.Errorf("CC0000003 context wrong: %+v", c3)
 	}
 
-	// Row 4: bénévole but SMALL (8 lots) and no QPV — the size gate suppresses
+	// Row 4: bénévole but SMALL (8 lots) and no QPV - the size gate suppresses
 	// the syndic signal and the fragile archetype. No signal at all.
 	if got := amberSignals(ptrEntry(by["DD0000004"])); len(got) != 0 {
 		t.Errorf("DD0000004 signals = %v, want none (small copro)", got)

@@ -11,7 +11,7 @@ import (
 // quartiles, sample size and a confidence string.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// ValueEURPerM2Cents is the median price-per-m² over the filtered
@@ -37,7 +37,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived (e.g.
 	// a downstream payload's method params).
@@ -49,10 +49,10 @@ type Result struct {
 // was derived (e.g. a downstream payload's method params) read
 // these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
-	// LevelUsed is the winning ladder rung that produced the result —
+	// LevelUsed is the winning ladder rung that produced the result -
 	// "address_radius", "commune", "neighborhood", or "department".
 	LevelUsed string `json:"level_used"`
 
@@ -124,7 +124,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when DVF
-// found no comparable mutations for the listing — the framework
+// found no comparable mutations for the listing - the framework
 // records Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {
@@ -134,7 +134,7 @@ func (r *Result) IsEmpty() bool {
 }
 
 // PriceEstimate satisfies appraisal.PriceEstimator. Returns a zero-value
-// estimate when ValueEURPerM2Cents is nil (empty sample) — callers
+// estimate when ValueEURPerM2Cents is nil (empty sample) - callers
 // should also check IsEmpty before relying on the estimate.
 //
 // Method follows the "dvf_<level>_<window>y" convention so downstream

@@ -14,7 +14,7 @@ const DefaultBaseURL = "https://data.ademe.fr/data-fair/api/v1/datasets/dpe03exi
 
 // DefaultLimit is the data-fair `size` applied to each query. At most a
 // handful of DPE rows per (zip, address) combination are expected; cap
-// at 10 to give the post-filter (PickBestByNumber) elbow room — the
+// at 10 to give the post-filter (PickBestByNumber) elbow room - the
 // same street may have several DPE rows for different apartment
 // numbers.
 const DefaultLimit = 10
@@ -75,11 +75,11 @@ var ErrInsufficientFilter = errors.New("ademe: insufficient filter inputs")
 // The filter param is the `_in` variant: data-fair's bare
 // `code_postal_ban=<zip>` is SILENTLY IGNORED (it returns the entire
 // ~14.8M-row dataset), which left the full-text `q` ranking as the only
-// effective constraint — so a common street name like "Général de Gaulle"
+// effective constraint - so a common street name like "Général de Gaulle"
 // could surface a DPE in a commune 500 km away. `code_postal_ban_in`
 // actually scopes the query to the zip.
 //
-// The Elasticsearch-style `qs=` operator is intentionally avoided —
+// The Elasticsearch-style `qs=` operator is intentionally avoided -
 // ADEME's data-fair layer rejects it with HTTP 403 in practice.
 //
 // Both `zip` and `query` are required.

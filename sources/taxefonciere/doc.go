@@ -8,11 +8,11 @@
 // gives the commune's per-m² valeur locative (VLEURPerM2), a tax base
 // without a rate, so the Result carries no estimate (IsEmpty).
 //
-// Property type is not consulted — the TF estimate applies to the
+// Property type is not consulted - the TF estimate applies to the
 // habitable surface regardless of apartment vs house. Callers that
 // care can filter via Listing.PropertyType themselves.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := taxefonciere.NewSource(taxefonciere.Options{})

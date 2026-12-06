@@ -54,7 +54,7 @@ func TestDistanceParisKm_Versailles(t *testing.T) {
 		}
 	}
 	if g == nil {
-		t.Skip("78646 (Versailles) absent from embedded DVF data — skip")
+		t.Skip("78646 (Versailles) absent from embedded DVF data - skip")
 	}
 	if g.DistanceParisKm <= 0 {
 		t.Errorf("DistanceParisKm = %.1f, want > 0", g.DistanceParisKm)
@@ -108,10 +108,10 @@ func TestTransitLines_SaintDenis(t *testing.T) {
 		}
 	}
 	if g == nil {
-		t.Skip("93066 (Saint-Denis) absent from embedded DVF data — skip")
+		t.Skip("93066 (Saint-Denis) absent from embedded DVF data - skip")
 	}
 	if len(g.TransitLines) == 0 {
-		t.Fatal("TransitLines is empty for Saint-Denis — expected rail/metro/rer service")
+		t.Fatal("TransitLines is empty for Saint-Denis - expected rail/metro/rer service")
 	}
 	// At least one label should contain a recognisable transit keyword.
 	hasKnown := false
@@ -123,7 +123,7 @@ func TestTransitLines_SaintDenis(t *testing.T) {
 		}
 	}
 	if !hasKnown {
-		t.Errorf("TransitLines = %v — none of the labels look like a transit line", g.TransitLines)
+		t.Errorf("TransitLines = %v - none of the labels look like a transit line", g.TransitLines)
 	}
 	t.Logf("93066 Saint-Denis TransitLines: %v", g.TransitLines)
 }

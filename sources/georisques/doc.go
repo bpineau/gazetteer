@@ -1,5 +1,5 @@
 // Package georisques is a gazetteer.Source for the BRGM
-// rapport-risque endpoint hosted at georisques.gouv.fr — natural and
+// rapport-risque endpoint hosted at georisques.gouv.fr - natural and
 // technological hazards at the (lat, lon) granularity.
 //
 // The Source resolves the listing's lat/lon (preferring the
@@ -12,7 +12,7 @@
 // Empty parses (Adresse + Commune both empty) surface as
 // IsEmpty()==true.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := georisques.NewSource(georisques.Options{

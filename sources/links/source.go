@@ -68,7 +68,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {
@@ -94,20 +94,20 @@ func build(l gazetteer.Listing) []Link {
 			"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint="+lat+","+lon)
 		add("openstreetmap", "OpenStreetMap", CategoryMap,
 			"https://www.openstreetmap.org/?mlat="+lat+"&mlon="+lon+"#map=18/"+lat+"/"+lon)
-		// Géoportail honours the center/zoom only when permalink=yes is set —
+		// Géoportail honours the center/zoom only when permalink=yes is set -
 		// without it the SPA opens on the whole-France view. The ortho link
 		// must also select the orthophoto layer explicitly.
 		add("geoportail", "Géoportail (ortho)", CategoryMap,
 			"https://www.geoportail.gouv.fr/carte?c="+lon+","+lat+"&z=19&l0=ORTHOIMAGERY.ORTHOPHOTOS::GEOPORTAIL:OGC:WMTS(1)&permalink=yes")
 		add("cadastre", "Cadastre (Géoportail)", CategoryMap,
 			"https://www.geoportail.gouv.fr/carte?c="+lon+","+lat+"&z=19&l0=CADASTRALPARCELS.PARCELLAIRE_EXPRESS::GEOPORTAIL:OGC:WMTS(1)&permalink=yes")
-		add("remonterletemps", "IGN — Remonter le temps", CategoryMap,
+		add("remonterletemps", "IGN - Remonter le temps", CategoryMap,
 			"https://remonterletemps.ign.fr/comparer?lon="+lon+"&lat="+lat+"&z=18")
 
 		// prices & transactions
 		add("pappersimmo", "Pappers Immobilier", CategoryPrices,
 			"https://immobilier.pappers.fr/?lat="+lat+"&lon="+lon+"&z=18.00")
-		add("dvf", "DVF — Demandes de valeurs foncières", CategoryPrices,
+		add("dvf", "DVF - Demandes de valeurs foncières", CategoryPrices,
 			"https://explore.data.gouv.fr/fr/immobilier?onglet=carte&lat="+lat+"&lng="+lon+"&zoom=18")
 
 		// hazards: Géorisques commune risk report. The current rapport2 route is
@@ -126,7 +126,7 @@ func build(l gazetteer.Listing) []Link {
 
 	// context: commune fact-sheet (INSEE) and a plain web search (address)
 	if l.INSEE != "" {
-		add("insee_commune", "INSEE — fiche commune", CategoryContext,
+		add("insee_commune", "INSEE - fiche commune", CategoryContext,
 			"https://www.insee.fr/fr/statistiques/2011101?geo=COM-"+l.INSEE)
 	}
 	if addr := addressLine(l); addr != "" {

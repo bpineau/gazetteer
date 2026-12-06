@@ -96,7 +96,7 @@ type Entry struct {
 	// "est_ensemble" | "lyon_villeurbanne").
 	ZoneSource string
 
-	// ZoneID identifies the geographic cell inside the source — for
+	// ZoneID identifies the geographic cell inside the source - for
 	// Paris it's the code_grand_quartier (7-digit), Plaine Commune /
 	// Est Ensemble the "zone" number, Lyon the IRIS code.
 	ZoneID string
@@ -157,10 +157,10 @@ type Index struct {
 
 	// zones holds the embedded zonage geometry for the Seine-Saint-Denis EPTs
 	// (Plaine Commune, Est Ensemble), as a geoindex whose payload is the zone
-	// identity — used to resolve a coordinate to its zone.
+	// identity - used to resolve a coordinate to its zone.
 	zones *geoindex.Index[zoneID]
 
-	// inseeEPT maps each EPT commune INSEE to its EPT (zone_source) — the
+	// inseeEPT maps each EPT commune INSEE to its EPT (zone_source) - the
 	// membership test for the Seine-Saint-Denis resolution branch.
 	inseeEPT map[string]string
 
@@ -336,11 +336,11 @@ func (idx *Index) CountEstEnsemble() int {
 // ZonesForINSEE returns the encadrement zone identifiers covering the
 // given EPT commune (Plaine Commune / Est Ensemble) and the owning
 // dataset (ZoneSourcePlaineCommune | ZoneSourceEstEnsemble), straight
-// from the embedded zonage artifacts — so batch consumers (overview)
+// from the embedded zonage artifacts - so batch consumers (overview)
 // track perimeter revisions without hand-maintained commune tables.
 // A multi-zone commune (Saint-Denis, Montreuil) returns several zones,
 // sorted. ok is false for communes outside both EPTs (Paris and Lyon are
-// keyed by arrondissement / IRIS instead — see LookupParis, LookupLyonInsee).
+// keyed by arrondissement / IRIS instead - see LookupParis, LookupLyonInsee).
 func (idx *Index) ZonesForINSEE(insee string) (zones []string, zoneSource string, ok bool) {
 	if idx == nil {
 		return nil, "", false
@@ -448,7 +448,7 @@ type parisRow struct {
 }
 
 // eptBaremeRow is the processed per-cell shape shared by the two
-// Seine-Saint-Denis EPT barèmes (Plaine Commune, Est Ensemble) — identical
+// Seine-Saint-Denis EPT barèmes (Plaine Commune, Est Ensemble) - identical
 // schema, so one row type and one transform serve both.
 type eptBaremeRow struct {
 	Zone           int     `json:"zone"`
@@ -467,7 +467,7 @@ type eptBaremeRow struct {
 // Polygons is [polygon][ring][vertex][lon,lat], evaluated under geopoly's
 // even-odd rule (conventionally ring 0 is the outer boundary and further rings
 // are holes, but some upstream features pack several disjoint regions into one
-// Polygon's rings — geopoly unions those; see geopoly.Polygon).
+// Polygon's rings - geopoly unions those; see geopoly.Polygon).
 type zoneRow struct {
 	EPT      string           `json:"ept"`
 	Zone     string           `json:"zone"`
@@ -567,7 +567,7 @@ func parseAll(dir string) (*Index, error) {
 
 // loadEPTBareme reads one Seine-Saint-Denis EPT barème artifact (Plaine
 // Commune and Est Ensemble share the eptBaremeRow schema) and projects its
-// rows — stamped with zoneSource — into the per-zone lookup map. label names
+// rows - stamped with zoneSource - into the per-zone lookup map. label names
 // the EPT in error messages.
 func loadEPTBareme(s dataset.Set, dir, label, zoneSource string, byZone map[string][]Entry) error {
 	raw, err := readSet(s, dir)

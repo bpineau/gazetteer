@@ -51,7 +51,7 @@
 //     httptest.Server's transport in, or for HTTP/2 pinning experiments.
 //
 //   - Last resort: Client.HTTPClient() returns the raw *http.Client.
-//     The composite transport still applies — you keep rate-limit,
+//     The composite transport still applies - you keep rate-limit,
 //     retry, cache and snapshot. Use this for multipart POSTs and any
 //     other case GetBytes/Download don't cover.
 //
@@ -59,9 +59,9 @@
 //
 // Three typed errors cover the failure modes a caller cares about:
 //
-//   - *ErrHTTP        — server replied non-2xx (Status, URL, Body)
-//   - *ErrTransport   — request never reached a server cleanly
-//   - *ErrTooManyRetries — exhausted Options.MaxRetries
+//   - *ErrHTTP        - server replied non-2xx (Status, URL, Body)
+//   - *ErrTransport   - request never reached a server cleanly
+//   - *ErrTooManyRetries - exhausted Options.MaxRetries
 //
 // All three implement error and play with errors.Is / errors.As. No
 // string matching is required (or wanted).

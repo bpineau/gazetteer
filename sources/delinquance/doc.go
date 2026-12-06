@@ -3,7 +3,7 @@
 //
 // The data originate from the SSMSI (Service Statistique Ministériel
 // de la Sécurité Intérieure) "bases statistiques communale" dataset
-// on data.gouv.fr — the official État 4001 framework.
+// on data.gouv.fr - the official État 4001 framework.
 //
 // For a rental investor this Source is a coarse first-order signal:
 // communes with high burglary or vandalism rates carry more landlord
@@ -20,7 +20,7 @@
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := delinquance.NewSource(delinquance.Options{})

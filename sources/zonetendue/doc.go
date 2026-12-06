@@ -10,18 +10,18 @@
 //   - taxe sur les logements vacants (TLV) eligibility (the 2013
 //     décret was originally the TLV décret)
 //   - majoration de la taxe d'habitation sur les résidences
-//     secondaires (THRS) — communes may set up to +60 %
+//     secondaires (THRS) - communes may set up to +60 %
 //   - encadrement loyer à la relocation (loyer plafond à la relocation
 //     d'un bien)
 //
 // The "zone touristique et tendue" tier (added by the 2023 revision)
 // covers communes where housing pressure is driven by tourist /
-// short-stay markets — Paris, Côte d'Azur, mountain resorts, Île de
+// short-stay markets - Paris, Côte d'Azur, mountain resorts, Île de
 // Ré, etc.
 //
 // The Source is fully offline: a compact table ships embedded
 // under `data/`. Only communes that are flagged tendue (or were
-// flagged TLV in the 2013 list) are stored explicitly — absence from
+// flagged TLV in the 2013 list) are stored explicitly - absence from
 // the index means "non_tendue".
 //
 // Required Listing inputs:
@@ -32,7 +32,7 @@
 // Property type is irrelevant: the zonage classifies the whole
 // commune.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := zonetendue.NewSource(zonetendue.Options{})
@@ -55,7 +55,7 @@ type Tier string
 
 const (
 	// TierNonTendue covers communes outside the zonage. The Source
-	// returns this on every miss in the embedded index — non-tendue is
+	// returns this on every miss in the embedded index - non-tendue is
 	// the default (= absence from the dataset).
 	TierNonTendue Tier = "non_tendue"
 

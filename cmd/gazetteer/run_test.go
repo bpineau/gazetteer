@@ -43,7 +43,7 @@ func TestRunDispatch(t *testing.T) {
 	cases := []struct {
 		name string
 		args []string
-		// wantUsage asserts errors.Is(err, errUsage) — the "printed its own
+		// wantUsage asserts errors.Is(err, errUsage) - the "printed its own
 		// banner, exit 1" contract. wantErr asserts a substring of a plain
 		// error (which main prefixes with "gazetteer:"). Both empty = success.
 		wantUsage bool

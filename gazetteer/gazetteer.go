@@ -45,8 +45,8 @@ func (b *Builder) With(s Source) *Builder {
 // Unknown names are ignored (a warning is logged, since a name matching no
 // added Source is usually a typo). Returns the Builder for chaining.
 //
-// It is meant to prune Sources a caller never consumes — cutting their fetch
-// latency and failure surface — while keeping the rest of a pre-populated
+// It is meant to prune Sources a caller never consumes - cutting their fetch
+// latency and failure surface - while keeping the rest of a pre-populated
 // roster intact (e.g. factory.BuilderDefault), including Sources added to that
 // roster later. Call it after the With chain so every default is present to
 // filter. Since Collect runs Sources independently (none reads another's
@@ -80,7 +80,7 @@ func (b *Builder) Without(names ...string) *Builder {
 //
 // The client is stored on ctx via WithHTTPClient when Client.Collect runs;
 // each Source reads it via HTTPClientFrom(ctx). Sources MAY still override
-// with their own Options.HTTPClient — see WithHTTPClient docstring for the
+// with their own Options.HTTPClient - see WithHTTPClient docstring for the
 // precedence rule across the shipped Sources.
 func (b *Builder) WithHTTPClient(c *http.Client) *Builder {
 	b.httpClient = c
@@ -114,8 +114,8 @@ func (b *Builder) WithMaxConcurrency(n int) *Builder {
 // ctx with this deadline; a Source that overruns is cut and its Result is
 // classified StatusFailedTransient (the deadline surfaces as
 // context.DeadlineExceeded, which the Status taxonomy treats as
-// retryable), while its fast siblings complete normally. Every Result —
-// including the timed-out one — carries its ElapsedMS.
+// retryable), while its fast siblings complete normally. Every Result -
+// including the timed-out one - carries its ElapsedMS.
 //
 // Enforcement is cooperative: Query runs synchronously, so a Source that
 // ignores its context is not interrupted, only judged when it returns. A
@@ -125,12 +125,12 @@ func (b *Builder) WithMaxConcurrency(n int) *Builder {
 // Data is dropped and the Status is StatusFailedTransient.
 //
 // The default is 0 (disabled): no per-source deadline, matching the
-// historical behavior. This is deliberate — "the data is the product",
+// historical behavior. This is deliberate - "the data is the product",
 // and multi-request Sources (dvf's per-section fan-out, osm's mirror
 // ladder) can legitimately run for minutes to return complete data, so
 // the library does not silently truncate them out of the box. Only httpx
 // bounds an individual request (60 s). Latency-sensitive callers that must
-// bound the whole Dossier — e.g. an interactive endpoint — should opt in
+// bound the whole Dossier - e.g. an interactive endpoint - should opt in
 // to a generous ceiling (45 s is a reasonable starting point: longer than
 // any single HTTP request, short enough to cap the worst case). A Source
 // that overruns loses only its own contribution; the Dossier degrades
@@ -206,7 +206,7 @@ func (c *Client) Collect(ctx context.Context, l Listing) Dossier {
 // Client, sorted. Use it to validate CollectSome subsets up front, to
 // compute "everything except X" allow-lists, or to render what a Collect
 // will run. (Contrast with gazetteer.RegisteredNames, which lists every
-// Result type registered process-wide — including Sources this Client
+// Result type registered process-wide - including Sources this Client
 // was built without.)
 func (c *Client) SourceNames() []string {
 	names := make([]string, 0, len(c.sources))
@@ -218,7 +218,7 @@ func (c *Client) SourceNames() []string {
 }
 
 // CollectSome runs only the configured Sources whose Name is in names, in
-// parallel, and returns a partial Dossier — Sources not named are skipped.
+// parallel, and returns a partial Dossier - Sources not named are skipped.
 // A name matching no configured Source is ignored but logged as a warning
 // (it is usually a typo and yields no Result for that name). Semantics
 // otherwise match Collect. Use it to fetch a fast, decision-critical subset
@@ -336,7 +336,7 @@ func runOne(ctx context.Context, s Source, l Listing, timeout time.Duration) (r 
 		Version:   s.Version(),
 		FetchedAt: start,
 	}
-	// Record the elapsed time for every run — success, empty, failure,
+	// Record the elapsed time for every run - success, empty, failure,
 	// timeout, or recovered panic. Registered first so it runs LAST
 	// (defers are LIFO), capturing the final Result after the panic
 	// recovery below has stamped its Status.
@@ -387,7 +387,7 @@ func runOne(ctx context.Context, s Source, l Listing, timeout time.Duration) (r 
 	} else {
 		// The shipped convention is an `Evidence` FIELD on the typed
 		// Result (tagged json:"-"), which by Go's rules cannot coexist
-		// with an `Evidence()` method — so a conventional Result can
+		// with an `Evidence()` method - so a conventional Result can
 		// never satisfy Evidencer. Pick the field up reflectively so
 		// the envelope slot (and the Dossier JSON "evidence" key) works
 		// for every source, not just custom Evidencer implementations.
@@ -398,7 +398,7 @@ func runOne(ctx context.Context, s Source, l Listing, timeout time.Duration) (r 
 
 // evidenceField returns the value of an exported, non-zero `Evidence`
 // struct field on data (a pointer to struct, per the Source contract),
-// or nil. One FieldByName per Result — negligible next to a Query.
+// or nil. One FieldByName per Result - negligible next to a Query.
 func evidenceField(data any) any {
 	v := reflect.ValueOf(data)
 	if v.Kind() == reflect.Pointer {

@@ -24,7 +24,7 @@ import (
 // a per-agglo ZIP at the observatory site bundling the observed-rent table
 // (Base_OP_<year>_<code>.csv) and the commune→zone map (<code>Zonage<year>.csv),
 // ";"-separated, in a per-agglo-varying encoding (UTF-8 or ISO-8859-1) and with
-// per-agglo-varying column names — handled by decodeText and firstCol.
+// per-agglo-varying column names - handled by decodeText and firstCol.
 type aggloSpec struct {
 	code string
 	name string
@@ -43,7 +43,7 @@ func (s aggloSpec) url() string {
 // snapshot. Each was verified to use the join convention this transform relies
 // on (the zonage Zone matches the last segment of the rents' Zone_calcul code);
 // agglomerations with an incompatible multi-level zone layout (e.g. Paris
-// intra-muros L7501) are deliberately excluded — Paris rents are served by
+// intra-muros L7501) are deliberately excluded - Paris rents are served by
 // encadrement. Extend this list (and re-run `refresh --go-embed-update`) to
 // cover more perimeters.
 var aggloSpecs = []aggloSpec{
@@ -74,7 +74,7 @@ var aggloSpecs = []aggloSpec{
 // Each agglo is an INDEPENDENT upstream archive, and the per-agglo CSV layouts
 // are heterogeneous (column names, encodings, a few malformed headers). So a
 // single agglo that is absent or unparseable is skipped rather than failing the
-// whole rebuild — one bad archive must not sink the national snapshot. The
+// whole rebuild - one bad archive must not sink the national snapshot. The
 // build still fails loudly if it ends up with no agglos at all (a systematic
 // breakage). Per-agglo correctness is covered by the offline golden test on
 // parseAgglo.
@@ -92,7 +92,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		}
 		a, err := parseAgglo(spec, buf)
 		if err != nil || a == nil {
-			continue // unparseable / incompatible layout — skip this agglo
+			continue // unparseable / incompatible layout - skip this agglo
 		}
 		out.Agglos = append(out.Agglos, *a)
 	}
@@ -308,7 +308,7 @@ func sortZoneIDs(zs []string) {
 }
 
 // olrReletLabel is the anciennete_locataire value marking a cell restricted to
-// leases signed less than a year ago — the "emménagés récents" / relet market,
+// leases signed less than a year ago - the "emménagés récents" / relet market,
 // the level a landlord actually re-lets at (vs the all-tenancies median, which
 // is dragged down by long-standing, under-indexed leases).
 const olrReletLabel = "1. Moins de 1 an"

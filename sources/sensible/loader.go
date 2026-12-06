@@ -125,8 +125,8 @@ func (idx *Index) ZoneCount() int {
 	return len(idx.feats)
 }
 
-// resolve classifies (lat, lon) against every zone — QRR polygons then the
-// curated circles — and returns the containing zones (DistanceM 0) and the
+// resolve classifies (lat, lon) against every zone - QRR polygons then the
+// curated circles - and returns the containing zones (DistanceM 0) and the
 // zones whose boundary lies within NearbyMeters (DistanceM set). 66 zones,
 // each bbox-prefiltered: the common far-from-everything case costs 66 box
 // tests and nothing else.
@@ -168,7 +168,7 @@ func (idx *Index) resolve(lat, lon float64) (in, nearby []Zone) {
 // curated circle) whose perimeter intersects the commune identified by its
 // INSEE code. The mapping comes from zoneCommunes / curatedZone.INSEE (see
 // communes.go for the construction); arrondissements fold to the parent
-// commune. DistanceM is 0 on every returned Zone — at this grain the question
+// commune. DistanceM is 0 on every returned Zone - at this grain the question
 // is "does the commune host such a zone?", not "how far is this address?".
 // Intended for batch screens (one row per commune) alongside qpv.HasQPV.
 func (idx *Index) ZonesForCommune(insee string) []Zone {
@@ -214,7 +214,7 @@ func expand(b geopoly.BBox, m, atLat float64) geopoly.BBox {
 // are dense enough that the difference is a few tens of metres at most". That
 // assumption is false for 7 of the 62 shipped zones: across 29 417 edges the
 // median is 15.9 m but the longest is 2 234 m, and a point 50 m outside the
-// Lunel/Mauguio perimeter sits on such an edge — it was reported as no zone
+// Lunel/Mauguio perimeter sits on such an edge - it was reported as no zone
 // nearby at all, where the doc promises "zones whose boundary lies within this
 // distance".
 func boundaryDistanceM(mp geopoly.MultiPolygon, lat, lon, maxMeters float64) (float64, bool) {

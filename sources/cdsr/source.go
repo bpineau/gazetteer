@@ -37,7 +37,7 @@ const Version = sourceVersion
 // useful about the listing's own neighbourhood.
 //
 // Fixed, not runtime-tunable (exposed for consumers that want to label the
-// range). Result.Within3km mirrors this value — keep the two in sync if it ever
+// range). Result.Within3km mirrors this value - keep the two in sync if it ever
 // changes.
 const MaxNearestMeters = 3000.0
 
@@ -149,7 +149,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

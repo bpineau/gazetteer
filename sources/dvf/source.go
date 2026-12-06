@@ -34,7 +34,7 @@ const Name = "dvf"
 //
 // History:
 //   - v1: initial release (commune → neighborhood → department ladder, no
-//     nature_mutation filter — pooled Vente + VEFA + adjudication +
+//     nature_mutation filter - pooled Vente + VEFA + adjudication +
 //     échange + terrain).
 //   - v2: FilterMutations now restricts to nature_mutation = "Vente"
 //     (ordinary resales). VEFA neuf / adjudication / échange / terrain à
@@ -107,7 +107,7 @@ const MaxConsecutiveTransportErrors = 3
 
 // MaxConsecutive429 is the threshold above which a sustained run of
 // HTTP 429 responses against the DVF endpoint trips the breaker.
-// DVF (data.gouv.fr) is not rate-limited under normal conditions —
+// DVF (data.gouv.fr) is not rate-limited under normal conditions -
 // this is a defensive layer so an unexpected 429 burst (CDN outage,
 // upstream throttling change) does not burn the maintenance run on
 // retry-backoff. Sporadic 429s reset on the next 2xx.
@@ -127,7 +127,7 @@ const sectionPrefilterMarginMeters = 150.0
 
 // dvfAPIHost / cadastreHost are the live endpoints the Source calls. Exposed
 // indirectly through HostRateLimits so callers can grant them a higher
-// per-host rate than the polite httpx default (2 req/s) — both data.gouv.fr
+// per-host rate than the polite httpx default (2 req/s) - both data.gouv.fr
 // APIs comfortably serve ~10 req/s, and the per-section fan-out is otherwise
 // throttle-bound on dense communes.
 const (
@@ -163,7 +163,7 @@ func HostRateLimits() map[string]httpx.HostOptions {
 // pre-resolve the commune themselves).
 type Options struct {
 	// HTTP is the production HTTP client. When nil, NewSource builds a
-	// rate-limited httpx client seeded with HostRateLimits() — polite
+	// rate-limited httpx client seeded with HostRateLimits() - polite
 	// but per-Source (no shared cache, no cross-Source rate-limit
 	// pooling). Production wiring should pass the factory's shared
 	// client instead.
@@ -214,13 +214,13 @@ type Source struct {
 	// queryMemo already dedupes within one ladder walk; this closes the
 	// remaining gap where two Collects for nearby addresses would fetch
 	// the same section payload simultaneously. It only merges in-flight
-	// duplicates — nothing is cached, so there is no staleness. See
+	// duplicates - nothing is cached, so there is no staleness. See
 	// fetchMutations.
 	mutationsSF singleflight.Group
 }
 
 // ErrCircuitTripped is returned when the upstream DVF endpoint has
-// tripped the process-local circuit breaker — i.e. a run of consecutive
+// tripped the process-local circuit breaker - i.e. a run of consecutive
 // transport / context-deadline failures crossed the threshold. The flag
 // is process-scoped; a fresh run starts fresh.
 //
@@ -229,8 +229,8 @@ type Source struct {
 // for cross-source diagnostics.
 var ErrCircuitTripped = gazetteer.NewCircuitTrippedError(Name)
 
-// NewSource builds a dvf Source. The zero-value Options is valid — a
-// nil HTTP gets a fresh rate-limited client (see Options.HTTP) — so the
+// NewSource builds a dvf Source. The zero-value Options is valid - a
+// nil HTTP gets a fresh rate-limited client (see Options.HTTP) - so the
 // constructor matches the uniform per-source contract:
 //
 //	src := dvf.NewSource(dvf.Options{HTTP: hc, Geocoder: ban})
@@ -273,7 +273,7 @@ func (s *Source) Name() string { return Name }
 func (s *Source) Version() int { return sourceVersion }
 
 // logger returns the Source's slog.Logger with the `comp` field set.
-// Safe on nil — falls back to slog.Default().
+// Safe on nil - falls back to slog.Default().
 func (s *Source) logger() *slog.Logger {
 	if s == nil || s.opts.Logger == nil {
 		return slog.Default().With(slog.String("comp", "gazetteer.dvf"))
@@ -375,7 +375,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		valuePerM2Cents = &v
 		if l.SurfaceM2 != nil && *l.SurfaceM2 > 0 {
 			// Compute the total in float space so a fractional surface
-			// (90.5 m²) is not silently truncated to its integer floor —
+			// (90.5 m²) is not silently truncated to its integer floor -
 			// the previous `v * int64(*l.SurfaceM2)` lost up to 0.99 m²
 			// of value on every non-integer surface.
 			tot := int64(math.Round(p50 * (*l.SurfaceM2) * 100))
@@ -428,7 +428,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 //
 //  1. listing.INSEE when non-empty (trusted).
 //  2. BAN forward on the address (high-confidence trust). The bare
-//     l.Address is passed (NOT pre-joined with zip/city) —
+//     l.Address is passed (NOT pre-joined with zip/city) -
 //     GeocodeQuery.String() appends zip/city only when absent, and
 //     doubling them was a documented geocode-score regression.
 //  3. BAN reverse on listing.Lat/Lon when present (enabled when the
@@ -590,7 +590,7 @@ func concat(chunks [][]Mutation) []Mutation {
 // concurrent fetches for the SAME (insee, section) across different Query
 // calls into a single upstream request via mutationsSF. Nearby-address
 // Collects that reach the same cadastral section therefore pay for it once
-// while it is in flight — the per-Query queryMemo only dedupes within one
+// while it is in flight - the per-Query queryMemo only dedupes within one
 // ladder walk, so without this the shared payload would be re-fetched in
 // parallel. It merges in-flight duplicates only; nothing is cached, so a
 // completed fetch releases its key and the next call fetches fresh data
@@ -601,7 +601,7 @@ func concat(chunks [][]Mutation) []Mutation {
 //   - Context isolation. The shared fetch runs on context.WithoutCancel of
 //     the initiating caller's ctx, so an initiator that gives up (its ctx
 //     is cancelled or times out) does NOT cancel the request the surviving
-//     waiters still depend on — a cancelled initiator must not poison the
+//     waiters still depend on - a cancelled initiator must not poison the
 //     shared result. GetMutations still wraps its GET in APICallTimeout, so
 //     detaching from the caller's deadline cannot leak an unbounded
 //     request; WithoutCancel keeps the ctx values (HTTP client, logger).
@@ -609,8 +609,8 @@ func concat(chunks [][]Mutation) []Mutation {
 //     promptly with ctx.Err() without waiting on the shared flight.
 //
 //   - Error fidelity. singleflight delivers the (value, error) pair to
-//     every waiter, so a failure — a transport error, or a breaker-tripped
-//     ErrCircuitOpen that GetMutations returns before any HTTP call — is
+//     every waiter, so a failure - a transport error, or a breaker-tripped
+//     ErrCircuitOpen that GetMutations returns before any HTTP call - is
 //     propagated to all waiters as an error and is never shared as a
 //     successful empty response.
 func (s *Source) fetchMutations(ctx context.Context, insee, section string) (MutationsResponse, error) {
@@ -641,7 +641,7 @@ func (s *Source) circuitTripped() bool {
 // fetchAddressRadiusMutations collects the mutations the address_radius tier
 // post-filters. It prefilters the primary commune's cadastral sections to the
 // few whose bounding box falls within the disk (radius + margin) around the
-// point, then fetches only those — turning a ~50-section Paris-arrondissement
+// point, then fetches only those - turning a ~50-section Paris-arrondissement
 // fan-out into a handful of calls. If the prefilter is unavailable (cadastre
 // fetch failed, or no section qualifies), it falls back to the full commune
 // fan-out so the tier never silently loses coverage.
@@ -655,7 +655,7 @@ func (s *Source) fetchAddressRadiusMutations(ctx context.Context, memo *queryMem
 	insee := communesINSEE[0]
 	secs := s.sectionsNearPoint(ctx, memo, insee, lat, lon, DVFAddressRadiusMeters+sectionPrefilterMarginMeters)
 	if len(secs) == 0 {
-		// Prefilter unavailable — preserve the original full-commune behavior.
+		// Prefilter unavailable - preserve the original full-commune behavior.
 		return s.fetchMutationsForCommunes(ctx, memo, communesINSEE[:1])
 	}
 	muts, raw = s.fetchSections(ctx, memo, insee, secs)
@@ -663,8 +663,8 @@ func (s *Source) fetchAddressRadiusMutations(ctx context.Context, memo *queryMem
 }
 
 // sectionsNearPoint returns the DVF section codes for `insee` whose cadastral
-// bounding box lies within radiusM of (lat, lon). Returns nil — signalling
-// "prefilter unavailable, fall back" — when the cadastre geometry can't be
+// bounding box lies within radiusM of (lat, lon). Returns nil - signalling
+// "prefilter unavailable, fall back" - when the cadastre geometry can't be
 // fetched or yields no codes. The bbox test is conservative (a box never
 // underestimates its geometry's extent), so a section is dropped only when no
 // point inside it can possibly be within the radius.
@@ -699,9 +699,9 @@ func (s *Source) sectionsNearPoint(ctx context.Context, memo *queryMemo, insee s
 // to MB; the reduced []SectionGeo is a few hundred bytes, so that is the
 // form worth caching (cf. SectionDiscoverer.PrimeGeos).
 //
-// A live download also primes the section-CODE list — the geo response
+// A live download also primes the section-CODE list - the geo response
 // contains the codes, filtered and formatted exactly as
-// FetchCadastreSections would return them — into the per-Query memo and
+// FetchCadastreSections would return them - into the per-Query memo and
 // the kvcache, so the commune tier's resolveSections never re-downloads
 // the same GeoJSON seconds later. A kvcache hit primes the memo'd code
 // list too, covering the case where the code cache was lost separately.
@@ -715,7 +715,7 @@ func (s *Source) sectionGeos(ctx context.Context, memo *queryMemo, insee string)
 			slog.String("insee", insee),
 			slog.Any("err", err),
 		)
-		// Fall through — fetch from cadastre below.
+		// Fall through - fetch from cadastre below.
 	}
 	if len(cached) > 0 {
 		memo.storeGeos(insee, cached)
@@ -747,8 +747,8 @@ func (s *Source) sectionGeos(ctx context.Context, memo *queryMemo, insee string)
 
 // sectionCodes projects geos down to its DVF section-code list. By
 // construction this is the same set FetchCadastreSections returns for
-// the commune — both fetchers apply the same commune/format filters and
-// dedup — so it can safely prime the section-code cache.
+// the commune - both fetchers apply the same commune/format filters and
+// dedup - so it can safely prime the section-code cache.
 func sectionCodes(geos []SectionGeo) []string {
 	out := make([]string, 0, len(geos))
 	for _, g := range geos {
@@ -768,11 +768,11 @@ func bboxEmpty(b geopoly.BBox) bool {
 // independently. A point inside the box clamps to itself → distance 0.
 //
 // The independent-axis clamp is a tight lower bound for the small boxes at
-// mid-latitudes this package deals with (a cadastral section at 42–51 °N: the
+// mid-latitudes this package deals with (a cadastral section at 42-51 °N: the
 // overestimate is sub-metre, dwarfed by sectionPrefilterMarginMeters). It is
 // NOT a general primitive: near the poles the great-circle nearest point on a
 // meridian edge bows poleward and the clamp can overestimate substantially.
-// Callers must pass a non-empty box (see bboxEmpty) — an inverted box yields
+// Callers must pass a non-empty box (see bboxEmpty) - an inverted box yields
 // NaN here.
 func pointToBBoxMeters(lat, lon float64, b geopoly.BBox) float64 {
 	cLat := math.Max(b.MinLat, math.Min(lat, b.MaxLat))
@@ -785,12 +785,12 @@ func pointToBBoxMeters(lat, lon float64, b geopoly.BBox) float64 {
 //
 //  1. Per-Query memo hit (primed by an earlier tier or by sectionGeos).
 //  2. Read the kv_cache via SectionsForCommune. Trust a non-empty result.
-//  3. On cache miss, query cadastre.data.gouv.fr — which gives the
+//  3. On cache miss, query cadastre.data.gouv.fr - which gives the
 //     exact set of sections that exist for the commune, including
 //     1-letter codes (e.g. Stains "0000A"). Re-prime the cache on
 //     success.
 //  4. On cadastre 404 / network failure, return empty (NOT memoised, so
-//     a later tier retries) — the legacy 000AA..000ZZ brute-force walker
+//     a later tier retries) - the legacy 000AA..000ZZ brute-force walker
 //     was removed since the cadastre primer covers 100 % of communes.
 //
 // Empty results bubble up as len==0; the caller (mutation collector)
@@ -805,7 +805,7 @@ func (s *Source) resolveSections(ctx context.Context, memo *queryMemo, insee str
 			slog.String("insee", insee),
 			slog.Any("err", err),
 		)
-		// Fall through — try cadastre below.
+		// Fall through - try cadastre below.
 	}
 	if len(cached) > 0 {
 		memo.storeSections(insee, cached)
@@ -852,7 +852,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

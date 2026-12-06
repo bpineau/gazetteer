@@ -90,7 +90,7 @@ type Set struct {
 
 	// Vintage is the reference period the embedded data is current to, as
 	// "YYYY-MM" (the month the underlying data represents, NOT the download
-	// date), or "" when not tracked. It powers the freshness guard (Overdue) —
+	// date), or "" when not tracked. It powers the freshness guard (Overdue) -
 	// the tripwire that would have caught a barème or price window silently
 	// going years stale.
 	Vintage string

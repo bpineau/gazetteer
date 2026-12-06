@@ -17,7 +17,7 @@ func TestParseList_Paris11(t *testing.T) {
 		t.Fatal("expected non-empty results")
 	}
 
-	// Spot-check the first row — corresponds to the most recent
+	// Spot-check the first row - corresponds to the most recent
 	// "82 Rue de la Roquette" Paris 11 DPE captured live.
 	r0 := rows[0]
 	if r0.NumeroDPE == "" {
@@ -104,7 +104,7 @@ func TestPickBestByNumber_LeadingMatch(t *testing.T) {
 func TestPickBestByNumber_DoesNotMatchOnPrefix(t *testing.T) {
 	t.Parallel()
 
-	// "180 Rue" must not match "18" — digit boundary.
+	// "180 Rue" must not match "18" - digit boundary.
 	rows := []Row{
 		{AdresseBAN: "180 Rue X 75011 Paris"},
 	}

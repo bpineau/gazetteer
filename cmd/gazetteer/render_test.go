@@ -83,7 +83,7 @@ func fillValue(t *testing.T, v reflect.Value, depth int) {
 			fillValue(t, f, depth-1)
 		}
 	default:
-		// interfaces, chans, funcs: leave zero — no renderer reads them.
+		// interfaces, chans, funcs: leave zero - no renderer reads them.
 	}
 }
 

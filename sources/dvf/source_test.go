@@ -324,8 +324,8 @@ func queryAddressRadius(t *testing.T, p banx.Precision) *Result {
 		t.Fatalf("PrimeFromList: %v", err)
 	}
 	// Prime the section GEOMETRY too. Without it sectionsNearPoint falls
-	// through to the live cadastre API — the one network call left in this
-	// package's tests — and came back with every real section of the 7e, each
+	// through to the live cadastre API - the one network call left in this
+	// package's tests - and came back with every real section of the 7e, each
 	// of which this stub answers with the SAME 16 mutations. The tier then
 	// scored one sale dozens of times over, which the single-built-local rule
 	// now (rightly) refuses. Priming keeps the test hermetic and leaves the

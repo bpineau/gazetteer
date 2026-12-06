@@ -12,7 +12,7 @@ import (
 	"github.com/bpineau/gazetteer/helpers/geoindex"
 )
 
-// coordDecimals rounds contour coordinates to ~1 m — far finer than any IRIS
+// coordDecimals rounds contour coordinates to ~1 m - far finer than any IRIS
 // boundary, and enough to keep the embedded artifact compact.
 const coordDecimals = 5
 

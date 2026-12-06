@@ -1,7 +1,7 @@
 // Package geodist computes great-circle (haversine) distances
 // between (lat, lon) points on Earth.
 //
-// Earth radius: R = 6371.0 km — the IUGG mean radius. The package
+// Earth radius: R = 6371.0 km - the IUGG mean radius. The package
 // is a thin numerical kernel; it allocates nothing per call and is
 // safe for concurrent use.
 //

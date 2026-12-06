@@ -83,7 +83,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{setV1, setV2} }
 //  4. When neither V1 nor V2 has any signal: return a result with
 //     IsEmpty()==true and ConfidenceNone.
 //
-// Property type is not consulted — the TF estimate applies to the
+// Property type is not consulted - the TF estimate applies to the
 // habitable surface regardless of apartment vs house. Callers that
 // care can filter via Listing.PropertyType themselves.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
@@ -175,7 +175,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

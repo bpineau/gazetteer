@@ -56,7 +56,7 @@
 // We surface this as confidence="low" + sample_size=0 (no score
 // extracted).
 //
-// No private API endpoint exists — the rendered HTML *is* the data.
+// No private API endpoint exists - the rendered HTML *is* the data.
 // Public endpoint, no auth, no quota documented.
 //
 // # Rhythm & rate-limit
@@ -77,7 +77,7 @@ import (
 
 // ParsedResult is what the parser extracts from one tensiometre HTML
 // response. All fields are optional; the caller decides how to surface
-// missing data. Internal — the Source's BuildResult projects it onto
+// missing data. Internal - the Source's BuildResult projects it onto
 // the public Result type (which uses snake_case JSON tags for
 // persistence).
 type ParsedResult struct {
@@ -361,7 +361,7 @@ func decodeLatin1(b []byte) string {
 }
 
 // decodeEntities resolves the handful of HTML entities LocService
-// emits. We hand-roll the table to avoid an external dep — the page
+// emits. We hand-roll the table to avoid an external dep - the page
 // vocabulary is small and stable.
 var entityReplacements = []string{
 	"&eacute;", "é",

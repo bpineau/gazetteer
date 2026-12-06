@@ -48,7 +48,7 @@ func TestDefaultDetector_DataDomeBlocked(t *testing.T) {
 // TestDataDome_LegitTagsJS_NotBlocked is THE load-bearing test for
 // this package. Every legitimate MA / castorus / pappers page
 // embeds the DataDome client SDK at //js.datadome.co/tags.js as a
-// regular asset. The detector MUST NOT flag those pages — a regression
+// regular asset. The detector MUST NOT flag those pages - a regression
 // here turns every successful enrich response into a 24h ErrAntiBot
 // skip and silently kills the enricher.
 func TestDataDome_LegitTagsJS_NotBlocked(t *testing.T) {
@@ -59,11 +59,11 @@ func TestDataDome_LegitTagsJS_NotBlocked(t *testing.T) {
 		`<div class="results">… 30 listings …</div>` +
 		`</body></html>`)
 	if got := DefaultDetector().Detect(body, nil); got != None {
-		t.Fatalf("legit page carrying js.datadome.co/tags.js was flagged %v — false-positive regression", got)
+		t.Fatalf("legit page carrying js.datadome.co/tags.js was flagged %v - false-positive regression", got)
 	}
 	// Belt-and-braces: the standalone DataDomeDetector must also pass.
 	if got := (DataDomeDetector{}).Detect(body, nil); got != None {
-		t.Fatalf("DataDomeDetector flagged tags.js asset — got %v want None", got)
+		t.Fatalf("DataDomeDetector flagged tags.js asset - got %v want None", got)
 	}
 }
 

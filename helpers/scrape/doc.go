@@ -5,7 +5,7 @@
 //     uniform error message. Use this when you already have raw bytes.
 //   - scrape.AbsoluteURL(base, ref) resolves a relative href against a
 //     base, accepting absolute / root-relative / "./..." / bare-path
-//     shapes — the union of every adapter's hand-rolled resolver.
+//     shapes - the union of every adapter's hand-rolled resolver.
 //
 // Sub-packages: helpers/scrape/antibot for shared interstitial detection.
 package scrape

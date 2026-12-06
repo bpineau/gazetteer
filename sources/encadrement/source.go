@@ -31,7 +31,7 @@ const Name = "encadrement"
 //
 // v3 re-ingests the EPT barèmes from the authoritative DRIHL référence-loyer
 // KML (arrêté "du 01 juin 2026") instead of the obsolete 2022/2023 data.gouv
-// flat export — caps rise ~6-13% across the 93. Bumped so any datadir cache
+// flat export - caps rise ~6-13% across the 93. Bumped so any datadir cache
 // built from the stale v2 barème is superseded by the embedded v3 artifact.
 //
 // v4 fixes what the grille was read with. The Lyon snapshot now carries the
@@ -359,7 +359,7 @@ func normalizePropertyType(t string) string {
 // cellFilter names the grille cells a query selects inside its zone.
 //
 // Both axes are optional and a zero means "unknown, span every published
-// bucket" — the grille has no cell for "any number of rooms", so spanning is
+// bucket" - the grille has no cell for "any number of rooms", so spanning is
 // the only honest reading of a missing input, and the median across the
 // spanned cells is what the Result then carries.
 type cellFilter struct {
@@ -403,8 +403,8 @@ func (f cellFilter) matches(e Entry) bool {
 // match; a no-cell match always degrades to ConfidenceNone, and an unknown
 // rooms count caps it at ConfidenceLow.
 //
-// When a BuildYear selects no cell — a territory whose époque vocabulary this
-// package does not parse — the collapse retries across every époque rather
+// When a BuildYear selects no cell - a territory whose époque vocabulary this
+// package does not parse - the collapse retries across every époque rather
 // than reporting the address unregulated, and says so in the Evidence.
 //
 // The unfurnished selection decides the reading (its époque fallback, its
@@ -515,7 +515,7 @@ func clampPiece(rooms int) int {
 // The INSEE is the authoritative commune code and wins whenever it is set:
 // the zip is only consulted for a listing that carries none. A listing whose
 // INSEE says Saint-Denis and whose zip says 75001 is therefore resolved as
-// Saint-Denis, not silently promoted to Paris on the weaker identifier — the
+// Saint-Denis, not silently promoted to Paris on the weaker identifier - the
 // same rule lyonINSEE follows.
 func parisArrondissement5(zip, insee string) string {
 	if insee != "" {
@@ -527,8 +527,8 @@ func parisArrondissement5(zip, insee string) string {
 	return ""
 }
 
-// parisArrondissementFromINSEE converts a 75101..75120 commune code — what the
-// BAN returns for any Paris address — into the same 2-digit key. The parent
+// parisArrondissementFromINSEE converts a 75101..75120 commune code - what the
+// BAN returns for any Paris address - into the same 2-digit key. The parent
 // code 75056 carries no arrondissement and yields "".
 func parisArrondissementFromINSEE(insee string) string {
 	return twoDigitKey(arrondissementNumber(insee, "751", 20))
@@ -626,7 +626,7 @@ func lyonINSEE(insee, zip string) string {
 
 // arrondissementNumber reads the arrondissement number off a 5-character code
 // that starts with prefix, bounded by count. It returns 0 when code is not
-// such a code — a different commune, a malformed length, a non-digit tail, or
+// such a code - a different commune, a malformed length, a non-digit tail, or
 // an out-of-range number like the "00" of a parent code.
 //
 // The prefix carries the spelling, which differs per family: Paris
@@ -687,7 +687,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

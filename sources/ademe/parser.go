@@ -10,13 +10,13 @@
 //
 // returns DPE rows scoped by Elasticsearch-style query strings. The
 // Source scopes by `code_postal_ban` (indexed) and full-text searches
-// the BAN adresse with "<num> <street>" — sorted by relevance score
+// the BAN adresse with "<num> <street>" - sorted by relevance score
 // then date_etablissement_dpe descending so the most recent DPE for the
 // right address wins.
 //
 // # Match strategy
 //
-//  1. Resolve the listing's zip — preferring Listing.Zip, falling back
+//  1. Resolve the listing's zip - preferring Listing.Zip, falling back
 //     to the Options.Geocoder when missing / malformed.
 //  2. Query the ADEME endpoint with the zip + the trimmed listing
 //     address (number + street tokens).
@@ -93,7 +93,7 @@ func ParseList(body []byte) ([]Row, error) {
 // adresse_brut, as fallback) starts with `wantNum` followed by a
 // non-digit boundary, then picks one. This is the post-filter applied
 // when the full-text query returned several rows on the same street
-// and the listing had a known street number — we want "82 RUE", not
+// and the listing had a known street number - we want "82 RUE", not
 // "78 RUE".
 //
 // When `wantSurface` > 0 and several rows at the same street number
@@ -114,7 +114,7 @@ func ParseList(body []byte) ([]Row, error) {
 //
 // Street-aware selection (v3): when `wantStreetKey` is non-empty and any
 // number-matching row is ALSO on the listing's street (per streetKey),
-// the pick is restricted to that street-matching subset — this prevents
+// the pick is restricted to that street-matching subset - this prevents
 // picking "8 Cour des Petites Ecuries" when the caller asked for "8 Rue
 // des Petites Ecuries" (both share number 8 and the discriminating name
 // tokens, so a number-only filter would otherwise pick the wrong voie).
@@ -155,7 +155,7 @@ func PickBestByNumber(rows []Row, wantNum, wantStreetKey string, wantSurface flo
 // streetTypeAbbrev canonicalises common French voie-type abbreviations
 // to their full spelling, so "av des Champs" and "avenue des Champs"
 // compare equal. The type word is KEPT (it is the discriminator that
-// tells "rue" apart from "cour") — only normalised, never dropped.
+// tells "rue" apart from "cour") - only normalised, never dropped.
 var streetTypeAbbrev = map[string]string{
 	"av":   "avenue",
 	"ave":  "avenue",
@@ -283,7 +283,7 @@ func startsWithDigit(s string) bool {
 // streetTokensEqual compares two street signatures order-insensitively
 // (token-set equality on the multiset of tokens). This tolerates the
 // occasional token-reordering between adresse_ban and adresse_brut while
-// still requiring the SAME type word and SAME name tokens — so "rue
+// still requiring the SAME type word and SAME name tokens - so "rue
 // petites ecuries" never matches "cour petites ecuries".
 func streetTokensEqual(a, b string) bool {
 	if a == b {
@@ -327,7 +327,7 @@ func streetMatches(wantKey string, r Row) bool {
 
 // PickBest returns the index of the best row when no number match is
 // available. Strategy: prefer rows with a non-empty `etiquette_dpe`
-// (the column we actually need), then — when `wantSurface` > 0 —
+// (the column we actually need), then - when `wantSurface` > 0 -
 // the row whose `surface_habitable_logement` is closest to
 // `wantSurface`. Rows without a DPE label fall to the very end, rows
 // without a surface fall back to document order within the DPE-bearing
@@ -550,7 +550,7 @@ type MatchQuality struct {
 //	         etiquette_dpe non-empty AND the surfaces do not contradict
 //	         each other - the row is on the right voie at the right
 //	         number with a DPE label, for a dwelling the right size.
-//	medium : a partial match — number matched OR etiquette present, but
+//	medium : a partial match - number matched OR etiquette present, but
 //	         NOT all of the above. A number-matched, DPE-bearing row on
 //	         the WRONG street is medium, never high; so is one whose
 //	         surface says it is the neighbour's flat.

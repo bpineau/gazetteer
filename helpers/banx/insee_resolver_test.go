@@ -64,7 +64,7 @@ func TestINSEEResolver_FallbackToReverseOnLowScore(t *testing.T) {
 		t.Errorf("Source = %q, want ban_reverse", got.Source)
 	}
 	// The input coords must be preserved (the reverse may return slightly
-	// different ones — typically the centroid of the matched address).
+	// different ones - typically the centroid of the matched address).
 	if got.Lat != 48.876 || got.Lon != 2.296 {
 		t.Errorf("coords not preserved: got (%f, %f)", got.Lat, got.Lon)
 	}

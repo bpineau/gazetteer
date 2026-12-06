@@ -247,7 +247,7 @@ type DownloadOptions struct {
 	// 0 = the 15-minute default. Downloads deliberately bypass the
 	// client-wide request Timeout (60 s by default): that deadline spans
 	// the entire body read, which is wrong for arbitrarily large raw
-	// files — a multi-hundred-MB CSV on a slow mirror is healthy long
+	// files - a multi-hundred-MB CSV on a slow mirror is healthy long
 	// past 60 s.
 	Timeout time.Duration
 }

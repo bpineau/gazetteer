@@ -253,7 +253,7 @@ func (t *Table) CityZip(name, dept string) (string, bool) {
 // name, department) pair, or "" when : the name doesn't match any
 // commune in `dept`, multiple communes in `dept` share the normalized
 // name (ambiguous), or the receiver is nil. Mirrors CityZip's
-// disambiguation rules — the conservative posture is to refuse rather
+// disambiguation rules - the conservative posture is to refuse rather
 // than guess when several INSEEs collide.
 //
 // Used by callers that need the canonical commune code (e.g. for an

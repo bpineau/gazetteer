@@ -1,4 +1,4 @@
-# geodist — great-circle distances
+# geodist - great-circle distances
 
 Haversine distances between (lat, lon) points on Earth, using the IUGG
 mean radius (R = 6371.0 km). A thin numerical kernel: no allocation per

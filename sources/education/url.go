@@ -32,7 +32,7 @@ func URLForINSEE(base, insee string) (string, error) {
 	q.Set("where", "code_commune=\""+insee+"\" and etat=\"OUVERT\"")
 	q.Set("select", "type_etablissement,count(*)")
 	q.Set("group_by", "type_etablissement")
-	// Pre-sized to avoid pagination — there are at most a handful of
+	// Pre-sized to avoid pagination - there are at most a handful of
 	// distinct type_etablissement buckets (≤ 8 today).
 	q.Set("limit", "20")
 	u.RawQuery = q.Encode()

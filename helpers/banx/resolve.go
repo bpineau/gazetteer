@@ -7,7 +7,7 @@ import (
 )
 
 // ResolveLatLon resolves a free-form address into (lat, lon) via the
-// forward geocoder — the shared tail of the spatial sources' "trust the
+// forward geocoder - the shared tail of the spatial sources' "trust the
 // listing's own coords → Geocoder fallback" cascade (cadastre,
 // georisques). Callers test the listing's coordinates first
 // (gazetteer.Listing.Coords) and call this only on a miss, wrapping the
@@ -16,7 +16,7 @@ import (
 // address is the free-form query line (sources conventionally pass
 // "addr zip city" pre-joined); city and zip are the optional
 // GeocodeQuery disambiguation hints. A nil geocoder is an error, and so
-// is a (0, 0) geocode result — null island is not a French address.
+// is a (0, 0) geocode result - null island is not a French address.
 //
 // It applies NO precision and NO score floor: whatever BAN matched comes
 // back, including the commune centre it answers with for an address that
@@ -74,7 +74,7 @@ func ResolveLatLonAt(ctx context.Context, g Geocoder, address, city, zip string,
 
 // ResolveINSEE resolves the input to a 5-digit INSEE commune code via
 // the standard forward/reverse cascade (INSEEResolver, default
-// MinForwardScore) — the shared tail of the INSEE-keyed live sources'
+// MinForwardScore) - the shared tail of the INSEE-keyed live sources'
 // "trust Listing.INSEE → BAN cascade" pattern (bdnb today; dvf's
 // resolveINSEE is the same logic and is expected to adopt this helper
 // next). When g also implements ReverseGeocoder the reverse step is

@@ -12,7 +12,7 @@ import (
 // FetchedAt is when the row was written. Backends MAY fill it in with
 // time.Now() when Set is called with a zero value.
 //
-// ExpiresAt is optional: a nil ExpiresAt means "no TTL — keep forever
+// ExpiresAt is optional: a nil ExpiresAt means "no TTL - keep forever
 // unless Set is called again with the same Key". Get returns rows
 // regardless of expiry; only DeleteExpired enforces the TTL contract.
 type Entry struct {
@@ -56,7 +56,7 @@ type Cache interface {
 }
 
 // ErrNotFound is returned by Cache.Get when no entry exists for the
-// given key. Callers MUST use errors.Is(err, kvcache.ErrNotFound) — the
+// given key. Callers MUST use errors.Is(err, kvcache.ErrNotFound) - the
 // sentinel value is part of the contract; concrete backends may wrap it.
 var ErrNotFound = errors.New("kvcache: not found")
 
@@ -75,7 +75,7 @@ type setConfig struct {
 }
 
 // WithTTL is a SetOption that sets ExpiresAt to FetchedAt + ttl. ttl=0
-// is treated as "no TTL" (ExpiresAt stays nil — the row is kept until
+// is treated as "no TTL" (ExpiresAt stays nil - the row is kept until
 // overwritten).
 //
 // Use this in lieu of computing ExpiresAt yourself when the TTL is the

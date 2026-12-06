@@ -21,7 +21,7 @@ const (
 )
 
 // DefaultWeights encodes the yield-first thesis: the gross-yield axis carries
-// the most weight, the rest temper it. They sum to 1, but need not — Compute
+// the most weight, the rest temper it. They sum to 1, but need not - Compute
 // renormalises over the axes actually present.
 var DefaultWeights = map[string]float64{
 	AxisRendement:   0.42,
@@ -74,7 +74,7 @@ type Axis struct {
 	// Name is the axis identifier (see Axis* constants).
 	Name string `json:"name"`
 
-	// Value is the axis score, 0–100 (higher is better for the investor).
+	// Value is the axis score, 0-100 (higher is better for the investor).
 	// Meaningful only when Present.
 	Value float64 `json:"value"`
 
@@ -94,7 +94,7 @@ type Axis struct {
 
 // Score is the consolidated zone score.
 type Score struct {
-	// Composite is the weighted-mean score over present axes, 0–100. Higher is a
+	// Composite is the weighted-mean score over present axes, 0-100. Higher is a
 	// better yield-first opportunity. 0 when no axis could be scored.
 	Composite float64 `json:"composite"`
 
@@ -178,12 +178,12 @@ func Compute(d gazetteer.Dossier, opts ...Options) Score {
 // defaults wholesale (absent axis → 0); otherwise DefaultWeights applies.
 func weightFor(name string, o Options) float64 {
 	if o.Weights != nil {
-		return o.Weights[name] // 0 when absent — overrides are a complete set
+		return o.Weights[name] // 0 when absent - overrides are a complete set
 	}
 	return DefaultWeights[name]
 }
 
-// totalWeight is the sum of all axis weights under the effective options — the
+// totalWeight is the sum of all axis weights under the effective options - the
 // denominator for the present-weight coverage.
 func totalWeight(o Options) float64 {
 	var t float64
@@ -215,7 +215,7 @@ func confidenceFor(presentW, totalW float64, rendementPresent bool) appraisal.Co
 // --- normalisation helpers ---------------------------------------------------
 
 // lerp maps x linearly from [lo, hi] onto [0, 100], clamped. When hi < lo the
-// mapping is inverted (lower x scores higher) — used for "lower is better"
+// mapping is inverted (lower x scores higher) - used for "lower is better"
 // signals like the tax rate.
 func lerp(x, lo, hi float64) float64 {
 	if lo == hi {

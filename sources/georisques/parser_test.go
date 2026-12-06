@@ -219,7 +219,7 @@ func TestBuildResult_NilReport(t *testing.T) {
 	}
 }
 
-// A86 H4 — level_used stamping. Symmetric with DVF / MA / Pappers Immo /
+// A86 H4 - level_used stamping. Symmetric with DVF / MA / Pappers Immo /
 // Castorus. Address-scope when BRGM resolved the request to the building's
 // exact lat/lon (Adresse.Libelle populated) ; commune-scope otherwise.
 func TestBuildResult_LevelUsed(t *testing.T) {
@@ -240,7 +240,7 @@ func TestBuildResult_LevelUsed(t *testing.T) {
 	})
 
 	t.Run("commune_when_libelle_empty", func(t *testing.T) {
-		r := &Report{} // zero-valued — no Adresse.Libelle
+		r := &Report{} // zero-valued - no Adresse.Libelle
 		r.Commune.CodeInsee = "75111"
 		rb := BuildResult(r)
 		if rb.LevelUsed != LevelCommune {

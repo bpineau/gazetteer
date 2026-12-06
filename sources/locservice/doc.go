@@ -1,5 +1,5 @@
 // Package locservice is a gazetteer.Source for the LocService
-// Tensiomètre Locatif HTML page — a per-INSEE × typology rental
+// Tensiomètre Locatif HTML page - a per-INSEE × typology rental
 // market tension label (`tendu` / `équilibré` / `détendu`) plus a
 // median rent reading.
 //
@@ -10,7 +10,7 @@
 // returns no data the Source widens to the commune-wide call in a
 // single retry and stamps Evidence.FellBack = true on success.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := locservice.NewSource(locservice.Options{

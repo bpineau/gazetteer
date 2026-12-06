@@ -18,7 +18,7 @@ linters:
     - unused
 
     # Bug-class extras worth the noise.
-    - bodyclose        # missed Body.Close() on http.Response — high-signal.
+    - bodyclose        # missed Body.Close() on http.Response - high-signal.
     - errorlint        # error-wrapping correctness with %w.
     - copyloopvar      # since Go 1.22 loop-var capture is fixed; still
                        # warn on the historical `x := x` shim that
@@ -31,7 +31,7 @@ linters:
     - unconvert        # T(x) where x is already T.
     - unparam          # always-unused function parameters.
 
-    # NOT enabled: misspell — the codebase legitimately carries French
+    # NOT enabled: misspell - the codebase legitimately carries French
     # vocabulary (Demandes, Territoires, perimetre, naturels,
     # existant, …) and the linter only knows English.
 
@@ -76,7 +76,7 @@ linters:
         linters:
           - nilerr
 
-      # CLI sub-commands fmt.Fprintf into io.Writer (stdout) — the
+      # CLI sub-commands fmt.Fprintf into io.Writer (stdout) - the
       # return is structurally unhandleable for a printer. Skip
       # errcheck on the cmd/ tree.
       - path: cmd/

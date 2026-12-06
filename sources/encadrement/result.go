@@ -65,7 +65,7 @@ const (
 // Result is the typed payload returned by Source.Query. Exposes the
 // loyer de référence + majoré + zone label trio.
 //
-// Envelope-only fields are NOT part of this payload — those are the
+// Envelope-only fields are NOT part of this payload - those are the
 // framework's responsibility (see gazetteer.Result).
 type Result struct {
 	// LoyerRefMajEURPerM2HC is the loyer de référence majoré (the legal
@@ -128,7 +128,7 @@ type Result struct {
 	Territory string `json:"territory,omitempty"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -137,7 +137,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// Zip is the 5-digit FR postal code the Source consumed when
@@ -222,7 +222,7 @@ func (r *Result) IsEmpty() bool {
 }
 
 // RentEstimate satisfies appraisal.RentEstimator. The encadrement
-// source is a LEGAL CAP, not a market estimate — the contribution
+// source is a LEGAL CAP, not a market estimate - the contribution
 // surfaces:
 //
 //   - EurPerM2Cents : the loyer de référence (the published median
@@ -272,7 +272,7 @@ func (r *Result) RentCap() (int64, bool) {
 // mapEncConfidence translates encadrement's stable confidence strings to
 // the appraisal package's coarse enum. Deliberately NOT
 // appraisal.ParseConfidence: encadrement never emits "high", so any
-// unknown label — including a future "high" — collapses to Low (the
+// unknown label - including a future "high" - collapses to Low (the
 // conservative floor pinned by TestResult_RentEstimateConfidenceMapping).
 func mapEncConfidence(s string) appraisal.Confidence {
 	switch s {
@@ -297,7 +297,7 @@ func nonEmptyZoneSource(s string) string {
 // (the result is empty / IsEmpty would also be true).
 //
 // It keys on the stable Evidence.ZoneID when present (the Seine-Saint-Denis
-// EPTs set it — e.g. "encadrement_plaine_commune_311"), falling back to the
+// EPTs set it - e.g. "encadrement_plaine_commune_311"), falling back to the
 // human Zone label for Paris / Lyon, so the Bracket stays a grep-stable token
 // rather than a free-text label.
 func bracketFor(r *Result) string {

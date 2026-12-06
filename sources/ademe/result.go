@@ -10,7 +10,7 @@ const (
 )
 
 // SkipReason sentinels populated on empty (no-match) results. Stable
-// wire contract — downstream consumers group on these values.
+// wire contract - downstream consumers group on these values.
 const (
 	SkipReasonNoMatch = "no_match"
 	// SkipReasonNumberNotFound: the listing has a house number and no
@@ -23,7 +23,7 @@ const (
 // candidate into the four sub-blobs used by downstream renderers.
 //
 // Envelope-only fields (schema_version, source_version, computed_at,
-// input_hash) are NOT part of this payload — those are the framework's
+// input_hash) are NOT part of this payload - those are the framework's
 // responsibility (see gazetteer.Result).
 type Result struct {
 	// DPE is non-nil when at least one DPE-letter field was populated
@@ -56,7 +56,7 @@ type Result struct {
 	SkipReason string `json:"skip_reason,omitempty"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived (e.g.
 	// a downstream payload's method params).
@@ -68,7 +68,7 @@ type Result struct {
 // was derived (e.g. a downstream payload's method params) read
 // these fields. Other callers can ignore them.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// MatchStrategy is the lookup mode used (today: MatchByZipFulltext).
@@ -96,7 +96,7 @@ type Evidence struct {
 	NumberMatched bool `json:"number_matched"`
 
 	// StreetMatched is true when the picked row's street (voie type word
-	// + name tokens) matched the listing's street — the discriminator
+	// + name tokens) matched the listing's street - the discriminator
 	// that tells "8 Rue des Petites Ecuries" apart from "8 Cour des
 	// Petites Ecuries". False when the query carried no usable street or
 	// the picked row is on a different voie (a wrong-street pick).
@@ -151,7 +151,7 @@ type Adresse struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when ADEME
-// found no usable DPE row for the listing — the framework records
+// found no usable DPE row for the listing - the framework records
 // Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

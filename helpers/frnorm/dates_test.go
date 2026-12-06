@@ -60,7 +60,7 @@ func TestFrenchMonth(t *testing.T) {
 		{"jan", 0, false},       // English-only abbreviation, not used in FR
 		{"janua", 0, false},     // partial
 		{"march", 0, false},     // English
-		{"décembres", 0, false}, // plural — not real
+		{"décembres", 0, false}, // plural - not real
 	}
 	for _, c := range cases {
 		t.Run(c.in, func(t *testing.T) {

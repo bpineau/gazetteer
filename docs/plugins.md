@@ -2,7 +2,7 @@
 
 A Source plugin is any Go package outside the `gazetteer` tree that
 implements `gazetteer.Source`. The framework has no compile-time
-knowledge of which Sources are wired — your plugin is on the same
+knowledge of which Sources are wired - your plugin is on the same
 footing as the shipped Sources under `sources/`.
 
 ## Minimum viable plugin
@@ -70,7 +70,7 @@ type Source interface {
   across every Source registered in a single process.
 - `Version()`: monotonic. Bump it whenever Query's logic changes in a
   way that should invalidate downstream caches.
-- `Query()`: returns the typed payload — typically a pointer to your
+- `Query()`: returns the typed payload - typically a pointer to your
   package's `Result` struct.
 
 ### `init()` registration
@@ -114,7 +114,7 @@ pad, not a channel: return errors, don't panic.
 
 ## Optional interfaces
 
-Implement any subset. The framework type-asserts at runtime — there's
+Implement any subset. The framework type-asserts at runtime - there's
 no compile-time coupling.
 
 ### `EmptyReporter`
@@ -151,7 +151,7 @@ type Result struct {
 and the framework picks that field up reflectively, stamping
 `Result.Evidence` on the envelope (and the Dossier JSON `evidence` key)
 for you. Implement the `Evidencer` interface only when your provenance
-is NOT a plain `Evidence` field — note a type with an `Evidence` field
+is NOT a plain `Evidence` field - note a type with an `Evidence` field
 cannot also have an `Evidence()` method (duplicate name), so the two
 mechanisms are mutually exclusive by construction.
 
@@ -160,7 +160,7 @@ mechanisms are mutually exclusive by construction.
 Don't hand-roll the HTTP body of your `Query`:
 
 - **`gazetteer.FetchUpstream(ctx, client, url, spec)`** is the shared GET
-  with the error taxonomy baked in — transport errors / 5xx / 429 wrap
+  with the error taxonomy baked in - transport errors / 5xx / 429 wrap
   `ErrUpstreamUnavailable` (→ `failed_transient`), other 4xx wrap
   `ErrUpstreamPermanent`, and `FetchSpec.NotFoundBody` maps 404 to your
   "empty payload" so a no-data answer parses instead of failing. Every
@@ -170,7 +170,7 @@ Don't hand-roll the HTTP body of your `Query`:
   before FetchUpstream, like the in-tree live sources do): callers inject
   circuit breakers, quota trippers or recorded fixtures through it.
 - **`gazetteer.QueryTyped[*Result]`** is the body of your package-level
-  `Query` helper and of the `QueryResult` instance method — see any
+  `Query` helper and of the `QueryResult` instance method - see any
   in-tree source.go.
 - Prefer `Options.BaseURL` fields over mutable package-level URL vars:
   package vars cannot be re-exported by consumer wrappers (writes through

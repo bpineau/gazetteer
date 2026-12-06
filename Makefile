@@ -1,4 +1,4 @@
-# gazetteer — convenience targets for building, formatting, linting and
+# gazetteer - convenience targets for building, formatting, linting and
 # refreshing the library.
 #
 # Default goal prints the help (no surprise side-effects when you type

@@ -99,7 +99,7 @@ func epoqueCovers(label string, year int) bool {
 }
 
 // usableBuildYear normalises a Listing.BuildYear into the year to filter on.
-// It returns 0 — "époque unknown, span every bucket" — for a nil pointer and
+// It returns 0 - "époque unknown, span every bucket" - for a nil pointer and
 // for any value outside [minPlausibleBuildYear, this year + buildYearLookahead].
 func usableBuildYear(p *int, now time.Time) int {
 	if p == nil {

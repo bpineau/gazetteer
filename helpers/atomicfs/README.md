@@ -1,4 +1,4 @@
-# atomicfs — rename(2)-based atomic file writes
+# atomicfs - rename(2)-based atomic file writes
 
 A tiny set of helpers for atomic file writes and cheap stat-based
 pre-validation. "Atomic" means: write to a sibling tmpfile, fsync, then

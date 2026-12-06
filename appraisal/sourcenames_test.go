@@ -6,7 +6,7 @@ import (
 
 	"github.com/bpineau/gazetteer/appraisal"
 
-	// Imported for their init() registration — the names below only
+	// Imported for their init() registration - the names below only
 	// appear once each package has registered its Result factory.
 	_ "github.com/bpineau/gazetteer/sources/carteloyers"
 	_ "github.com/bpineau/gazetteer/sources/dvf"

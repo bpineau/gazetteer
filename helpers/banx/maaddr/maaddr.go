@@ -9,7 +9,7 @@ import (
 
 // CanonicalizeAddress asks BAN for the canonical form of a raw address
 // and returns the street-only portion (BAN includes the zip and city
-// in its label, which we strip — the autocomplete-shaped caller already
+// in its label, which we strip - the autocomplete-shaped caller already
 // has them via the property's city/zip context).
 //
 // Returns (normalized, true) ONLY when:

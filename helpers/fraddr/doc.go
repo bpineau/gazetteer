@@ -3,7 +3,7 @@
 // free-form prose into a leading street number, a list of
 // discriminating street-name tokens, and a postcode boundary.
 //
-// Parse is tolerant — it always returns a Parts value even when the
+// Parse is tolerant - it always returns a Parts value even when the
 // input is malformed; callers inspect the populated fields. See Parse
 // for the full normalisation pipeline.
 //

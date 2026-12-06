@@ -13,19 +13,19 @@ import (
 
 // TestCatalogCompleteness is the anti-drift guard: the curated descriptor set
 // must exactly match the set of registered sources. A new source with no
-// descriptor (or a descriptor for a removed source) fails the build — so the
+// descriptor (or a descriptor for a removed source) fails the build - so the
 // machine-readable catalog an AI agent ingests can never silently lie.
 func TestCatalogCompleteness(t *testing.T) {
 	registered := make(map[string]bool)
 	for _, name := range gazetteer.RegisteredNames() {
 		registered[name] = true
 		if _, ok := sourceDescriptors[name]; !ok {
-			t.Errorf("registered source %q has no catalog descriptor — add one in catalog.go", name)
+			t.Errorf("registered source %q has no catalog descriptor - add one in catalog.go", name)
 		}
 	}
 	for name := range sourceDescriptors {
 		if !registered[name] {
-			t.Errorf("catalog descriptor %q is not a registered source — stale entry in catalog.go", name)
+			t.Errorf("catalog descriptor %q is not a registered source - stale entry in catalog.go", name)
 		}
 	}
 }
@@ -64,14 +64,14 @@ func TestSourcesJSONCurrent(t *testing.T) {
 		t.Fatalf("encode catalog: %v", err)
 	}
 	if !bytes.Equal(bytes.TrimSpace(committed), bytes.TrimSpace(buf.Bytes())) {
-		t.Errorf("%s is stale — regenerate:\n\tgo run ./cmd/gazetteer sources catalog --json > docs/sources.json", path)
+		t.Errorf("%s is stale - regenerate:\n\tgo run ./cmd/gazetteer sources catalog --json > docs/sources.json", path)
 	}
 }
 
 // TestEverySourceImplementsEmptyReporter enforces the uniform-contract promise
 // AGENTS.md makes ("learn one source, know all"): every registered Source's
 // typed Result must implement gazetteer.EmptyReporter (IsEmpty). The framework
-// uses it to record StatusOKEmpty, and every caller (and agent) relies on it —
+// uses it to record StatusOKEmpty, and every caller (and agent) relies on it -
 // a new source that omits it silently breaks the contract.
 func TestEverySourceImplementsEmptyReporter(t *testing.T) {
 	for _, name := range gazetteer.RegisteredNames() {
@@ -81,7 +81,7 @@ func TestEverySourceImplementsEmptyReporter(t *testing.T) {
 			continue
 		}
 		if _, ok := f().(gazetteer.EmptyReporter); !ok {
-			t.Errorf("%s Result does not implement gazetteer.EmptyReporter (IsEmpty() bool) — breaks the uniform contract", name)
+			t.Errorf("%s Result does not implement gazetteer.EmptyReporter (IsEmpty() bool) - breaks the uniform contract", name)
 		}
 	}
 }
@@ -104,7 +104,7 @@ func TestBuildCatalog(t *testing.T) {
 }
 
 // TestDescriptorInputTokens validates every descriptor clause against the
-// canonical input vocabulary — a typo'd or unknown token would silently
+// canonical input vocabulary - a typo'd or unknown token would silently
 // break `query --explain`'s diagnosis, so it fails the build instead.
 func TestDescriptorInputTokens(t *testing.T) {
 	for name, desc := range sourceDescriptors {
@@ -155,6 +155,6 @@ func TestCLIDocSourcesListCurrent(t *testing.T) {
 		fmt.Fprintf(&want, "%-14s  v%d%s\n", e.Name, e.Version, dflt)
 	}
 	if got != strings.TrimSpace(want.String()) {
-		t.Errorf("%s: the `sources list` transcript is stale — replace the block with:\n\n%s", path, want.String())
+		t.Errorf("%s: the `sources list` transcript is stale - replace the block with:\n\n%s", path, want.String())
 	}
 }

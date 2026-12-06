@@ -8,7 +8,7 @@ import (
 
 // Derived decision fields over a CommuneOverview row. These are the
 // standard projections every screening consumer needs and used to
-// re-implement (effective price/rent, gross yield, reliability) — they
+// re-implement (effective price/rent, gross yield, reliability) - they
 // live here, next to the data whose semantics they encode, so the rules
 // have one home.
 
@@ -18,12 +18,12 @@ const minSmallSampleN = 8
 
 // maxReliableIQRRatio is the P75/P25 dispersion ratio at or above which
 // the commune's price distribution is considered bimodal / heterogeneous
-// (e.g. a commune mixing a dense center and rural hamlets) — the median
+// (e.g. a commune mixing a dense center and rural hamlets) - the median
 // alone then hides more than it tells.
 const maxReliableIQRRatio = 2.0
 
 // EffectivePriceEURM2 returns the price per m² a screening should use: the
-// small-unit (T1–T2, 18–55 m²) median when the commune had ENOUGH such sales
+// small-unit (T1-T2, 18-55 m²) median when the commune had ENOUGH such sales
 // for a median to mean anything (minSmallSampleN), else the all-unit median
 // (~10 % of communes have no small-unit sale in the window; every dvfagg
 // commune has a positive all-unit median, so the row stays a usable proxy
@@ -33,7 +33,7 @@ const maxReliableIQRRatio = 2.0
 // because the two used to disagree: preferring the small-unit median whenever
 // it was merely positive let a SINGLE sale set a commune's price. Longuyon
 // (54322) has 89 sales at a 845 €/m² median and one small-unit sale at
-// 3 425, which this method returned — 4.05x the commune's own median, which
+// 3 425, which this method returned - 4.05x the commune's own median, which
 // drags GrossYieldPct from about 16.5 % to 4.07 % and buries the row in any
 // yield ranking. 3 515 of the 9 090 embedded communes carry between 1 and 7
 // small-unit sales, so this is the rule outside dense markets, not an edge.
@@ -73,7 +73,7 @@ func (o CommuneOverview) GrossYieldPct() float64 {
 // PriceReliable reports whether the row's price medians can be taken at
 // face value: at least minSmallSampleN small-unit sales AND a P75/P25
 // dispersion below maxReliableIQRRatio. A false here flags a thin or
-// bimodal market — screeners should surface the row with a caveat (or
+// bimodal market - screeners should surface the row with a caveat (or
 // drop it) rather than rank on its median.
 func (o CommuneOverview) PriceReliable() bool {
 	if o.PriceNSmall < minSmallSampleN {

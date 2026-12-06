@@ -41,7 +41,7 @@ func ParseHTML(body []byte) (*goquery.Document, error) {
 // The base is used as-is without trailing-slash normalisation: a base of
 // "https://www.example.fr" composes "https://www.example.fr/foo"; a
 // base already ending with "/" would produce
-// "https://www.example.fr//foo" — callers should pass a base WITHOUT a
+// "https://www.example.fr//foo" - callers should pass a base WITHOUT a
 // trailing slash. The helper deliberately does not call net/url.Parse
 // to keep error semantics simple (no parse-error surface to wrap).
 func AbsoluteURL(base, ref string) string {

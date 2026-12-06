@@ -22,7 +22,7 @@ func squareAtLat(lon0, lat0, sizeM float64) Ring {
 }
 
 // 100×100 m square at Paris latitude must yield 10 000 m² within 0.5 %.
-// This is the load-bearing area calibration golden — never relax it
+// This is the load-bearing area calibration golden - never relax it
 // without measuring why.
 func TestRingAreaM2_HundredMeterSquareAt48_85(t *testing.T) {
 	square := squareAtLat(2.35, 48.85, 100)
@@ -160,7 +160,7 @@ func TestPolygonAreaM2_Empty(t *testing.T) {
 func TestRingCentroid_SquareIsCentre(t *testing.T) {
 	square := squareAtLat(2.35, 48.85, 100)
 	c := square.Centroid()
-	// 1e-6 degrees ~ 0.1 m — well below the cadastre's 1 mm precision.
+	// 1e-6 degrees ~ 0.1 m - well below the cadastre's 1 mm precision.
 	if math.Abs(c.Lon-2.35) > 1e-6 || math.Abs(c.Lat-48.85) > 1e-6 {
 		t.Errorf("Ring.Centroid(square) = %+v, want ~(2.35, 48.85)", c)
 	}

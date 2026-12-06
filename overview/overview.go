@@ -84,7 +84,7 @@ type CommuneOverview struct {
 	QPV              bool     `json:"qpv"`
 	IncomeMedianEUR  *int     `json:"income_median_eur,omitempty"`
 	// SensibleZones lists the very-hard-neighbourhood perimeters (QRR police
-	// zones, ORCOD-IN copros, curated) intersecting the commune — far more
+	// zones, ORCOD-IN copros, curated) intersecting the commune - far more
 	// selective than the QPV flag. Empty for the vast majority of communes.
 	SensibleZones []sensible.Zone `json:"sensible_zones,omitempty"`
 
@@ -146,7 +146,7 @@ func Build(o Options) ([]CommuneOverview, error) {
 		return nil, err
 	}
 
-	// OSM embedded station catalog — loaded once, offline, no network call.
+	// OSM embedded station catalog - loaded once, offline, no network call.
 	// On failure (should never happen with the embedded gz) transit is silently
 	// skipped so the other fields are unaffected.
 	osmCat, _ := osm.Load(o.DataDir)

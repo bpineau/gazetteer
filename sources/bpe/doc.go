@@ -42,10 +42,10 @@
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
 //
-// Property type is irrelevant — equipment counts apply to the whole
+// Property type is irrelevant - equipment counts apply to the whole
 // commune.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := bpe.NewSource(bpe.Options{})
@@ -74,7 +74,7 @@ const (
 )
 
 // Bucket is the curated bucket key the Source surfaces. Stable strings
-// — downstream consumers can match on them as JSON map keys without
+// - downstream consumers can match on them as JSON map keys without
 // importing this package.
 type Bucket string
 

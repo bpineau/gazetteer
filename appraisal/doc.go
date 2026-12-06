@@ -5,12 +5,12 @@
 //
 // Three views ship out of the box:
 //
-//   - PricePerM2 — weighted-mean price-per-m² with MAD outlier
+//   - PricePerM2 - weighted-mean price-per-m² with MAD outlier
 //     rejection. Sources contribute via PriceEstimator.
-//   - RentValue  — weighted-mean rent-per-m²/month with a Bracket
+//   - RentValue  - weighted-mean rent-per-m²/month with a Bracket
 //     identifier for regulated zones. Sources contribute via
 //     RentEstimator.
-//   - HazardProfile — set-union of natural and industrial hazard
+//   - HazardProfile - set-union of natural and industrial hazard
 //     identifiers across every contributor. Sources contribute via
 //     HazardReporter.
 //

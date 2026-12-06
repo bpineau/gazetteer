@@ -25,7 +25,7 @@ const rawZipName = "filoiris.raw.zip"
 // publishes a new Filosofi IRIS vintage.
 const rawZipURL = "https://www.insee.fr/fr/statistiques/fichier/8229323/BASE_TD_FILO_IRIS_2021_DISP_CSV.zip"
 
-const metaSource = "insee.fr/fr/statistiques/8229323 — BASE_TD_FILO_IRIS_2021_DISP (Filosofi 2021, IRIS)"
+const metaSource = "insee.fr/fr/statistiques/8229323 - BASE_TD_FILO_IRIS_2021_DISP (Filosofi 2021, IRIS)"
 
 const metaNote = "median_eur = revenu disponible médian annuel par UC (€) at IRIS level. " +
 	"poverty_rate_pct = taux de pauvreté au seuil de 60 % (DISP_TP60). gini = Gini index of " +
@@ -35,7 +35,7 @@ const metaNote = "median_eur = revenu disponible médian annuel par UC (€) at 
 // dataYear is the Filosofi vintage of the upstream resource.
 const dataYear = 2021
 
-// Upstream column headers (Filosofi "disponible" — DISP — block, 2021 suffix).
+// Upstream column headers (Filosofi "disponible" - DISP - block, 2021 suffix).
 const (
 	colIRIS    = "IRIS"
 	colMedian  = "DISP_MED21"
@@ -49,7 +49,7 @@ const metaCSVPrefix = "meta_"
 
 // transform rebuilds the processed filoiris artifact from the upstream INSEE
 // zip. It locates the data CSV member, keeps every 9-char IRIS row carrying
-// a published median disposable income (suppressed cells — "ns"/"nd" — are
+// a published median disposable income (suppressed cells - "ns"/"nd" - are
 // dropped), records the optional poverty rate + Gini, derives the national
 // figure as the median of IRIS medians, and writes the table the loader reads in place.
 func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
@@ -152,7 +152,7 @@ func validate(r io.Reader) error {
 	return nil
 }
 
-// dataCSVMember returns the single data CSV member of the INSEE zip — the
+// dataCSVMember returns the single data CSV member of the INSEE zip - the
 // .csv whose name does not start with the "meta_" prefix.
 func dataCSVMember(zr *zip.Reader) (*zip.File, error) {
 	for _, f := range zr.File {

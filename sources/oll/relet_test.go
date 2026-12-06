@@ -37,7 +37,7 @@ func TestParseRents_Relet(t *testing.T) {
 		// Zone 5, all-sizes aggregate: all 17.3, relet 19.5 (ratio ≈ 1.127).
 		reletRow("L7502.4.05", "", "", "17,3"),
 		reletRow("L7502.4.05", "", olrReletLabel, "19,5"),
-		// Zone 5, 2 pièces: all 18.0 only — relet must be derived (18.0 × 1.127).
+		// Zone 5, 2 pièces: all 18.0 only - relet must be derived (18.0 × 1.127).
 		reletRow("L7502.4.05", "Appart 2P", "", "18"),
 		// Zone 2, all-sizes: all 23.8, relet 26 (ratio ≈ 1.092).
 		reletRow("L7502.4.02", "", "", "23,8"),
@@ -81,7 +81,7 @@ func TestParseRents_Relet(t *testing.T) {
 }
 
 // TestParseRents_ReletPreferredWhenObservedBelowAll documents that a genuinely
-// falling zone (observed relet < all) is preserved, not clamped — the relet
+// falling zone (observed relet < all) is preserved, not clamped - the relet
 // signal reflects the market, not an assumption.
 func TestParseRents_ReletBelowAllPreserved(t *testing.T) {
 	t.Parallel()
@@ -128,8 +128,8 @@ func TestEmbeddedRelet_Zone5AndTendency(t *testing.T) {
 	}
 
 	// Tendency: relet ≥ all in the large majority of cells that carry a relet
-	// level (a few zones genuinely re-let below — small samples, softening
-	// markets — so this is a strong tendency, not a hard invariant).
+	// level (a few zones genuinely re-let below - small samples, softening
+	// markets - so this is a strong tendency, not a hard invariant).
 	var withRelet, atOrAbove int
 	for _, r := range idx.rents {
 		if r.ReletMedianEURPerM2 <= 0 {
@@ -141,7 +141,7 @@ func TestEmbeddedRelet_Zone5AndTendency(t *testing.T) {
 		}
 	}
 	if withRelet == 0 {
-		t.Fatal("no cells carry a relet median — the relet ingest is not populated")
+		t.Fatal("no cells carry a relet median - the relet ingest is not populated")
 	}
 	if ratio := float64(atOrAbove) / float64(withRelet); ratio < 0.9 {
 		t.Errorf("only %.0f%% of relet cells are ≥ all-tenancies, want ≥ 90%%", ratio*100)

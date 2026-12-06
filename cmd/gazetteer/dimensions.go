@@ -3,7 +3,7 @@ package main
 import "fmt"
 
 // sourceDimensions groups the sources by the investor-evaluation DIMENSION they
-// inform — discovery by intent ("I need rental-demand data → these sources"),
+// inform - discovery by intent ("I need rental-demand data → these sources"),
 // the inverse of the by-source catalog. Every registered source appears in
 // exactly one dimension (enforced by TestDimensionsComplete). Order within a
 // dimension is rough relevance, best first.

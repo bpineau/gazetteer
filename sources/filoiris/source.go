@@ -61,14 +61,14 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 // Query implements gazetteer.Source. Pipeline:
 //
 //  1. Require Listing.IRIS (9-char). Without it the Source emits
-//     gazetteer.ErrInsufficientInputs — the BAN normalizer's IRIS
+//     gazetteer.ErrInsufficientInputs - the BAN normalizer's IRIS
 //     resolver (or the `iris` Source) is responsible for populating it.
 //  2. Look up the IRIS in the embedded Filosofi index.
 //  3. Compute the income-risk flag.
 //  4. Return (*Result, nil). Missing / suppressed IRIS surface as
 //     IsEmpty().
 //
-// Property type is irrelevant — the income profile applies to the whole
+// Property type is irrelevant - the income profile applies to the whole
 // IRIS.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	iris := strings.TrimSpace(l.IRIS)
@@ -119,7 +119,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 //	medium : everything else with a populated median
 //
 // Unknown poverty (PovertyRatePct == 0, the suppressed/absent case) is treated
-// as benign for the `low` gate but never triggers `high` — the high median
+// as benign for the `low` gate but never triggers `high` - the high median
 // floor carries the `low` decision, and real INSEE poverty rates are never
 // exactly 0, so the conflation is safe.
 func classifyRisk(e Entry) RiskFlag {
@@ -138,7 +138,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

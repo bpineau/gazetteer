@@ -19,7 +19,7 @@ const (
 // permitting (authorised) and breaking ground on (started). For a rental
 // investor a large incoming pipeline relative to the existing stock is a
 // headwind on rents and resale, while near-zero construction in a tense
-// market reinforces scarcity. Absolute counts scale with commune size — the
+// market reinforces scarcity. Absolute counts scale with commune size - the
 // per-stock normalisation that turns these into a comparable rate belongs in
 // the appraisal layer, so this Source stays deliberately raw.
 type Result struct {
@@ -34,7 +34,7 @@ type Result struct {
 	// StartedLatest is "Tous Logements" dwellings STARTED (commencés,
 	// LOG_COM) in the most recent year that carries a started value. The
 	// freshest millésime is provisional and publishes no starts, so this is
-	// typically one year behind LatestYear — see StartedLatestYear. Count of
+	// typically one year behind LatestYear - see StartedLatestYear. Count of
 	// dwellings.
 	StartedLatest int `json:"started_latest"`
 
@@ -72,7 +72,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") — populated
+	// produced this Result. Not part of the wire data (json:"-") - populated
 	// by Source.Query, consumed in-process by callers that audit provenance.
 	Evidence Evidence `json:"-"`
 }
@@ -80,7 +80,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that produced a
 // Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from Source.Query
+// Sidecar - not part of the wire data. Travels in-process from Source.Query
 // to the adapter.
 type Evidence struct {
 	// INSEE is the commune code the Source looked up, AFTER folding Paris /
@@ -102,7 +102,7 @@ type Evidence struct {
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the commune
 // was missing from the embedded dataset, or present with no non-zero
-// authorised data — the framework records Status == StatusOKEmpty in this
+// authorised data - the framework records Status == StatusOKEmpty in this
 // case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

@@ -16,7 +16,7 @@ import (
 //	tram        → 🚊  (tramways in every French metropolis)
 //
 // "train" is the bucket every non-RER non-Transilien railway station
-// lands in (TGV gare, Intercités gare, etc.) — same emoji as
+// lands in (TGV gare, Intercités gare, etc.) - same emoji as
 // transilien for now ; we may split later if the operator wants.
 type TransitType string
 
@@ -34,7 +34,7 @@ const (
 // classification metadata derived from the raw Overpass tag set.
 //
 // Lines is the parsed (and de-duplicated) list of route refs we
-// recognised — métro "1", "8", "14" ; RER "A", "B" ; tram "T3a", "T7".
+// recognised - métro "1", "8", "14" ; RER "A", "B" ; tram "T3a", "T7".
 // It can be empty for stations OSM-tagged without a `route_ref` /
 // `network` hint, which is common for the smaller Transilien halts.
 type Station struct {
@@ -80,7 +80,7 @@ func (s Station) Display() string {
 }
 
 // overpassResponse mirrors the shape Overpass returns from
-// `[out:json]`. Only the fields we need are unmarshalled — the API
+// `[out:json]`. Only the fields we need are unmarshalled - the API
 // includes a top-level `generator`, `osm3s`, `version` block we ignore.
 type overpassResponse struct {
 	Elements []overpassElement `json:"elements"`
@@ -98,8 +98,8 @@ type overpassElement struct {
 
 // overpassMember mirrors the relation member shape emitted by Overpass
 // when `out body` (vs `out tags`) is requested. Roles we care about :
-// "stop", "stop_entry_only", "stop_exit_only", "platform" — the route
-// stop nodes ; and "" — typical for stop_area members. Other roles
+// "stop", "stop_entry_only", "stop_exit_only", "platform" - the route
+// stop nodes ; and "" - typical for stop_area members. Other roles
 // ("forward", "backward", routing path ways) are ignored.
 type overpassMember struct {
 	Type string `json:"type"` // "node" | "way" | "relation"
@@ -122,7 +122,7 @@ type overpassCenter struct {
 //   - the element is a bus-only stop (railway=bus_stop, or a
 //     public_transport=platform with bus=yes and no rail tag) ;
 //   - the element has no usable `name` tag (we can't render anything
-//     meaningful — operator UX requirement).
+//     meaningful - operator UX requirement).
 //
 // Returns an error only on JSON parse failure ; an empty stations slice
 // is a valid, non-error outcome (e.g. testdata with only bus stops).
@@ -142,7 +142,7 @@ func ParseOverpass(body []byte) ([]Station, error) {
 		}
 		out = append(out, st)
 	}
-	// Stable order: by name then OSMID — makes the on-disk catalog
+	// Stable order: by name then OSMID - makes the on-disk catalog
 	// deterministic so a refresh that doesn't add/remove stations
 	// produces an identical JSON file and the test fixtures stay
 	// reviewable.
@@ -201,7 +201,7 @@ func classifyElement(el overpassElement) (Station, bool) {
 
 // isGhostStation flags entries whose lifecycle prefix says "no longer
 // in service". OSM contributors use `disused:`, `abandoned:`,
-// `razed:`, `demolished:` to mark these — we drop the whole element
+// `razed:`, `demolished:` to mark these - we drop the whole element
 // when *any* prefix appears on the railway / station tag.
 func isGhostStation(tags map[string]string) bool {
 	// Direct tags.
@@ -275,7 +275,7 @@ func coordinates(el overpassElement) (lat, lon float64, ok bool) {
 
 // classifyType decides which TransitType bucket the station lands in.
 // Returns (type, true) when at least one rail mode is detected, or
-// (type, false) when the tags don't describe any of our target modes —
+// (type, false) when the tags don't describe any of our target modes -
 // the latter happens e.g. on a `railway=station` with no station=*
 // sub-tag AND no mode hint (very rare on French data, but defensive).
 func classifyType(tags map[string]string) (TransitType, bool) {
@@ -351,7 +351,7 @@ func classifyType(tags map[string]string) (TransitType, bool) {
 //	route_ref="A;B"       → ["A", "B"]       (RER intersection)
 //	line=14               → ["14"]
 //
-// Returns an empty slice when no recognised tag carries a value — that
+// Returns an empty slice when no recognised tag carries a value - that
 // is normal on Transilien halts where OSM rarely lists the SNCF letter.
 func parseLines(tags map[string]string) []string {
 	candidates := []string{

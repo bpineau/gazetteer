@@ -10,14 +10,14 @@ import (
 // implement to contribute hazard / risk findings to HazardProfile.
 //
 // Sources whose risk surface is heterogeneous (e.g. BDNB's urban-
-// heritage flags) deliberately DO NOT implement this interface — only
+// heritage flags) deliberately DO NOT implement this interface - only
 // canonical natural / industrial hazards belong here.
 type HazardReporter interface {
 	HazardReport() HazardReport
 }
 
 // HazardReport is one source's risk contribution. Each slice holds
-// canonical, snake_case risk identifiers — Source packages decide their
+// canonical, snake_case risk identifiers - Source packages decide their
 // own vocabulary, HazardProfile only takes the set union and lets UI /
 // consumers translate labels.
 type HazardReport struct {
@@ -30,7 +30,7 @@ type HazardReport struct {
 	IndustrialRisks []string
 
 	// Confidence is the source's self-reported certainty for this report
-	// (currently informational — HazardProfile derives the consolidated
+	// (currently informational - HazardProfile derives the consolidated
 	// confidence from contributor count).
 	Confidence Confidence
 }
@@ -105,7 +105,7 @@ func HazardProfile(d gazetteer.Dossier, opts ...HazardOptions) HazardConsolidate
 		// Keep every reporter in Inputs for attribution, but only count the
 		// ones that actually reported toward the confidence tier. A source
 		// outside its data (catnat with no decrees, georisques skipped)
-		// returns the zero-value HazardReport{} — counting it would assert
+		// returns the zero-value HazardReport{} - counting it would assert
 		// "2 sources agree" over a single real reading, the same dilution the
 		// empty-estimate guard prevents in RentValue/PricePerM2.
 		inputs = append(inputs, HazardInput{Source: name, Report: report})

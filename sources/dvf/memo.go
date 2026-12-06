@@ -7,7 +7,7 @@ import "sync"
 // other (communes.Neighbors INCLUDES the primary commune;
 // SameDepartment includes the primary and most neighbours), so before
 // this memo a fall-through re-fetched the primary commune's sections up
-// to 4× and every neighbour 2× — dozens-to-hundreds of redundant HTTP
+// to 4× and every neighbour 2× - dozens-to-hundreds of redundant HTTP
 // GETs on exactly the low-data addresses that reach the deep tiers.
 // Memoising the post-parse payloads caps each (insee, section) mutation
 // fetch, per-insee section list and per-insee geometry download at once
@@ -15,7 +15,7 @@ import "sync"
 //
 // Scope is one Query call: cross-Query persistence stays in the kvcache
 // (SectionDiscoverer). Mutation lists are deliberately NOT persisted
-// across Queries — they are the freshest, heaviest payloads.
+// across Queries - they are the freshest, heaviest payloads.
 //
 // Only definitive outcomes are stored: a successful fetch, or a 404
 // (ErrSectionNotFound ⇒ the section has no DVF data, stored as nil).
@@ -32,7 +32,7 @@ import "sync"
 //
 // Concurrency: fetchSections fans goroutines out within one tier, so
 // the maps are mutex-guarded. Tiers themselves run sequentially
-// (fallback.Walk). All methods are nil-receiver-safe — a nil memo
+// (fallback.Walk). All methods are nil-receiver-safe - a nil memo
 // disables memoisation, which keeps the fetch paths drivable without
 // one (tests, future callers).
 type queryMemo struct {

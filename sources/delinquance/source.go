@@ -24,11 +24,11 @@ const Name = "delinquance"
 // the `RatesPerInhabitantInflated` caveat for Paris/Lyon/Marseille
 // arrondissements. Earlier versions tripped RiskHigh on every Paris
 // arrondissement because theft_no_violence (per-inhabitant) is
-// inflated 5–15× by ambient population in tourist / business
+// inflated 5-15× by ambient population in tourist / business
 // districts.
 //
 // v3 re-orients the Flag semantically: from generic-crime to
-// social-distress. Burglary turned out to be an anti-signal — luxury
+// social-distress. Burglary turned out to be an anti-signal - luxury
 // /tourist neighbourhoods score highest precisely because they
 // concentrate stealable wealth. classifyRisk now anchors on
 // drug-trafficking + street-violence + unarmed-robbery and suppresses
@@ -91,7 +91,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 //  3. Classify the commune into a peer-relative risk bucket.
 //  4. Return (*Result, nil). Missing communes surface as IsEmpty().
 //
-// Property type is irrelevant — the SSMSI rates are a commune-wide
+// Property type is irrelevant - the SSMSI rates are a commune-wide
 // attribute.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	_ = ctx
@@ -127,10 +127,10 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	if inflated {
 		// classifyRisk anchors on per-inhabitant indicators
 		// (drug_trafficking, violence_outside_family, robbery_unarmed)
-		// which are 5–15× inflated for Paris/Lyon/Marseille
+		// which are 5-15× inflated for Paris/Lyon/Marseille
 		// arrondissements by ambient (daytime / tourist) population.
-		// The resulting "high" verdict on Paris 1er — a wealthy
-		// neighbourhood that is not a social-distress zone — would be
+		// The resulting "high" verdict on Paris 1er - a wealthy
+		// neighbourhood that is not a social-distress zone - would be
 		// misleading. Suppress the flag and let consumers compose QPV
 		// + Filosofi + chomage for arrondissement-split cities.
 		flag = RiskUnknown
@@ -154,7 +154,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

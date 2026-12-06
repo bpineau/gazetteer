@@ -17,7 +17,7 @@ const Name = "qpv"
 // sourceVersion bumps when the Source's internal logic changes.
 //
 // History:
-//   - v1: commune granularity — embedded the QPV 2024 list from the ANCT
+//   - v1: commune granularity - embedded the QPV 2024 list from the ANCT
 //     CSV and answered "does this commune host one or more QPVs?".
 //   - v2: point-in-polygon. Embeds the QPV 2024 contours (WGS84) and,
 //     when the Listing carries coordinates, answers the real "is THIS
@@ -48,7 +48,7 @@ const Version = sourceVersion
 
 // NearestQPVMaxMeters caps the nearest-QPV hint: on a point match that
 // lands outside every QPV, the Source records the closest QPV only when a
-// QPV boundary lies within this distance. A hint only — it never affects
+// QPV boundary lies within this distance. A hint only - it never affects
 // HasQPV. ~1 km is "the next street over could be a QPV" territory.
 const NearestQPVMaxMeters = 1000.0
 
@@ -118,7 +118,7 @@ func (s *Source) index() (*Index, error) {
 //     itself (MinCoordPrecision): fall back to the commune-level list
 //     (arrondissements folded), MatchLevelCommune / ConfidenceMedium.
 //
-// Property type is irrelevant — QPV designation is geographic.
+// Property type is irrelevant - QPV designation is geographic.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	_ = ctx
 	insee := strings.TrimSpace(l.INSEE)
@@ -131,7 +131,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		return nil, fmt.Errorf("qpv: %w: load dataset: %w", gazetteer.ErrUpstreamPermanent, err)
 	}
 
-	// Point-in-polygon path — the authoritative answer when we have
+	// Point-in-polygon path - the authoritative answer when we have
 	// coordinates ((0,0) is the "unset coords" sentinel, see Coords)
 	// precise enough to stand for the address rather than for the
 	// commune (see MinCoordPrecision).
@@ -161,7 +161,7 @@ func (s *Source) queryPoint(idx *Index, lat, lon float64) *Result {
 			Evidence:   ev,
 		}
 	}
-	// Outside every QPV — the correct (high-confidence) answer for most
+	// Outside every QPV - the correct (high-confidence) answer for most
 	// addresses. Attach the nearest-QPV hint if one is close enough.
 	res := &Result{
 		MatchLevel: MatchLevelPoint,
@@ -226,7 +226,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

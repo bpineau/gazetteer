@@ -17,7 +17,7 @@
 //
 // The per-commune ratio of F+G against the total catalog is a useful
 // proxy for "how much of the commune's housing stock is about to
-// become un-rentable" — a market with 25 % passoires has a very
+// become un-rentable" - a market with 25 % passoires has a very
 // different supply trajectory than one with 5 %.
 //
 // Backend: HTTP GET against `data.ademe.fr` (data-fair `values_agg`,
@@ -28,10 +28,10 @@
 //   - INSEE (5-digit commune code). The Source emits
 //     gazetteer.ErrInsufficientInputs when missing.
 //
-// Property type is irrelevant — DPE distribution applies to the
+// Property type is irrelevant - DPE distribution applies to the
 // whole commune.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := dpedist.NewSource(dpedist.Options{})
@@ -76,7 +76,7 @@ const (
 )
 
 // ThinSampleThreshold below which we downgrade Confidence to "low".
-// 50 DPE was picked as a coarse but reasonable floor — below that
+// 50 DPE was picked as a coarse but reasonable floor - below that
 // number, a single passoire shifts the share by ≥ 2 percentage
 // points which is large enough to mislead a quick-look UI.
 const ThinSampleThreshold = 50
@@ -93,7 +93,7 @@ const (
 	LabelE Label = "E"
 	LabelF Label = "F"
 	LabelG Label = "G"
-	LabelN Label = "N" // "non évalué" — folded onto LabelN
+	LabelN Label = "N" // "non évalué" - folded onto LabelN
 )
 
 // AllLabels enumerates the DPE classes in stable display order

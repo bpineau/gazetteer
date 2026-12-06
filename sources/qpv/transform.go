@@ -18,11 +18,11 @@ import (
 	"github.com/bpineau/gazetteer/helpers/geopoly"
 )
 
-// coordDecimals rounds contour coordinates to ~11 m — well within QPV boundary
+// coordDecimals rounds contour coordinates to ~11 m - well within QPV boundary
 // fidelity (city-block scale), and enough to keep the embedded artifact compact.
 const coordDecimals = 4
 
-// rawName is the datadir filename for the upstream raw input — the ANCT QPV
+// rawName is the datadir filename for the upstream raw input - the ANCT QPV
 // 2024 contours ZIP (it bundles several GeoJSON variants; we use the WGS84
 // hexagonale + outre-mer one).
 const rawName = "qpv_geo.zip"
@@ -50,7 +50,7 @@ const (
 const geojsonMemberMarker = "WGS84.geojson"
 
 // metaSource is the provenance string recorded in the rebuilt artifact.
-const metaSource = "data.gouv.fr ANCT — Quartiers Prioritaires Politique de la Ville (QPV 2024) contours"
+const metaSource = "data.gouv.fr ANCT - Quartiers Prioritaires Politique de la Ville (QPV 2024) contours"
 
 // metaCRS records the coordinate system of the embedded geometry.
 const metaCRS = "WGS84 (CRS84, lon/lat)"
@@ -60,7 +60,7 @@ const metaNote = "QPV 2024 contours (decree 2023-1314, effective 1 January 2024)
 	"Métropole + Outre-mer in WGS84. Point-in-polygon membership; commune index for the coordinate-less fallback."
 
 // Upstream GeoJSON property keys (QP2024_*_WGS84.geojson). Each feature
-// carries exactly one hosting commune (insee_com / lib_com) — the contours
+// carries exactly one hosting commune (insee_com / lib_com) - the contours
 // are published one feature per QPV-within-commune.
 const (
 	propCodeQP = "code_qp"   // QPV code, format "QNXXXNNL"

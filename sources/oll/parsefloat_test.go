@@ -3,7 +3,7 @@ package oll
 import "testing"
 
 // FuzzParseRents asserts the upstream-CSV row parser never panics on arbitrary
-// input — ragged rows, missing columns, weird encodings — exercising the
+// input - ragged rows, missing columns, weird encodings - exercising the
 // readCSV → headerIndex → field → frnorm.ParseFRFloat pipeline.
 func FuzzParseRents(f *testing.F) {
 	f.Add("zone_calcul;type_habitat;nombre_pieces_local;nombre_pieces_homogene;" +

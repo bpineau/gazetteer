@@ -103,7 +103,7 @@ func TestQuery_TouristiqueTier(t *testing.T) {
 // a non_tendue Result with high confidence.
 func TestQuery_NonTendueAbsence(t *testing.T) {
 	t.Parallel()
-	// Synthetic INSEE — guaranteed to be absent from the dataset.
+	// Synthetic INSEE - guaranteed to be absent from the dataset.
 	res, err := Query(context.Background(), Options{}, gazetteer.Listing{INSEE: "99999"})
 	if err != nil {
 		t.Fatalf("Query: %v", err)
@@ -118,7 +118,7 @@ func TestQuery_NonTendueAbsence(t *testing.T) {
 		t.Errorf("Confidence = %q, want %q", res.Confidence, ConfidenceHigh)
 	}
 	if res.IsEmpty() {
-		t.Errorf("IsEmpty = true, want false — non_tendue is a populated answer")
+		t.Errorf("IsEmpty = true, want false - non_tendue is a populated answer")
 	}
 }
 
@@ -156,7 +156,7 @@ func TestFrom_RoundtripFromDossier(t *testing.T) {
 	}
 }
 
-// TestResultIsEmpty pins the IsEmpty semantics — only structurally
+// TestResultIsEmpty pins the IsEmpty semantics - only structurally
 // empty Results report true.
 func TestResultIsEmpty(t *testing.T) {
 	t.Parallel()

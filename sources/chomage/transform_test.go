@@ -143,7 +143,7 @@ func TestTransform_Golden(t *testing.T) {
 	zeC := pad(2, []float64{8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0})
 	rates := map[string][]float64{"0001": zeA, "0002": zeB, "0003": zeC}
 
-	// Labels come from the supra sheet — note the accented forms, distinct
+	// Labels come from the supra sheet - note the accented forms, distinct
 	// from the rates file's "rates-libelle-*".
 	labels := map[string]string{
 		"0001": "Évry-Courcouronnes",
@@ -275,14 +275,14 @@ func TestParseRate(t *testing.T) {
 func TestNationalSeries_SkipsEmptyCells(t *testing.T) {
 	t.Parallel()
 	// A ZE quarter that is blank/garbled in the source parses to 0 (parseRate).
-	// It must NOT enter the national mean as a real 0 % rate — no employment
+	// It must NOT enter the national mean as a real 0 % rate - no employment
 	// zone has a 0 % unemployment rate, so 0 means "missing" and averaging it
 	// in drags the national average down. Same class as the empty-source guard
 	// in appraisal.RentValue: skip empty contributors before the mean.
 	zes := map[string][]float64{
 		"ZE-A": {8.0},
 		"ZE-B": {6.0},
-		"ZE-C": {0.0}, // blank/missing cell — must be skipped, not averaged as 0
+		"ZE-C": {0.0}, // blank/missing cell - must be skipped, not averaged as 0
 	}
 	got := nationalSeries(zes, 1)
 	want := 7.0 // mean of 8 and 6, NOT (8+6+0)/3 = 4.67

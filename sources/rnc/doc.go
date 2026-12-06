@@ -2,25 +2,25 @@
 // recorded in the Registre National d'Immatriculation des Copropriétés
 // (RNC, published by the ANAH on data.gouv.fr) for a building address.
 //
-// IMPORTANT — what this Source does NOT do. The RNC open-data export REDACTS
+// IMPORTANT - what this Source does NOT do. The RNC open-data export REDACTS
 // both the financial declarations (impayés, charges, fonds de travaux) AND the
 // legal-procedure/arrêté columns (administration provisoire art. 29-1,
 // mandataire ad hoc art. 29-1A, plan de sauvegarde / carence, arrêtés de péril
-// / insalubrité) — the ANAH notice documents them, but they are stripped from
+// / insalubrité) - the ANAH notice documents them, but they are stripped from
 // the published files. This Source therefore CANNOT emit a hard "copropriété
 // en difficulté" verdict. It exposes the fields that ARE published, plus a
-// deliberately low-confidence `Attention` triage hint — never a verdict.
+// deliberately low-confidence `Attention` triage hint - never a verdict.
 //
 // Triage value for a buyer (Result.Signals, stable keys):
 //
-//   - no_active_mandate — no mandate, or one expired with no successor
+//   - no_active_mandate - no mandate, or one expired with no successor
 //     declared (a governance vacuum; a normal handover does not fire it).
-//   - syndic_unknown / syndic_benevole — a non-professional or undeclared
+//   - syndic_unknown / syndic_benevole - a non-professional or undeclared
 //     syndic, but ONLY on a large copropriété (>= largeCoproLots lots), where
 //     it is a red flag; on a small copro a bénévole syndic is normal.
-//   - copro_aidee — an engaged ANAH subsidy (weak: since 2020 this includes
+//   - copro_aidee - an engaged ANAH subsidy (weak: since 2020 this includes
 //     MaPrimeRénov' Copropriété, open to healthy copropriétés).
-//   - fragile_profile — the "grand ensemble dégradé" archetype: large +
+//   - fragile_profile - the "grand ensemble dégradé" archetype: large +
 //     pre-1975 + inside a quartier prioritaire.
 //
 // Any present signal flags a lot as "worth checking the cahier des conditions
@@ -30,7 +30,7 @@
 //
 // Cadastral parcelles: each Result carries the copropriété's cadastral parcel
 // identifiers (Result.Cadastre, canonical 14-char refs). They are the reliable
-// key for a building-level join — verifying or overriding the match below
+// key for a building-level join - verifying or overriding the match below
 // against DVF, the cadastre source, or an auction fiche's parsed parcelles.
 //
 // Granularity is the copropriété (a building / set of addresses), NOT the
@@ -51,12 +51,12 @@
 //
 //   - INSEE (5-digit commune code). Without it the Source emits
 //     gazetteer.ErrInsufficientInputs.
-//   - Lat/Lon (strongly recommended — the primary matching key). Without
+//   - Lat/Lon (strongly recommended - the primary matching key). Without
 //     coordinates the Source falls back to a single-candidate street match
 //     within the commune, which often yields no match.
 //   - Address (used to normalize the street for the match + confidence).
 //
-// Upstream data: Registre National d'Immatriculation des Copropriétés —
+// Upstream data: Registre National d'Immatriculation des Copropriétés -
 // data.gouv.fr dataset "registre-national-dimmatriculation-des-coproprietes",
 // resource "RNIC - Actualisation quotidienne" (the daily "with-qpv" CSV,
 // ~400 MB). Refresh with `gazetteer refresh --go-embed-update rnc`.

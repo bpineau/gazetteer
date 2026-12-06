@@ -2,7 +2,7 @@
 // income indicators at the IRIS (sub-commune) level, keyed by the
 // listing's resolved IRIS code. Where the commune-level `filosofi`
 // source answers "how wealthy is this town", filoiris answers "how
-// wealthy is this *neighbourhood*" — the distinction that matters most
+// wealthy is this *neighbourhood*" - the distinction that matters most
 // in dense, socially-mixed communes (Paris, petite couronne), where a
 // single commune spans a 2x spread in median income across its IRIS.
 //
@@ -22,7 +22,7 @@ const (
 	ConfidenceNone   = ""
 )
 
-// RiskFlag is one of "low" | "medium" | "high" | "unknown" — a coarse,
+// RiskFlag is one of "low" | "medium" | "high" | "unknown" - a coarse,
 // opinionated income-risk bucket derived from the IRIS median revenu
 // disponible + the taux de pauvreté. Informative only; never folded
 // into a score by this Source.
@@ -47,7 +47,7 @@ type Result struct {
 	PovertyRatePct float64 `json:"poverty_rate_pct,omitempty"`
 
 	// Gini is the IRIS's Gini index of disposable income (0..1).
-	// Higher = more unequal — a "socially mixed" signal even when the
+	// Higher = more unequal - a "socially mixed" signal even when the
 	// median looks comfortable. Zero when not published.
 	Gini float64 `json:"gini,omitempty"`
 
@@ -60,7 +60,7 @@ type Result struct {
 	// ConfidenceNone when the IRIS is missing.
 	Confidence string `json:"confidence"`
 
-	// Evidence captures reproducibility metadata. Sidecar — not wire
+	// Evidence captures reproducibility metadata. Sidecar - not wire
 	// data (json:"-"); populated by Source.Query.
 	Evidence Evidence `json:"-"`
 }
@@ -75,7 +75,7 @@ type Evidence struct {
 	// DataYear is the Filosofi reference year (e.g. 2021).
 	DataYear int `json:"data_year,omitempty"`
 
-	// NationalMedianEUR is the median of IRIS medians — a sanity scalar
+	// NationalMedianEUR is the median of IRIS medians - a sanity scalar
 	// downstream renderers can compare against.
 	NationalMedianEUR int `json:"national_median_eur,omitempty"`
 }

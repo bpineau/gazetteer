@@ -24,7 +24,7 @@ func TestKmBetween(t *testing.T) {
 		// Paris ↔ London : ~344 km.
 		{"Paris-London", 48.8566, 2.3522, 51.5074, -0.1278, 344, 3},
 
-		// Two near-identical points (1m apart) — small-angle precision.
+		// Two near-identical points (1m apart) - small-angle precision.
 		{"1m apart", 48.8566, 2.3522, 48.85660899, 2.3522, 0.001, 0.0005},
 
 		// Inter-arrondissement Paris : 1er ↔ 16e ~5 km.

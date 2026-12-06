@@ -18,7 +18,7 @@ func TestZoneCommunesComplete(t *testing.T) {
 		}
 		seen[f.code] = true
 		if len(zoneCommunes[f.code]) == 0 {
-			t.Errorf("zone %s (%s) has no zoneCommunes entry — regenerate the table (see communes.go)", f.code, f.zone.Name)
+			t.Errorf("zone %s (%s) has no zoneCommunes entry - regenerate the table (see communes.go)", f.code, f.zone.Name)
 		}
 	}
 	for code := range zoneCommunes {

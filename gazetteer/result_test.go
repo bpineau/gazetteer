@@ -21,7 +21,7 @@ func TestResult_ZeroValue(t *testing.T) {
 }
 
 // TestResult_ZeroValueIsAccessibleByGet asserts the historical
-// idiom — constructing a Result without explicitly setting Status —
+// idiom - constructing a Result without explicitly setting Status -
 // still surfaces the typed Data through gazetteer.Get. Get treats a
 // zero-value Status ("") as OK for backwards-compatibility.
 func TestResult_ZeroValueIsAccessibleByGet(t *testing.T) {
@@ -121,7 +121,7 @@ type evFieldEvidence struct {
 func (p *evFieldPayload) IsEmpty() bool { return false }
 
 // The shipped convention is an Evidence FIELD (which cannot coexist with
-// an Evidence() method) — the framework must surface it on the envelope.
+// an Evidence() method) - the framework must surface it on the envelope.
 func TestRunOne_EvidenceFieldPickedUp(t *testing.T) {
 	v := evidenceField(&evFieldPayload{V: 1, Evidence: evFieldEvidence{Tier: "commune"}})
 	ev, ok := v.(evFieldEvidence)

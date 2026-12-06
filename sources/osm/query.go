@@ -28,7 +28,7 @@ var OverpassFallbackEndpoints = []string{ //nolint:gosec // public API endpoint 
 
 // OverpassTimeoutSeconds is the per-query upper bound advertised to the
 // Overpass interpreter via the `[timeout:N]` setting. The server-side
-// limit is 180 s on the public instance — we pin to 180 s to match.
+// limit is 180 s on the public instance - we pin to 180 s to match.
 const OverpassTimeoutSeconds = 180
 
 // OverpassMaxSizeMB is the per-query memory budget advertised via the
@@ -50,7 +50,7 @@ const OverpassDeptTimeout = 150 * time.Second
 // 200 OK. Empirically the full metropolitan catalog carries ~9 100
 // stations. The floor is 8 000 (~12 % tolerance for OSM tag churn): the
 // refreshed artifact OVERRIDES the ~9 100-station embedded catalog, so a
-// partial refresh (mirrors timing out on a subset of departments —
+// partial refresh (mirrors timing out on a subset of departments -
 // observed 2026-06-10 at 5 895/9 140) must fail loudly and leave the
 // fuller embedded copy active, not silently degrade coverage. "Partial
 // beats nothing" stopped being true the day a full catalog shipped
@@ -195,7 +195,7 @@ var FranceDepartmentBBoxes = []DeptBBox{ //nolint:gochecknoglobals // package-le
 //   - railway=halt    → smaller suburban rail halts (Transilien fan-out).
 //   - railway=tram_stop → tramway.
 //   - public_transport=station with subway=yes / light_rail=yes /
-//     train=yes — modern OSM tagging schema (post 2019), used in
+//     train=yes - modern OSM tagging schema (post 2019), used in
 //     parallel with `railway=` because not every contributor migrated.
 //
 // What we EXCLUDE :
@@ -249,7 +249,7 @@ out center tags;`
 // the route relations (métro lines, RER lines, tram lines, train lines)
 // AND the public_transport=stop_area relations sitting in the same
 // bbox. Issued AFTER FranceTransitOverpassQL so the parser can attach
-// the route `ref` ("8", "RER E", "T3a"…) to every station node — most
+// the route `ref` ("8", "RER E", "T3a"…) to every station node - most
 // stations carry no `ref`/`route_ref` tag of their own, the ref lives on
 // the parent route relation.
 //
@@ -261,9 +261,9 @@ out center tags;`
 //
 // What we collect :
 //
-//   - relation[type=route][route=subway|light_rail|tram|train] — the
+//   - relation[type=route][route=subway|light_rail|tram|train] - the
 //     route definitions with `ref` carrying the line letter / number.
-//   - relation[public_transport=stop_area] — the umbrella relation
+//   - relation[public_transport=stop_area] - the umbrella relation
 //     that groups a station node with its stop_position children,
 //     letting us bridge "station node X belongs to ligne 4" through
 //     a shared stop_area even when X is not a direct route member

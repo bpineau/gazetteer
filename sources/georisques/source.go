@@ -59,11 +59,11 @@ type Options struct {
 	HTTPClient *http.Client
 
 	// Fetcher, when non-nil, replaces the built-in HTTP fetch path for
-	// every upstream GET — the seam for injecting circuit breakers, quota
+	// every upstream GET - the seam for injecting circuit breakers, quota
 	// trippers or recorded fixtures (helpers/circuit.HTTPFetcher implements
 	// it). NOTE: an injected Fetcher takes over the whole fetch contract,
 	// including this source's 404→empty-payload default (the empty JSON
-	// object `{}`, parsed as a zero-valued Report) and the Accept header —
+	// object `{}`, parsed as a zero-valued Report) and the Accept header -
 	// see gazetteer.Fetcher for the full contract.
 	Fetcher gazetteer.Fetcher
 }
@@ -103,7 +103,7 @@ func (s *Source) Version() int { return sourceVersion }
 //   - HTTP 4xx (other than 404 / 429) → gazetteer.ErrUpstreamPermanent (wrapped)
 //
 // Successful empty parses (Report parsed but Adresse + Commune empty)
-// are NOT treated as errors — the Source returns a *Result whose
+// are NOT treated as errors - the Source returns a *Result whose
 // IsEmpty()==true and the framework records StatusOKEmpty.
 //
 // Logging: emits one DEBUG log line per query via
@@ -147,7 +147,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	}
 
 	if out.LevelUsed == LevelCommune {
-		// BRGM downgraded the request to commune scope —
+		// BRGM downgraded the request to commune scope -
 		// `statutAdresse` fields will be empty and red_flags can only
 		// surface commune-scale risks. Useful audit signal: payloads
 		// whose `level_used == "commune"` despite populated
@@ -176,7 +176,7 @@ func (s *Source) applyBaseURL(u string) string {
 // fetch performs the HTTP GET via the shared gazetteer.FetchUpstream
 // helper. 404 = no rapport for these coords: BRGM normally returns 200
 // + empty body for that case, but be defensive and map a rare 404 onto
-// `{}` so the parser yields a zero-valued Report — the canonical empty
+// `{}` so the parser yields a zero-valued Report - the canonical empty
 // signal.
 func (s *Source) fetch(ctx context.Context, u string) ([]byte, error) {
 	if s.opts.Fetcher != nil {
@@ -218,7 +218,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

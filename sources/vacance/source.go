@@ -12,7 +12,7 @@ import (
 // Name is the canonical Source identifier. Stable; used as the
 // gazetteer.Dossier results key and the registry key.
 //
-// IMPORTANT — disambiguation: `lovac` is the FISCAL source (the LOVAC
+// IMPORTANT - disambiguation: `lovac` is the FISCAL source (the LOVAC
 // dataset used to assess the Taxe sur les Logements Vacants). `vacance`
 // is the DEMOGRAPHIC vacancy-rate source (INSEE census base logement).
 // The two are correlated but not interchangeable.
@@ -77,12 +77,12 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 //  1. Require Listing.INSEE (5-digit). Without it the Source emits
 //     gazetteer.ErrInsufficientInputs.
 //  2. Look up the commune in the embedded index. Paris / Lyon /
-//     Marseille arrondissements are NOT folded — the upstream
+//     Marseille arrondissements are NOT folded - the upstream
 //     publishes one row per arrondissement.
 //  3. Return (*Result, nil). Communes absent from the dataset surface
 //     as IsEmpty() == true.
 //
-// Property type is irrelevant — the vacancy rate is a commune-wide
+// Property type is irrelevant - the vacancy rate is a commune-wide
 // attribute.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	_ = ctx
@@ -146,7 +146,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

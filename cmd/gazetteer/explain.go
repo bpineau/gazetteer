@@ -14,7 +14,7 @@ import (
 // inputTokenPresent is the canonical input vocabulary: one predicate per
 // token an inputClause may reference. The catalog test validates every
 // descriptor clause against this map, so `query --explain` reasons over
-// structure — no prose parsing, no silently-unmatched requirement.
+// structure - no prose parsing, no silently-unmatched requirement.
 var inputTokenPresent = map[string]func(gazetteer.Listing) bool{
 	"Listing.IRIS":  func(l gazetteer.Listing) bool { return l.IRIS != "" },
 	"lat/lon":       func(l gazetteer.Listing) bool { _, _, ok := l.Coords(); return ok },
@@ -26,7 +26,7 @@ var inputTokenPresent = map[string]func(gazetteer.Listing) bool{
 	"address":       func(l gazetteer.Listing) bool { return l.Address != "" },
 }
 
-// printDiagnosis explains, per source, why it did or didn't return data —
+// printDiagnosis explains, per source, why it did or didn't return data -
 // cross-referencing each non-OK source's required inputs (from the catalog)
 // against what the normalised Listing actually carries. This is the troubleshoot
 // path: it distinguishes "you forgot an input" from "no data for this address".
@@ -55,21 +55,21 @@ func printDiagnosis(w io.Writer, d gazetteer.Dossier) {
 			continue // only explain the ones that produced nothing
 		case r.IsEmpty() || r.Status == gazetteer.StatusOKEmpty:
 			empty++
-			fmt.Fprintf(w, "  %-18s empty   — %s\n", name, emptyVerdict(name, l))
+			fmt.Fprintf(w, "  %-18s empty   - %s\n", name, emptyVerdict(name, l))
 		case r.Status == gazetteer.StatusSkippedPrereq:
 			skipped++
 			reason := string(r.Status)
 			if r.Err != nil {
 				reason = truncate(unwrap(r.Err.Error()), 120)
 			}
-			fmt.Fprintf(w, "  %-18s %-7s — %s\n", name, abbreviateStatus(r.Status), reason)
+			fmt.Fprintf(w, "  %-18s %-7s - %s\n", name, abbreviateStatus(r.Status), reason)
 		default:
 			failed++
 			reason := string(r.Status)
 			if r.Err != nil {
 				reason = truncate(unwrap(r.Err.Error()), 120)
 			}
-			fmt.Fprintf(w, "  %-18s %-7s — %s\n", name, abbreviateStatus(r.Status), reason)
+			fmt.Fprintf(w, "  %-18s %-7s - %s\n", name, abbreviateStatus(r.Status), reason)
 		}
 	}
 	fmt.Fprintf(w, "\n%d source(s) returned data, %d empty, %d skipped, %d failed.\n", ok, empty, skipped, failed)
@@ -137,14 +137,14 @@ func isOKWithData(r gazetteer.Result) bool {
 
 type labelValue struct{ label, value string }
 
-// listingFields renders the canonical Listing fields (present value or "—") in
+// listingFields renders the canonical Listing fields (present value or "-") in
 // the order the diagnosis reasons about them.
 func listingFields(l gazetteer.Listing) []labelValue {
-	latlon := "—"
+	latlon := "-"
 	if lat, lon, ok := l.Coords(); ok {
 		latlon = fmt.Sprintf("%.5f,%.5f", lat, lon)
 	}
-	score := "—"
+	score := "-"
 	if l.GeocodeScore > 0 {
 		score = fmt.Sprintf("%.2f", l.GeocodeScore)
 	}
@@ -163,21 +163,21 @@ func listingFields(l gazetteer.Listing) []labelValue {
 
 func orDash(s string) string {
 	if strings.TrimSpace(s) == "" {
-		return "—"
+		return "-"
 	}
 	return s
 }
 
 func orDashF(f *float64) string {
 	if f == nil {
-		return "—"
+		return "-"
 	}
 	return fmt.Sprintf("%g", *f)
 }
 
 func orDashI(i *int) string {
 	if i == nil {
-		return "—"
+		return "-"
 	}
 	return fmt.Sprintf("%d", *i)
 }

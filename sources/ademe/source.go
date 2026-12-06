@@ -71,11 +71,11 @@ type Options struct {
 	HTTPClient *http.Client
 
 	// Fetcher, when non-nil, replaces the built-in HTTP fetch path for
-	// every upstream GET — the seam for injecting circuit breakers, quota
+	// every upstream GET - the seam for injecting circuit breakers, quota
 	// trippers or recorded fixtures (helpers/circuit.HTTPFetcher implements
 	// it). NOTE: an injected Fetcher takes over the whole fetch contract,
 	// including this source's 404→empty-payload default (the data-fair
-	// empty envelope `{"total":0,"results":[]}`) and the Accept header —
+	// empty envelope `{"total":0,"results":[]}`) and the Accept header -
 	// see gazetteer.Fetcher for the full contract.
 	Fetcher gazetteer.Fetcher
 }
@@ -182,7 +182,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	// Pick the row whose adresse starts with the listing's number when
 	// available; otherwise fall back to PickBest. Both pickers honour
 	// the listing's surface (when supplied) to disambiguate between
-	// dwellings at the same street number — apartment buildings carry
+	// dwellings at the same street number - apartment buildings carry
 	// one DPE row per logement and the right answer is the one whose
 	// surface is closest to what the caller actually owns.
 	wantSurface := 0.0
@@ -190,7 +190,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		wantSurface = *l.SurfaceM2
 	}
 	// wantStreetKey is the listing's street signature (type word + name
-	// tokens) — the discriminator that tells "Rue des Petites Ecuries"
+	// tokens) - the discriminator that tells "Rue des Petites Ecuries"
 	// apart from "Cour des Petites Ecuries", which fraddr deliberately
 	// cannot (it drops the type word). Empty ⇒ no usable street ⇒
 	// street-matching is treated as "unknown", never as a mismatch.
@@ -240,8 +240,8 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	row := rows[idx]
 
 	// streetMatched is fully derivable from the finally-picked row, so
-	// compute it once here — covering both the number-match and full-text
-	// fallback paths — rather than threading it out of the picker.
+	// compute it once here - covering both the number-match and full-text
+	// fallback paths - rather than threading it out of the picker.
 	streetMatched := streetMatches(wantStreetKey, row)
 
 	// The surface tie-break returns the CLOSEST row, however far the
@@ -323,7 +323,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

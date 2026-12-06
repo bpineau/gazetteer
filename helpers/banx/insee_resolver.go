@@ -19,11 +19,11 @@ const defaultMinForwardScore = 0.7
 //     matching. Source = "ban_reverse".
 //  3. Failure with ErrNotFound. The cascade deliberately does not fall
 //     back to a zip→INSEE table because Paris/Lyon/Marseille have
-//     multiple INSEE per zip — guessing wrong is worse than not knowing.
+//     multiple INSEE per zip - guessing wrong is worse than not knowing.
 //
 // The MinForwardScore default (0.7) is calibrated to filter BAN's
 // "best-effort" matches on partial addresses. For an exact street+city
-// match, BAN typically returns 0.85–0.99.
+// match, BAN typically returns 0.85-0.99.
 type INSEEResolver struct {
 	// Forward is the BAN forward geocoder (free-form address → coord).
 	// Required.
@@ -44,7 +44,7 @@ type ReverseGeocoder interface {
 
 // Unwrapper exposes the wrapped Geocoder underneath a decorator (e.g.
 // CachedGeocoder). Used by callers that need the *concrete* underlying
-// client — typically because they require capabilities the decorator
+// client - typically because they require capabilities the decorator
 // does not expose (BANClient implements ReverseGeocoder; the cache
 // wrapper does not). Any decorator that should be transparent to such
 // callers must implement Unwrapper.
@@ -123,7 +123,7 @@ func (r *INSEEResolver) Resolve(ctx context.Context, q INSEEQuery) (INSEEResolut
 			}
 			// Forward returned but below threshold → fallback if coords.
 		} else if !errors.Is(err, ErrNotFound) {
-			// Hard error (HTTP / decode) — try the reverse fallback if
+			// Hard error (HTTP / decode) - try the reverse fallback if
 			// possible, else propagate.
 			if !hasCoords || r.Reverse == nil {
 				return INSEEResolution{}, fmt.Errorf("INSEEResolver: forward: %w", err)

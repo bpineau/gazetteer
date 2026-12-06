@@ -72,7 +72,7 @@ func (s *Source) index() (*Index, error) {
 //
 // A load failure or an out-of-perimeter point yields ok=false: resolution is
 // best-effort and must never sink normalization. The error is intentionally
-// swallowed and NOT observable on this path — a corrupt datadir artifact would
+// swallowed and NOT observable on this path - a corrupt datadir artifact would
 // silently resolve every address to empty IRIS; the observable signal is the
 // Source.Query path, which surfaces ErrUpstreamPermanent.
 func (s *Source) ResolveIRIS(lat, lon float64) (string, bool) {
@@ -104,7 +104,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 			return &Result{CodeIRIS: code, NomIRIS: nom, TypIRIS: typ, Confidence: ConfidenceHigh,
 				Evidence: Evidence{Source: "listing", PerimeterIRIS: idx.Count()}}, nil
 		}
-		// Code carried but not in this (IDF) perimeter — it was resolved
+		// Code carried but not in this (IDF) perimeter - it was resolved
 		// elsewhere. With coordinates we re-resolve below; without them, surface
 		// the carried code (the locator) rather than dropping it on an
 		// insufficient-inputs error. Name/type stay empty (unknown here).
@@ -118,7 +118,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		return nil, fmt.Errorf("iris: %w: missing lat/lon", gazetteer.ErrInsufficientInputs)
 	}
 	lat, lon := *l.Lat, *l.Lon
-	// (0,0) is the "unset coords" sentinel — a real listing never sits on Null
+	// (0,0) is the "unset coords" sentinel - a real listing never sits on Null
 	// Island, which is far from any covered IRIS anyway.
 	if lat == 0 && lon == 0 {
 		return nil, fmt.Errorf("iris: %w: lat/lon=0,0 sentinel", gazetteer.ErrInsufficientInputs)
@@ -144,7 +144,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

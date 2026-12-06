@@ -66,7 +66,7 @@ func readDidoMeta(raw dataset.RawSet) (didoMeta, error) {
 }
 
 // metaSource is the provenance string recorded in the rebuilt artifact.
-const metaSource = "SDES Sitadel — logements autorisés et commencés par commune (DIDO datafile 9c90a880-4ba0-49b4-b99d-d7dd6c810dd0)"
+const metaSource = "SDES Sitadel - logements autorisés et commencés par commune (DIDO datafile 9c90a880-4ba0-49b4-b99d-d7dd6c810dd0)"
 
 // metaNote documents the derivation, recorded into the rebuilt artifact.
 const metaNote = "Per-commune annual building permits (LOG_AUT, authorised) and " +

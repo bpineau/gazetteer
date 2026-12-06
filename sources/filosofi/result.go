@@ -19,7 +19,7 @@ const (
 
 // RiskFlag is one of "low" | "medium" | "high" | "unknown". A coarse,
 // opinionated bucket derived from the Filosofi median revenu
-// disponible + the part de minima sociaux. Informative only — never
+// disponible + the part de minima sociaux. Informative only - never
 // folded into a score by this Source.
 type RiskFlag string
 
@@ -40,7 +40,7 @@ type Result struct {
 	MedianEUR int `json:"median_eur"`
 
 	// MinimaPct is the part des minima sociaux dans le revenu
-	// disponible (%) — proxy for the local poverty rate. Zero when the
+	// disponible (%) - proxy for the local poverty rate. Zero when the
 	// dataset did not publish the value for the commune (small / DOM-TOM /
 	// Corsica).
 	MinimaPct float64 `json:"minima_pct,omitempty"`
@@ -55,7 +55,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -64,7 +64,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on. Drawn
@@ -81,7 +81,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// commune was not found in the Filosofi dataset — the framework
+// commune was not found in the Filosofi dataset - the framework
 // records Status == StatusOKEmpty in this case.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

@@ -96,7 +96,7 @@ func TestIndex_Level(t *testing.T) {
 	if got := idx.Level("75101"); got.String() != "unknown" {
 		t.Fatalf("Level(75101).String() = %q, want \"unknown\" (inflated per-inhabitant rates)", got.String())
 	}
-	// A real commune — Neuilly-sur-Seine (92051) — should produce a valid level
+	// A real commune - Neuilly-sur-Seine (92051) - should produce a valid level
 	lvl := idx.Level("92051")
 	if lvl.String() == "" {
 		t.Fatal("Level(92051).String() is empty, want non-empty")
@@ -222,7 +222,7 @@ func TestHasInflatedPerInhabitantRates(t *testing.T) {
 		{"13216", true},  // Marseille 16e
 		{"13055", false}, // Marseille (parent)
 		{"75999", false}, // out-of-range Paris suffix
-		{"92012", false}, // Courbevoie — La Défense not yet covered
+		{"92012", false}, // Courbevoie - La Défense not yet covered
 		{"95100", false}, // Argenteuil
 		{"15300", false}, // Murat
 		{"", false},      // empty

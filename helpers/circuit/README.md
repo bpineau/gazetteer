@@ -1,11 +1,11 @@
-# circuit — per-source circuit breaker for HTTP scrapers
+# circuit - per-source circuit breaker for HTTP scrapers
 
 A small Go library that consolidates the per-source circuit-breaker
 pattern every HTTP-backed scraper / enricher needs:
 
 - **Trip on N consecutive transport errors** (with configurable
   threshold).
-- **Trip on a sliding-window error rate** — catches "slow burn"
+- **Trip on a sliding-window error rate** - catches "slow burn"
   failure modes the consecutive-streak counter misses (5-min window
   by default, > 50 % errors fires). See `RateWindow`.
 - **Trip on observed quota exhaustion**: HTTP 429 (after retries) or
@@ -28,7 +28,7 @@ Both register their flag with the same process-wide state map; the
 `SnapshotCircuitStates` / `SnapshotCircuitTripCounts` helpers see the
 union.
 
-## Example — HTTPFetcher
+## Example - HTTPFetcher
 
 ```go
 package myscraper
@@ -64,7 +64,7 @@ func Scrape(ctx context.Context, httpClient *httpx.Client) {
 }
 ```
 
-## Example — TransportCircuit (manual)
+## Example - TransportCircuit (manual)
 
 ```go
 var tripped atomic.Bool
@@ -120,7 +120,7 @@ fetcher := circuit.NewHTTPFetcher(httpClient, circuit.HTTPFetcherOptions{
 ```
 
 The same `*atomic.Bool` is flipped by both the streak counter and the
-rate-window — callers check `Load()` once on the hot path. Auto-reset
+rate-window - callers check `Load()` once on the hot path. Auto-reset
 is opt-in because quota-style breakers (BDNB, ADEME) must stay tripped
 for the rest of the run; transient-transport breakers (Georisques
 HTTP/2, scrapers behind anti-bot CDNs) want auto-recovery.
@@ -139,7 +139,7 @@ Either signal flips the flag at most once per process lifetime
 
 ## Dependencies
 
-- `github.com/bpineau/gazetteer/helpers/httpx` — request types and error
+- `github.com/bpineau/gazetteer/helpers/httpx` - request types and error
   sentinels.
 
 No other internal dependency.

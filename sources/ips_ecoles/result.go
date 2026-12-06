@@ -32,7 +32,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -41,11 +41,11 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on. The
-	// ips_ecoles source does NOT fold arrondissements — Paris, Lyon
+	// ips_ecoles source does NOT fold arrondissements - Paris, Lyon
 	// and Marseille arrondissements carry their own rows.
 	INSEE string `json:"insee"`
 
@@ -63,7 +63,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// commune was missing from the embedded dataset — typically a rural
+// commune was missing from the embedded dataset - typically a rural
 // commune that hosts no école.
 func (r *Result) IsEmpty() bool {
 	if r == nil {

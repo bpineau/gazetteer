@@ -37,7 +37,7 @@ type Copro struct {
 }
 
 // Catalog is the in-memory CDSR snapshot. The dataset is tiny (~17 copros), so
-// a linear nearest-scan is more than fast enough — no spatial index.
+// a linear nearest-scan is more than fast enough - no spatial index.
 type Catalog struct {
 	Copros []Copro
 }

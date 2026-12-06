@@ -67,11 +67,11 @@ func runSourcesList(_ context.Context, args []string, w streams) error {
 	}
 
 	// Build the catalog once so we can pair the registered names with
-	// their Source.Version() — RegisteredNames alone doesn't yield it.
+	// their Source.Version() - RegisteredNames alone doesn't yield it.
 	deps := &runtimeDeps{}
 	// Best-effort runtime deps so HTTP-backed factories don't panic.
 	// `list` does not call Query, so a half-initialised deps suffices
-	// — we still build a deps with the BAN client when possible.
+	// - we still build a deps with the BAN client when possible.
 	if d, err := newRuntimeDeps(); err == nil {
 		deps = d
 	}

@@ -2,7 +2,7 @@
 // how to construct it from the shared dependency bundle. The library's
 // one-call wiring (factory.BuilderDefault) and the CLI's source registry
 // (cmd/gazetteer) both consume it, so adding a Source means adding exactly
-// one Entry here — the two consumers can no longer drift apart on which
+// one Entry here - the two consumers can no longer drift apart on which
 // sources exist or how they are configured.
 //
 // The package is internal: the public surfaces remain factory.* for
@@ -86,13 +86,13 @@ type Entry struct {
 	// named explicitly via --source. The library's factory roster always
 	// includes them (callers prune with factory Options.Exclude).
 	//
-	// Today: bdnb only — its public PostgREST endpoint enforces a rolling
+	// Today: bdnb only - its public PostgREST endpoint enforces a rolling
 	// request budget and routinely 429s anonymous traffic, which would
 	// burn interactive CLI wall-clock on a result most callers don't need.
 	CLIOptIn bool
 
 	// Live marks sources that may perform network I/O during Query.
-	// Offline (!Live) sources answer from embedded datasets only —
+	// Offline (!Live) sources answer from embedded datasets only -
 	// instant and dependency-free. osm_transit counts as Live: its
 	// embedded catalog answers most points, but the Overpass fallback
 	// can go to the network when a Fetcher is configured.
@@ -108,11 +108,11 @@ type Entry struct {
 // proven (tuned in production against each endpoint's observed
 // throttling behaviour):
 //
-//   - DVF + cadastre (data.gouv.fr CDN): high — DVF fans out one call
+//   - DVF + cadastre (data.gouv.fr CDN): high - DVF fans out one call
 //     per cadastral section, so the polite default 2 req/s would
 //     serialize a dense-commune lookup into 20 s+ (see dvf.HostRateLimits).
 //   - BAN geocoding (data.geopf.fr): advertises 50 req/s; 20 is ample.
-//   - api.bdnb.io: 10 000 req/month quota — 1 req/s stays well under it.
+//   - api.bdnb.io: 10 000 req/month quota - 1 req/s stays well under it.
 //   - Public .gouv.fr APIs (georisques, ADEME data-fair, éducation,
 //     API Carto): no documented quota; 2 req/s is polite.
 //   - Overpass (overpass-api.de): community-funded, ~2 concurrent slots
@@ -120,7 +120,7 @@ type Entry struct {
 //   - locservice.fr: scraped HTML; 5 req/s observed safe.
 //
 // Custom wirings (factory.Options.HTTPClient, standalone Sources)
-// should start from this table — exposed as factory.HostRateLimits —
+// should start from this table - exposed as factory.HostRateLimits -
 // and extend it rather than rediscover each host's tolerance.
 func HostRateLimits() map[string]httpx.HostOptions {
 	lim := func(rate float64, burst int) httpx.HostOptions {

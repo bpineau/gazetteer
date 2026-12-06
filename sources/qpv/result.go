@@ -12,15 +12,15 @@ const (
 	// ConfidenceMedium is returned by the commune-level fallback used
 	// when the Listing carries no coordinates. The commune is known to
 	// host QPVs but the Source cannot tell whether THIS address sits in
-	// one — it returns the whole commune's list at lower confidence.
+	// one - it returns the whole commune's list at lower confidence.
 	ConfidenceMedium = "medium"
 
-	// ConfidenceNone is the zero value — no QPV signal (a point outside
+	// ConfidenceNone is the zero value - no QPV signal (a point outside
 	// all polygons, or a coordinate-less query on a QPV-free commune).
 	ConfidenceNone = ""
 )
 
-// Match levels reported in Result.MatchLevel — how the answer was
+// Match levels reported in Result.MatchLevel - how the answer was
 // derived. Stable strings.
 const (
 	// MatchLevelPoint means the answer came from point-in-polygon over
@@ -34,7 +34,7 @@ const (
 	MatchLevelCommune = "commune"
 )
 
-// QPV is one Quartier Prioritaire — a code (e.g. "QP075002") and a
+// QPV is one Quartier Prioritaire - a code (e.g. "QP075002") and a
 // human-readable label.
 type QPV struct {
 	// Code is the official ANCT QPV identifier from the 2024 contours,
@@ -52,7 +52,7 @@ type QPV struct {
 // The semantics of HasQPV depend on MatchLevel:
 //
 //   - MatchLevel == "point" (coordinates were available): HasQPV
-//     answers the real question — "is THIS address inside a QPV
+//     answers the real question - "is THIS address inside a QPV
 //     polygon?". When true, QPVs holds exactly the containing QPV.
 //   - MatchLevel == "commune" (no coordinates): HasQPV answers the
 //     weaker "does this commune host any QPV?" and QPVs lists every QPV
@@ -78,7 +78,7 @@ type Result struct {
 
 	// NearestCode is the code of the closest QPV when the point match
 	// found the address OUTSIDE all polygons but a QPV lies within
-	// NearestQPVMaxMeters. Empty otherwise. A hint only — it never
+	// NearestQPVMaxMeters. Empty otherwise. A hint only - it never
 	// affects HasQPV.
 	NearestCode string `json:"nearest_code,omitempty"`
 
@@ -96,7 +96,7 @@ type Result struct {
 	Confidence string `json:"confidence"`
 
 	// Evidence captures reproducibility metadata about the query that
-	// produced this Result. Not part of the wire data (json:"-") —
+	// produced this Result. Not part of the wire data (json:"-") -
 	// populated by Source.Query, consumed in-process by callers that
 	// need to log or audit how the answer was derived.
 	Evidence Evidence `json:"-"`
@@ -105,7 +105,7 @@ type Result struct {
 // Evidence captures reproducibility metadata about the query that
 // produced a Result.
 //
-// Sidecar — not part of the wire data. Travels in-process from
+// Sidecar - not part of the wire data. Travels in-process from
 // Source.Query to the adapter.
 type Evidence struct {
 	// INSEE is the 5-digit commune code the Source filtered on, on the
@@ -132,7 +132,7 @@ type Evidence struct {
 }
 
 // IsEmpty satisfies gazetteer.EmptyReporter. Returns true when the
-// Source produced no positive QPV signal — the framework records
+// Source produced no positive QPV signal - the framework records
 // Status == StatusOKEmpty in this case.
 //
 // A point match that lands OUTSIDE all QPV (the correct answer for most

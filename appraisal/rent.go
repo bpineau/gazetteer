@@ -10,7 +10,7 @@ import (
 // implement to contribute a rent-per-m² (€/m²/month) estimate to
 // RentValue.
 //
-// Symmetric with PriceEstimator / HazardReporter — a Source whose typed
+// Symmetric with PriceEstimator / HazardReporter - a Source whose typed
 // Result implements RentEstimator participates in the consolidated rent
 // synthesis ; everything else is silently skipped.
 type RentEstimator interface {
@@ -18,7 +18,7 @@ type RentEstimator interface {
 }
 
 // RentCapper is the optional interface a Source's typed Result MAY implement to
-// contribute the LEGAL rent ceiling — the loyer de référence majoré, the rent
+// contribute the LEGAL rent ceiling - the loyer de référence majoré, the rent
 // above which a lease is illegal in an encadrement zone. It is distinct from
 // RentEstimator: the estimator feeds the market blend (encadrement contributes
 // its reference median there), the capper feeds the ceiling that clamps it.
@@ -46,7 +46,7 @@ func EffectiveRentCents(blendCents, capCents int64) int64 {
 // RentEstimate is one source's contribution to the consolidated rent
 // synthesis.
 //
-// EurPerM2Cents is the per-m²/month rent in centimes — same cents
+// EurPerM2Cents is the per-m²/month rent in centimes - same cents
 // convention as PriceEstimate so a single math kernel handles both.
 type RentEstimate struct {
 	// EurPerM2Cents is the source's rent reading, in centimes per m²
@@ -62,7 +62,7 @@ type RentEstimate struct {
 	// Bracket optionally identifies a regulated rent zone the source
 	// resolved (e.g. "encadrement_paris_zone_3"). When at least one
 	// contributor populates Bracket, RentValue surfaces it on the
-	// consolidated output — UI / callers can then label the rent as a
+	// consolidated output - UI / callers can then label the rent as a
 	// "loyer de référence" rather than a market estimate.
 	Bracket string
 
@@ -75,7 +75,7 @@ type RentEstimate struct {
 func (e RentEstimate) EURPerM2() float64 { return float64(e.EurPerM2Cents) / 100 }
 
 // RentOptions configures RentValue's synthesis logic. Zero-valued
-// fields fall back to library defaults — pass an empty value to opt into
+// fields fall back to library defaults - pass an empty value to opt into
 // every default.
 type RentOptions struct {
 	// Weights overrides per-source weights. When a name is in this map
@@ -87,7 +87,7 @@ type RentOptions struct {
 	DefaultWeight float64
 
 	// MinSources is the minimum number of contributing sources required
-	// to keep the synthesised Confidence above Low. Defaults to 1 —
+	// to keep the synthesised Confidence above Low. Defaults to 1 -
 	// rent is usually decisive on encadrement zones alone (the
 	// regulated cap is a legal value, not a sample mean).
 	MinSources int
@@ -102,7 +102,7 @@ type RentOptions struct {
 // RentConsolidated is the synthesised output.
 type RentConsolidated struct {
 	// EurPerM2Cents is the consolidated rent reading in centimes per
-	// m² per month — the weighted mean across non-excluded
+	// m² per month - the weighted mean across non-excluded
 	// contributors.
 	EurPerM2Cents int64
 
@@ -128,7 +128,7 @@ type RentConsolidated struct {
 // EffectiveEURPerM2 returns the legally chargeable rent in €/m²/month: the
 // consolidated market blend capped by the legal majoré when both exist, the cap
 // alone when there is no market reading, the blend alone when there is no cap.
-// This is the rent a rental-yield decision should use — not the raw blend,
+// This is the rent a rental-yield decision should use - not the raw blend,
 // which can exceed the legal ceiling in an encadrement zone.
 func (c RentConsolidated) EffectiveEURPerM2() float64 {
 	return float64(EffectiveRentCents(c.EurPerM2Cents, c.CapEurPerM2Cents)) / 100
@@ -175,8 +175,8 @@ type RentInput struct {
 // are deterministic offline sources, so confidence comes from the
 // rule itself, not from corroboration.
 var DefaultRentWeights = map[string]float64{
-	"encadrement": 1.0,  // hard legal cap — strongest signal
-	"oll":         0.95, // observed market rents — real field data > model
+	"encadrement": 1.0,  // hard legal cap - strongest signal
+	"oll":         0.95, // observed market rents - real field data > model
 	"carteloyers": 0.9,  // INSEE / DHUP reference (modelled)
 }
 
@@ -229,7 +229,7 @@ func RentValue(d gazetteer.Dossier, opts ...RentOptions) RentConsolidated {
 		// A zero reading is "nothing to contribute" (see RentEstimate doc):
 		// a source outside its perimeter (oll/encadrement on a rural commune)
 		// is StatusOKEmpty and returns 0. Letting it into the weighted mean
-		// would drag the result toward zero — e.g. a real 14.85 €/m² from
+		// would drag the result toward zero - e.g. a real 14.85 €/m² from
 		// carteloyers collapses to ~4.7 once two empty sources are averaged
 		// in. Skip empty estimates; only real readings reach the mean.
 		if e.EurPerM2Cents <= 0 {
@@ -270,7 +270,7 @@ func RentValue(d gazetteer.Dossier, opts ...RentOptions) RentConsolidated {
 		return RentConsolidated{Confidence: ConfidenceLow, CapEurPerM2Cents: capCents, Inputs: inputs}
 	}
 
-	// 4. Bracket precedence — first non-empty Bracket in (sorted) name
+	// 4. Bracket precedence - first non-empty Bracket in (sorted) name
 	// order wins. Inputs already iterates names sorted, and Excluded
 	// entries don't disqualify their Bracket (the regulated label is
 	// useful even when the value got outlier-rejected from the mean).

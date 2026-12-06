@@ -14,7 +14,7 @@ var version = "dev"
 
 // runVersion implements `gazetteer version`. Prints the build version
 // plus the embedded VCS info from runtime/debug.BuildInfo when
-// available (commit, dirty flag, build time) — useful when investigating
+// available (commit, dirty flag, build time) - useful when investigating
 // a stale binary on a remote host.
 func runVersion(_ context.Context, args []string, w streams) error {
 	fs := flag.NewFlagSet("version", flag.ContinueOnError)

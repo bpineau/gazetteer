@@ -41,7 +41,7 @@ const (
 	maxSurface = 250.0
 	minPPM     = 300.0
 	maxPPM     = 25000.0
-	smallLo    = 18.0 // T1–T2 band
+	smallLo    = 18.0 // T1-T2 band
 	smallHi    = 55.0
 )
 
@@ -55,7 +55,7 @@ type acc struct {
 // accumulate reads one (already-decompressed) geo-dvf CSV and appends the
 // €/m² of every single-lot apartment Vente into m, keyed by INSEE. A
 // mutation is kept only when it holds exactly one Appartement and no other
-// built local (Maison / commercial) — this drops multi-lot sales whose
+// built local (Maison / commercial) - this drops multi-lot sales whose
 // valeur_fonciere covers several lots. Locals are counted DISTINCT: geo-dvf
 // repeats a local once per nature de culture of its parcel, and an apartment
 // published on two such rows is still one apartment.

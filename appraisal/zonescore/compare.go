@@ -61,7 +61,7 @@ type ComparisonEntry struct {
 // maxParallelListings bounds how many candidate Dossiers are collected at once.
 // Each Collect already fans its own sources out concurrently, so this caps the
 // listing dimension of the N×sources request fan-out (a guard for callers that
-// pass a large slice — the ctx deadline is a single shared budget across all
+// pass a large slice - the ctx deadline is a single shared budget across all
 // candidates).
 const maxParallelListings = 8
 
@@ -71,7 +71,7 @@ const maxParallelListings = 8
 // one whose yield is unknown; ties then break on composite, yield and address,
 // so the order is deterministic.
 //
-// listings should already be normalized (coordinates / INSEE populated) — the
+// listings should already be normalized (coordinates / INSEE populated) - the
 // scorers need the same inputs Collect does. opts tunes the scoring profile (see
 // Options); the same profile applies to every candidate for a fair comparison.
 // At most maxParallelListings Dossiers are collected concurrently.
@@ -150,7 +150,7 @@ loop:
 	}
 
 	// Rank: candidates with a KNOWN yield (the rendement axis present) come
-	// first — a yield-first comparison must not let a zone with no yield data
+	// first - a yield-first comparison must not let a zone with no yield data
 	// outrank one whose yield is known, however mediocre. Within each group,
 	// higher composite, then higher yield, then address (deterministic).
 	sort.SliceStable(entries, func(i, j int) bool {

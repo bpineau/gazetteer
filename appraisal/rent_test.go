@@ -271,7 +271,7 @@ func TestRentValue_StatusOKEmptyKept(t *testing.T) {
 	t.Parallel()
 
 	// StatusOKEmpty should still be considered if Data implements
-	// RentEstimator — the typed payload itself decides what to return.
+	// RentEstimator - the typed payload itself decides what to return.
 	d := buildDossier(map[string]fakeEntry{
 		"encadrement": {
 			data:   fakeRentEstimator{eurPerM2Cents: 30_00, confidence: ConfidenceMedium},
@@ -293,7 +293,7 @@ func TestRentValue_EmptyEstimateExcludedFromMean(t *testing.T) {
 	t.Parallel()
 
 	// Real-world empty sources (oll/encadrement outside their perimeter)
-	// return a ZERO estimate — "nothing to contribute". A zero reading must
+	// return a ZERO estimate - "nothing to contribute". A zero reading must
 	// NOT enter the weighted mean, or it drags the result toward zero.
 	// Here only carteloyers has data; oll and encadrement are empty (0).
 	// The result must be carteloyers' value, not the diluted
@@ -323,7 +323,7 @@ func TestRentValue_EmptyEstimateExcludedFromMean(t *testing.T) {
 func TestRentValue_UnknownSourceUsesDefaultWeight(t *testing.T) {
 	t.Parallel()
 
-	// "mystery" is unknown — falls back to opts.DefaultWeight (0.4 default).
+	// "mystery" is unknown - falls back to opts.DefaultWeight (0.4 default).
 	// encadrement at 30 (w=1.0), mystery at 50 (w=0.4) →
 	// (3000*1.0 + 5000*0.4) / 1.4 = 5000/1.4 ≈ 3571.43 cents.
 	d := buildDossier(map[string]fakeEntry{

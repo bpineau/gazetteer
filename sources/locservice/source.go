@@ -42,7 +42,7 @@ type Options struct {
 	BaseURL string
 
 	// Geocoder is consulted to resolve the listing's address into a
-	// 5-digit INSEE — required by LocService since the URL embeds it.
+	// 5-digit INSEE - required by LocService since the URL embeds it.
 	// When nil, the Source falls back to Listing.INSEE; if neither is
 	// usable it returns ErrInsufficientInputs.
 	Geocoder banx.Geocoder
@@ -52,12 +52,12 @@ type Options struct {
 	HTTPClient *http.Client
 
 	// Fetcher, when non-nil, replaces the built-in HTTP fetch path for
-	// every upstream GET — the seam for injecting circuit breakers, quota
+	// every upstream GET - the seam for injecting circuit breakers, quota
 	// trippers or recorded fixtures (helpers/circuit.HTTPFetcher implements
 	// it). NOTE: an injected Fetcher takes over the whole fetch contract,
-	// including this source's 404 policy (no empty-payload default here —
+	// including this source's 404 policy (no empty-payload default here -
 	// 404 stays a permanent upstream error, deliberately) and the Accept
-	// header — see gazetteer.Fetcher for the full contract.
+	// header - see gazetteer.Fetcher for the full contract.
 	Fetcher gazetteer.Fetcher
 }
 
@@ -101,7 +101,7 @@ func (s *Source) Version() int { return sourceVersion }
 //     gazetteer.ErrUpstreamPermanent (wrapped)
 //
 // Successful "no data" responses (LocService rendered "marché pas
-// suffisamment actif") are NOT treated as errors — the Source returns
+// suffisamment actif") are NOT treated as errors - the Source returns
 // a *Result whose IsEmpty()==true and the framework records
 // StatusOKEmpty.
 //
@@ -178,7 +178,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 }
 
 // BuildResult renders a ParsedResult into the typed Result blob. Pure
-// function — exposed so callers can reuse the same projection without
+// function - exposed so callers can reuse the same projection without
 // re-implementing the rules.
 //
 // Confidence calibration:
@@ -295,7 +295,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

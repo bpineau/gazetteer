@@ -51,7 +51,7 @@ func TestScoreRendement(t *testing.T) {
 	}
 	// yield 5.4 %, lerp(3,8) → (5.4-3)/5*100 = 48.
 	if r.value < 46 || r.value > 50 {
-		t.Errorf("rendement value = %.1f, want ~48 (5.4%% yield, 3–8%% band)", r.value)
+		t.Errorf("rendement value = %.1f, want ~48 (5.4%% yield, 3-8%% band)", r.value)
 	}
 	if !slices.Contains(r.sources, dvf.Name) || !slices.Contains(r.sources, oll.Name) {
 		t.Errorf("sources = %v, want dvf+oll", r.sources)
@@ -161,7 +161,7 @@ func TestCompute_RendementGate(t *testing.T) {
 		okResult(delinquance.Name, &delinquance.Result{Flag: delinquance.RiskLow, Population: 1000, Confidence: "high", Rates: map[string]float64{"x": 1}}),
 		okResult(nuisances.Name, &nuisances.Result{NuisanceCount: 0, Tier: nuisances.TierCalme, Confidence: "high"}),
 	)
-	// Both present, coverage 1.0 — but rendement is absent, so High is withheld.
+	// Both present, coverage 1.0 - but rendement is absent, so High is withheld.
 	s := Compute(d, Options{Weights: map[string]float64{AxisSecurite: 0.5, AxisAcces: 0.5}})
 	if s.Confidence != appraisal.ConfidenceMedium {
 		t.Errorf("confidence = %v, want Medium (no rendement axis despite full coverage)", s.Confidence)

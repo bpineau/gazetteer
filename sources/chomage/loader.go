@@ -134,7 +134,7 @@ var lazyIndex dataset.Lazy[Index]
 
 // Load returns the singleton index, resolving the processed artifact from
 // dir (the datadir) with a fallback to the embedded copy, and parsing it on
-// first call. Subsequent calls are constant-time and ignore dir — the dir
+// first call. Subsequent calls are constant-time and ignore dir - the dir
 // from the first call wins for the process lifetime. A dataset that is
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
@@ -166,7 +166,7 @@ func (idx *Index) LookupZE(insee string) (string, bool) {
 }
 
 // LookupZone returns the rate-series entry for the given ZE2020 code.
-// `ok` is false when the zone is absent (unexpected — every ZE in the
+// `ok` is false when the zone is absent (unexpected - every ZE in the
 // crosswalk has a row in the series file).
 func (idx *Index) LookupZone(zeCode string) (ZoneEntry, bool) {
 	if idx == nil {

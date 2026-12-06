@@ -1,4 +1,4 @@
-# safejson — loud Marshal for can't-fail call sites
+# safejson - loud Marshal for can't-fail call sites
 
 Tiny wrappers around `encoding/json.Marshal` for callers operating on
 data they have already established is marshalable: plain maps, slices

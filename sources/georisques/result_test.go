@@ -79,7 +79,7 @@ func TestResult_HazardReportNilSafe(t *testing.T) {
 func TestResult_HazardReportDeterministicOrder(t *testing.T) {
 	t.Parallel()
 
-	// Map iteration is unordered in Go — exercise the sort guarantee by
+	// Map iteration is unordered in Go - exercise the sort guarantee by
 	// running the same input through HazardReport multiple times.
 	r := &Result{
 		Naturels: map[string]RiskBlob{

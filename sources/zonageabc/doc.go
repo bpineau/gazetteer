@@ -13,14 +13,14 @@
 // Required Listing inputs:
 //
 //   - INSEE  (5-digit commune code). The Source emits
-//     gazetteer.ErrInsufficientInputs when missing — callers are
+//     gazetteer.ErrInsufficientInputs when missing - callers are
 //     responsible for resolving INSEE from (zip, city) via a geocoder
 //     before invoking this Source.
 //
 // Property type is irrelevant: the zonage applies to the commune as a
 // whole.
 //
-// Example — wire the Source, query a Listing, and read the typed
+// Example - wire the Source, query a Listing, and read the typed
 // payload:
 //
 //	src := zonageabc.NewSource(zonageabc.Options{})

@@ -13,7 +13,7 @@ const (
 	// gross rental yield dominates, the rest temper it.
 	ProfileYield = "yield"
 
-	// ProfileBalanced spreads weight more evenly — for an investor who
+	// ProfileBalanced spreads weight more evenly - for an investor who
 	// weighs tenant quality and livability nearly as much as raw yield.
 	ProfileBalanced = "balanced"
 
@@ -23,7 +23,7 @@ const (
 	ProfilePatrimoine = "patrimoine"
 
 	// ProfileTransport keeps the yield-first slant but heavily up-weights
-	// access (walk to RER / métro / tram) — for the investor whose hard
+	// access (walk to RER / métro / tram) - for the investor whose hard
 	// constraint is "near a station, not Paris intra-muros".
 	ProfileTransport = "transport"
 )
@@ -75,7 +75,7 @@ func WeightsForProfile(name string) (map[string]float64, bool) {
 // (or DefaultWeights when profile is empty) with overrides applied on
 // top. This is the safe way to "tweak one axis": Options.Weights
 // REPLACES the default set wholesale, so passing a partial map directly
-// means "score only these axes" — WeightsWith merges instead.
+// means "score only these axes" - WeightsWith merges instead.
 //
 //	w, err := zonescore.WeightsWith(zonescore.ProfileBalanced,
 //		map[string]float64{zonescore.AxisSecurite: 0.30})

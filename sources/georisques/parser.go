@@ -14,7 +14,7 @@
 // queried point. No auth, no quota documented.
 //
 // **Important** : the `latlon` parameter takes longitude **first**,
-// latitude second — counter-intuitively, the parameter name suggests
+// latitude second - counter-intuitively, the parameter name suggests
 // the opposite order. Inverting silently returns an empty report
 // (not a 400). See url.go.
 //
@@ -37,7 +37,7 @@ import (
 var ErrEmptyBody = errors.New("georisques: empty / unparseable body")
 
 // Risk is the shape of every per-risk sub-object in the Georisques
-// report. All five fields are optional — when `Present == false` the
+// report. All five fields are optional - when `Present == false` the
 // status fields are typically null and the JSON encoder leaves them
 // empty.
 type Risk struct {
@@ -49,7 +49,7 @@ type Risk struct {
 }
 
 // RawAddress is the shape of the `adresse` object in the raw report.
-// Internal — the Source's BuildResult projects it onto the public
+// Internal - the Source's BuildResult projects it onto the public
 // Address type (which uses snake_case JSON tags for persistence).
 type RawAddress struct {
 	Libelle   string  `json:"libelle"`
@@ -58,7 +58,7 @@ type RawAddress struct {
 }
 
 // RawCommune is the shape of the `commune` object in the raw report.
-// Internal — the Source's BuildResult projects it onto the public
+// Internal - the Source's BuildResult projects it onto the public
 // Commune type.
 type RawCommune struct {
 	Libelle    string `json:"libelle"`
@@ -107,7 +107,7 @@ type Report struct {
 // struct. Returns ErrEmptyBody on an unparseable / empty body.
 //
 // An empty top-level object `{}` parses successfully and yields a
-// zero-valued Report — callers can still distinguish "no data" via
+// zero-valued Report - callers can still distinguish "no data" via
 // the empty Adresse.Libelle / Commune.CodeInsee.
 func ParseReport(body []byte) (*Report, error) {
 	if len(body) == 0 {
@@ -124,7 +124,7 @@ func ParseReport(body []byte) (*Report, error) {
 // risks in stable, alphabetical-ish order. Used by BuildResult to
 // flatten the report into a deterministic payload.
 //
-// The keys are snake_case stable identifiers — they MUST NOT change
+// The keys are snake_case stable identifiers - they MUST NOT change
 // across versions because they are stored verbatim in the persisted
 // payload JSON consumed by downstream UIs and the scoring pipeline.
 func CanonicalNaturels(r *Report) []NamedRisk {
@@ -172,19 +172,19 @@ type NamedRisk struct {
 }
 
 // StatutAdresseExisting reports whether the risk's "statut adresse"
-// indicates an existing risk — i.e. a hit at the building's exact
+// indicates an existing risk - i.e. a hit at the building's exact
 // position rather than just at the commune level. Used to populate
 // the `summary.red_flags` list.
 //
 // We treat the libelle as a hit when it contains "Existant" or
 // "Concerne" (case-insensitive substring) but NOT when it starts with
-// "Risque non" — that prefix marks an explicit "no risk at this
+// "Risque non" - that prefix marks an explicit "no risk at this
 // address" verdict from BRGM.
 func StatutAdresseExisting(r Risk) bool {
 	return statutIsExisting(r.LibelleStatutAdresse)
 }
 
-// StatutCommuneExisting is the same logic at the commune scale —
+// StatutCommuneExisting is the same logic at the commune scale -
 // usually broader than the adresse-level verdict.
 func StatutCommuneExisting(r Risk) bool {
 	return statutIsExisting(r.LibelleStatutCommune)
@@ -202,7 +202,7 @@ func statutIsExisting(s string) bool {
 }
 
 // BuildResult renders a Report into the typed Result blob. Pure
-// function — exposed so callers can reuse the same projection without
+// function - exposed so callers can reuse the same projection without
 // re-implementing the flattening rules.
 //
 // Stamps `level_used`:
@@ -213,11 +213,11 @@ func statutIsExisting(s string) bool {
 //     statutAdresse fields are empty).
 //
 // Confidence calibration:
-//   - low + Skipped (IsEmpty): BRGM resolved no scope at all — neither an
-//     address nor a commune — so there is no real reading for this point
+//   - low + Skipped (IsEmpty): BRGM resolved no scope at all - neither an
+//     address nor a commune - so there is no real reading for this point
 //     (the request bounced). The framework records StatusOKEmpty.
 //   - medium: a real place (address or commune resolved) with full BRGM
-//     coverage but zero live hazard — a legitimate "nothing here" reading,
+//     coverage but zero live hazard - a legitimate "nothing here" reading,
 //     NOT an empty result.
 //   - high: at least one risk present at any scale on a resolved point.
 func BuildResult(r *Report) *Result {
@@ -285,7 +285,7 @@ func BuildResult(r *Report) *Result {
 
 	switch {
 	case out.Address == nil && out.Commune == nil:
-		// BRGM bounced — no address and no commune scope resolved, so
+		// BRGM bounced - no address and no commune scope resolved, so
 		// there is no real reading for this point. Mark it empty.
 		out.Confidence = ConfidenceLow
 		out.Skipped = true
@@ -300,7 +300,7 @@ func BuildResult(r *Report) *Result {
 }
 
 // riskMap projects (key, Risk) pairs onto the persisted RiskBlob map
-// and counts the risks flagged Present — the shared body of the
+// and counts the risks flagged Present - the shared body of the
 // naturels / technos flattening in BuildResult.
 func riskMap(risks []NamedRisk) (map[string]RiskBlob, int) {
 	out := make(map[string]RiskBlob, len(risks))

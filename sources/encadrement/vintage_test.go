@@ -15,13 +15,13 @@ func TestBaremeVintage_NotStale(t *testing.T) {
 	t.Parallel()
 	const floor = 2025
 	if parisYear < floor {
-		t.Errorf("paris vintage %d < %d — stale arrêté", parisYear, floor)
+		t.Errorf("paris vintage %d < %d - stale arrêté", parisYear, floor)
 	}
 	if eptBaremeYear < floor {
-		t.Errorf("EPT (Plaine Commune / Est Ensemble) vintage %d < %d — stale arrêté", eptBaremeYear, floor)
+		t.Errorf("EPT (Plaine Commune / Est Ensemble) vintage %d < %d - stale arrêté", eptBaremeYear, floor)
 	}
 	if lyonBaremeYear < floor {
-		t.Errorf("Lyon / Villeurbanne vintage %d < %d — stale arrêté", lyonBaremeYear, floor)
+		t.Errorf("Lyon / Villeurbanne vintage %d < %d - stale arrêté", lyonBaremeYear, floor)
 	}
 	// The Lyon vintage lives in the WFS layer name, so the constant and the
 	// URL must move together. Paris and the EPTs already tie their year to
@@ -35,7 +35,7 @@ func TestBaremeVintage_NotStale(t *testing.T) {
 
 // TestBaremeVintage_SpotChecks pins a handful of published (zone, pièces,
 // époque) cells against the reference values of the arrêtés the guard claims
-// to ship — so the constants above cannot drift away from the embedded data.
+// to ship - so the constants above cannot drift away from the embedded data.
 // Values transcribed from the DRIHL référence-loyer barème "du 01 juin 2026"
 // (EPTs) and the Paris arrêté IDF-2026-06-12-00003 of 12 June 2026, in force
 // from 1 July 2026, annexe 2 (loyers nus, HC, €/m²/mois).

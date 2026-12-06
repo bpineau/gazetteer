@@ -32,7 +32,7 @@ func TestAll(t *testing.T) {
 	all[0] = Commune{}
 	all2 := tbl.All()
 	if len(all2) == 0 || all2[0].INSEE == "" {
-		t.Error("All() is not a defensive copy — mutation leaked back")
+		t.Error("All() is not a defensive copy - mutation leaked back")
 	}
 }
 
@@ -118,7 +118,7 @@ func TestEmbeddedFranceFxt(t *testing.T) {
 }
 
 // TestMustDefault is the panic-free path. We don't exercise the panic
-// branch — it would require swapping the embedded CSV bytes, which
+// branch - it would require swapping the embedded CSV bytes, which
 // pollutes package state for sibling tests.
 func TestMustDefault(t *testing.T) {
 	tbl := MustDefault()

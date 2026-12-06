@@ -35,7 +35,7 @@ const (
 	StatusFailedAntiBot Status = "failed_antibot"
 
 	// StatusFailedOutdated indicates the Source could not parse the
-	// upstream response — the parser is outdated. Operator-actionable.
+	// upstream response - the parser is outdated. Operator-actionable.
 	StatusFailedOutdated Status = "failed_outdated"
 
 	// StatusFailedPermanent indicates a permanent upstream breakage.
@@ -56,7 +56,7 @@ func (s Status) String() string {
 // origin that produces a typed Data payload for a given Listing.
 //
 // Shared infrastructure (HTTP client, logger, cache) is
-// propagated via ctx — see context.go — so Sources never need to receive
+// propagated via ctx - see context.go - so Sources never need to receive
 // these as constructor parameters. Implementations must respect ctx.Done().
 type Source interface {
 	// Name is the short identifier ("dvf", "carteloyers", …). Stable
@@ -74,7 +74,7 @@ type Source interface {
 	Query(ctx context.Context, listing Listing) (any, error)
 }
 
-// QueryTyped runs src.Query and asserts the returned payload to R — the
+// QueryTyped runs src.Query and asserts the returned payload to R - the
 // shared body of every source package's atomic Query helper:
 //
 //	func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, error) {
@@ -112,7 +112,7 @@ type EmptyReporter interface {
 // Data.
 //
 // Implementations typically return the same value that lives on the
-// typed Result struct as a `json:"-"` Evidence field — i.e. a single
+// typed Result struct as a `json:"-"` Evidence field - i.e. a single
 // shared instance, no defensive copy.
 type Evidencer interface {
 	Evidence() any

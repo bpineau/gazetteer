@@ -20,7 +20,7 @@ func TestParseFeatureCollection_Paris1er(t *testing.T) {
 		t.Errorf("CodeInsee = %q, want 75056", p.CodeInsee)
 	}
 	if p.IDU == "" {
-		t.Error("IDU is empty — paris1er fixture is expected to carry one")
+		t.Error("IDU is empty - paris1er fixture is expected to carry one")
 	}
 	if p.Contenance <= 0 {
 		t.Errorf("Contenance = %d, want >0", p.Contenance)

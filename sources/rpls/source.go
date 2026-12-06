@@ -77,7 +77,7 @@ func (s *Source) Datasets() []dataset.Set { return []dataset.Set{set} }
 //  4. Return (*Result, nil). Communes absent from the dataset surface
 //     as IsEmpty() == true (rare DOM-COM edge cases).
 //
-// Property type is irrelevant — the SRU rate is a commune-wide
+// Property type is irrelevant - the SRU rate is a commune-wide
 // attribute.
 func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	_ = ctx
@@ -96,7 +96,7 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	}
 
 	// Paris / Lyon / Marseille arrondissements share the parent
-	// commune's SRU rate — the upstream publishes against the parent
+	// commune's SRU rate - the upstream publishes against the parent
 	// commune INSEE only.
 	insee = communes.FoldArrondissement(insee)
 
@@ -143,7 +143,7 @@ func Query(ctx context.Context, opts Options, l gazetteer.Listing) (*Result, err
 	return gazetteer.QueryTyped[*Result](ctx, NewSource(opts), l)
 }
 
-// QueryResult is Query with the package's typed Result — for callers
+// QueryResult is Query with the package's typed Result - for callers
 // holding a constructed Source instance. Equivalent to the package-level
 // Query helper without rebuilding the Source per call.
 func (s *Source) QueryResult(ctx context.Context, l gazetteer.Listing) (*Result, error) {

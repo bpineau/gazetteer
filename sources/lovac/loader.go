@@ -47,7 +47,7 @@ var lazyIndex dataset.Lazy[Index]
 
 // Load returns the singleton index, resolving the processed artifact from
 // dir (the datadir) with a fallback to the embedded copy, and parsing it on
-// first call. Subsequent calls are constant-time and ignore dir — the dir
+// first call. Subsequent calls are constant-time and ignore dir - the dir
 // from the first call wins for the process lifetime. A dataset that is
 // neither in the datadir nor embedded yields an empty index (graceful
 // degradation), not an error.
@@ -57,7 +57,7 @@ func Load(dir string) (*Index, error) {
 
 // Lookup returns the vacance entry for the given INSEE. The `ok` flag
 // is false when the commune was filtered out at LOVAC ingestion (small
-// commune with masked statistics — "secret statistique" rule).
+// commune with masked statistics - "secret statistique" rule).
 func (idx *Index) Lookup(insee string) (Entry, bool) {
 	if idx == nil {
 		return Entry{}, false
@@ -133,7 +133,7 @@ func parseCSV(r io.Reader) (map[string]Entry, error) {
 		if rateStr == "" {
 			// Pre-processed file may keep the row for the long-term
 			// number even if the headline rate is masked. We skip
-			// those — the headline rate is what the score uses.
+			// those - the headline rate is what the score uses.
 			continue
 		}
 		rate, err := strconv.ParseFloat(rateStr, 64)

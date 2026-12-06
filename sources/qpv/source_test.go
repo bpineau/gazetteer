@@ -62,7 +62,7 @@ func TestQuery_PointInside(t *testing.T) {
 
 // TestQuery_PointOutside_RegressionParis10e is THE bug fix: an address in a
 // commune that hosts QPVs, but whose coordinates fall outside every polygon,
-// must answer HasQPV=false (count 0) at high confidence — not the whole
+// must answer HasQPV=false (count 0) at high confidence - not the whole
 // commune's list.
 func TestQuery_PointOutside_RegressionParis10e(t *testing.T) {
 	t.Parallel()

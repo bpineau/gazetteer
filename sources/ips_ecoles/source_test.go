@@ -69,7 +69,7 @@ func TestQuery_PrecaireSevran(t *testing.T) {
 }
 
 // TestQuery_ParisArrondissementsDiffer ensures Paris arrondissements
-// carry their own median — the load-bearing feature of this source.
+// carry their own median - the load-bearing feature of this source.
 func TestQuery_ParisArrondissementsDiffer(t *testing.T) {
 	t.Parallel()
 	res1, err := Query(context.Background(), Options{}, gazetteer.Listing{INSEE: "75101"})
@@ -90,7 +90,7 @@ func TestQuery_ParisArrondissementsDiffer(t *testing.T) {
 	}
 	// The 16e and 1er should be markedly higher than the 18e.
 	if res16.IPSMedian <= res18.IPSMedian {
-		t.Errorf("75116 IPS %v ≤ 75118 IPS %v — expected stark difference", res16.IPSMedian, res18.IPSMedian)
+		t.Errorf("75116 IPS %v ≤ 75118 IPS %v - expected stark difference", res16.IPSMedian, res18.IPSMedian)
 	}
 	if res1.Evidence.INSEE != "75101" {
 		t.Errorf("Paris 1er Evidence.INSEE = %q, want 75101 (NOT folded)", res1.Evidence.INSEE)

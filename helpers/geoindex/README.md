@@ -1,4 +1,4 @@
-# geoindex — embedded polygon index + point-in-polygon resolve
+# geoindex - embedded polygon index + point-in-polygon resolve
 
 The scaffolding shared by every contour-backed source (iris, qpv,
 sensible, encadrement): a compact wire shape for shipping polygons as
