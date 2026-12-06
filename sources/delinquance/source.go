@@ -40,7 +40,10 @@ const Name = "delinquance"
 // no longer RiskLow by default (a missing key read as 0): it is RiskHigh
 // when a present indicator crosses a high threshold, RiskUnknown otherwise.
 // Three embedded communes (55039, 55050, 55189) lacked all three.
-const sourceVersion = 4
+//
+// v5: refreshes embedded SSMSI data from reference year 2024 to 2025
+// (geographie 2026, produced 2026-06-25).
+const sourceVersion = 5
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.

@@ -28,7 +28,7 @@ const rawName = "delinquance_communale.raw.csv.gz"
 // mints a dated static path per revision; bump this — together with
 // targetYear below — when SSMSI publishes a new reference-year edition (the
 // slug page lists the current "COM … fichier csv compressé" resource).
-const rawURL = "https://static.data.gouv.fr/resources/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales/20260326-124144/donnee-data.gouv-2025-geographie2025-produit-le2026-02-03.csv.gz"
+const rawURL = "https://static.data.gouv.fr/resources/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales/20260709-115942/donnee-data.gouv-2025-geographie2026-produit-le2026-06-25.csv.gz"
 
 // metaSource is the provenance string recorded in the rebuilt artifact.
 const metaSource = "data.gouv.fr SSMSI bases statistiques communale"
@@ -44,7 +44,7 @@ const (
 // CSV (which carries every year from 2016 onward). It is pinned, like
 // rawURL, to the published snapshot; bump both when refreshing to a newer
 // edition.
-const targetYear = 2024
+const targetYear = 2025
 
 // CSV column headers (semicolon-separated, BOM-prefixed). The geo column is
 // suffixed with the geography millésime ("CODGEO_2025"); it is matched by
