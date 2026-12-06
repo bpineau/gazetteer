@@ -223,6 +223,10 @@ func normalizeCityName(s string) string {
 			b.WriteRune('y')
 		case r == 'ç':
 			b.WriteRune('c')
+		case r == '\u0153': // oe ligature (lowercase; strings.ToLower folded OE)
+			b.WriteString("oe")
+		case r == '\u00e6': // ae ligature (lowercase; strings.ToLower folded AE)
+			b.WriteString("ae")
 		case unicode.IsLetter(r):
 			// Any other letter we can't fold cheaply: drop it. Cheap
 			// approximation — keeps the key shape for ASCII-heavy

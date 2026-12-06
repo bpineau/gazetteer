@@ -21,6 +21,12 @@ func DeptFromZip(zip string) string {
 			return ""
 		}
 	}
+	switch zip {
+	case "97133":
+		return "977" // Saint-Barthelemy (split off Guadeloupe in 2007, kept 971xx zip)
+	case "97150":
+		return "978" // Saint-Martin (split off Guadeloupe in 2007, kept 971xx zip)
+	}
 	switch zip[:2] {
 	case "20":
 		if zip[2] == '0' || zip[2] == '1' {

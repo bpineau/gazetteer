@@ -10,6 +10,8 @@ func TestDeptFromZip(t *testing.T) {
 		"20000": "2A", // Ajaccio
 		"20200": "2B", // Bastia
 		"97400": "974",
+		"97133": "977", // Saint-Barthelemy
+		"97150": "978", // Saint-Martin
 		"98800": "988",
 		"7501":  "",
 		"7501x": "",
@@ -35,6 +37,8 @@ func TestResolveINSEE(t *testing.T) {
 		{"marseille_arrondissement", "Marseille", "13008", "13208"},
 		{"plain_commune", "Montreuil", "93100", "93048"},
 		{"city_dept_disambiguation", "Saint-Denis", "93200", "93066"},
+		{"ligature_oe_ascii_input", "Salleboeuf", "33370", "33496"},
+		{"ligature_oe_unicode_input", "Salleb\u0153uf", "33370", "33496"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -79,5 +83,23 @@ func TestResolveINSEEPostalRoutesAcrossDepartments(t *testing.T) {
 		if got, ok := table.ResolveINSEE(tc.city, tc.zip); got != tc.want || ok != (tc.want != "") {
 			t.Errorf("ResolveINSEE(%q, %q) = %q, %v; want %q", tc.city, tc.zip, got, ok, tc.want)
 		}
+	}
+}
+
+func TestNormalizeCityName_Ligatures(t *testing.T) {
+	t.Parallel()
+	table := MustDefault()
+	depts := table.CityDepts("Oeuilly")
+	if len(depts) != 2 || depts[0] != "02" || depts[1] != "51" {
+		t.Errorf("CityDepts(\"Oeuilly\") = %v, want [02 51]", depts)
+	}
+	if got := normalizeCityName("Salleb\u0153uf"); got != "salleboeuf" {
+		t.Errorf("normalizeCityName(Salleboeuf with oe) = %q, want salleboeuf", got)
+	}
+	if got := normalizeCityName("\u0152uilly"); got != "oeuilly" {
+		t.Errorf("normalizeCityName(Oeuilly with OE) = %q, want oeuilly", got)
+	}
+	if got := normalizeCityName("C\u00e6n \u00c6"); got != "caenae" {
+		t.Errorf("normalizeCityName(ae ligatures) = %q, want caenae", got)
 	}
 }
