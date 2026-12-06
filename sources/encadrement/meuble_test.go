@@ -225,8 +225,8 @@ func TestQuery_FurnishedPair(t *testing.T) {
 		}
 	}
 
-	// Outside every zone, both pairs are zero.
-	if r := query(t, gazetteer.Listing{INSEE: "75056"}); !r.IsEmpty() || r.LoyerRefMajMeubleEURPerM2HC != 0 {
+	// Outside every zone, both pairs are zero (Drancy, unregulated).
+	if r := query(t, gazetteer.Listing{INSEE: "93029"}); !r.IsEmpty() || r.LoyerRefMajMeubleEURPerM2HC != 0 {
 		t.Errorf("outside: furnished majoré %.2f, want 0", r.LoyerRefMajMeubleEURPerM2HC)
 	}
 }

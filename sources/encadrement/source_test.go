@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/bpineau/gazetteer/gazetteer"
 )
@@ -408,13 +409,10 @@ func TestQuery_IdentifierEitherWay(t *testing.T) {
 }
 
 // TestQuery_NotControlledStaysNotControlled guards the other direction: the
-// looser identifier matching must not drag a neighbouring commune in. Paris's
-// parent code, the Lyon parent code and a plain 69 commune are all outside.
+// looser identifier matching must not drag a neighbouring commune in.
 func TestQuery_NotControlledStaysNotControlled(t *testing.T) {
 	t.Parallel()
 	for _, l := range []gazetteer.Listing{
-		{INSEE: "75056", Zip: "75000", Rooms: intp(3)}, // Paris parent code
-		{INSEE: "69123", Rooms: intp(3)},               // Lyon parent code
 		{INSEE: "69029", Zip: "69380", Rooms: intp(3)}, // Chasselay, Métropole but unregulated
 		{INSEE: "13201", Zip: "13001", Rooms: intp(3)}, // Marseille: no decree delimits a territory
 		{INSEE: "93029", Zip: "93700", Rooms: intp(3)}, // Drancy, in neither 93 EPT
@@ -430,5 +428,74 @@ func TestQuery_NotControlledStaysNotControlled(t *testing.T) {
 		if res.Confidence != ConfidenceNone {
 			t.Errorf("%+v: Confidence = %q, want %q", l, res.Confidence, ConfidenceNone)
 		}
+	}
+}
+
+func TestQuery_ParentINSEEWithArrondissementZip(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name    string
+		parent  gazetteer.Listing
+		arrond  gazetteer.Listing
+		wantSrc string
+	}{
+		{
+			name:    "Paris parent + 75011 zip",
+			parent:  gazetteer.Listing{INSEE: "75056", Zip: "75011", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+			arrond:  gazetteer.Listing{INSEE: "75111", Zip: "75011", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+			wantSrc: ZoneSourceParis,
+		},
+		{
+			name:    "Lyon parent + 69001 zip",
+			parent:  gazetteer.Listing{INSEE: "69123", Zip: "69001", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+			arrond:  gazetteer.Listing{INSEE: "69381", Zip: "69001", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+			wantSrc: ZoneSourceLyonVilleurbanne,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := query(t, tc.parent)
+			want := query(t, tc.arrond)
+			if got.IsEmpty() || got.Regulation != RegulationCapped {
+				t.Fatalf("got empty/unregulated (%+v), want capped like %+v", got, want)
+			}
+			if got.ZoneSource != tc.wantSrc || got.LoyerRefMajEURPerM2HC != want.LoyerRefMajEURPerM2HC {
+				t.Errorf("got (%s, %.2f), want (%s, %.2f)", got.ZoneSource, got.LoyerRefMajEURPerM2HC, tc.wantSrc, want.LoyerRefMajEURPerM2HC)
+			}
+		})
+	}
+}
+
+func TestQuery_ParentINSEEWithoutArrondissementIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, l := range []gazetteer.Listing{
+		{INSEE: "75056", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+		{INSEE: "75056", Zip: "75000", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+		{INSEE: "69123", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+		{INSEE: "69123", Zip: "69100", PropertyType: gazetteer.PropertyApartment, Rooms: intp(2)},
+	} {
+		_, err := Query(context.Background(), Options{}, l)
+		if !errors.Is(err, gazetteer.ErrInsufficientInputs) {
+			t.Errorf("%+v: err = %v, want ErrInsufficientInputs", l, err)
+		}
+	}
+}
+
+func TestQuery_BuildYearUsesAsOf(t *testing.T) {
+	t.Parallel()
+	asOf := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+	withFuture := query(t, gazetteer.Listing{
+		INSEE: "75111", PropertyType: gazetteer.PropertyApartment,
+		Rooms: intp(2), BuildYear: intp(2028), AsOf: asOf,
+	})
+	withoutYear := query(t, gazetteer.Listing{
+		INSEE: "75111", PropertyType: gazetteer.PropertyApartment,
+		Rooms: intp(2), AsOf: asOf,
+	})
+	if withFuture.Evidence.BuildYear != 0 {
+		t.Errorf("AsOf 2020 with BuildYear 2028: Evidence.BuildYear = %d, want 0 (ignored)", withFuture.Evidence.BuildYear)
+	}
+	if withFuture.LoyerRefMajEURPerM2HC != withoutYear.LoyerRefMajEURPerM2HC {
+		t.Errorf("maj = %.2f, want %.2f (same as unset BuildYear)", withFuture.LoyerRefMajEURPerM2HC, withoutYear.LoyerRefMajEURPerM2HC)
 	}
 }

@@ -92,7 +92,12 @@ const Name = "encadrement"
 //
 // v13 applies the published ten-year term and November 2026 prefectural
 // amendments and uses the Métropole de Lyon 2026-2027 rates.
-const sourceVersion = 13
+//
+// v14 resolves Paris (75056) and Lyon (69123) parent INSEE codes via their
+// arrondissement zip when provided, refuses bare parent codes with
+// ErrInsufficientInputs instead of reporting them as unregulated, and checks
+// BuildYear plausibility against Listing.AsOf rather than time.Now().
+const sourceVersion = 14
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.
@@ -169,6 +174,16 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	if !propertyTypeEligible(string(l.PropertyType)) {
 		return nil, fmt.Errorf("encadrement: %w: %q", gazetteer.ErrUnsupportedPropertyType, l.PropertyType)
 	}
+	zip := strings.TrimSpace(l.Zip)
+	insee := strings.TrimSpace(l.INSEE)
+	if insee == "75056" && parisArrondissementFromZip(zip) == "" {
+		return nil, fmt.Errorf("encadrement: %w: %s is the Paris parent commune; pass an arrondissement INSEE (75101-75120) or zip (75001-75020)",
+			gazetteer.ErrInsufficientInputs, insee)
+	}
+	if insee == "69123" && lyonArrondissementFromZip(zip) == "" {
+		return nil, fmt.Errorf("encadrement: %w: %s is the Lyon parent commune; pass an arrondissement INSEE (69381-69389) or zip (69001-69009)",
+			gazetteer.ErrInsufficientInputs, insee)
+	}
 
 	idx := s.opts.Index
 	if idx == nil {
@@ -183,18 +198,19 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	if asOf.IsZero() {
 		asOf = clock()
 	}
-	r := lookup(idx, l)
+	r := lookup(idx, l, asOf)
 	return dated(r, r.ZoneSource, dayOf(asOf), elanLastDay), nil
 }
 
 // lookup resolves the listing's zone and collapses its cells, with no regard
-// to the date (Query applies dated on top).
-func lookup(idx *Index, l gazetteer.Listing) *Result {
+// to the date (Query applies dated on top; asOf is used only for BuildYear
+// plausibility).
+func lookup(idx *Index, l gazetteer.Listing, asOf time.Time) *Result {
 	zip := strings.TrimSpace(l.Zip)
 	insee := strings.TrimSpace(l.INSEE)
 	sel := cellFilter{
 		piece:     clampPiece(intDeref(l.Rooms)),
-		buildYear: usableBuildYear(l.BuildYear, time.Now()),
+		buildYear: usableBuildYear(l.BuildYear, asOf),
 		house:     normalizePropertyType(string(l.PropertyType)) == "house",
 	}
 
@@ -502,7 +518,7 @@ func clampPiece(rooms int) int {
 // Saint-Denis, not silently promoted to Paris on the weaker identifier — the
 // same rule lyonINSEE follows.
 func parisArrondissement5(zip, insee string) string {
-	if insee != "" {
+	if insee != "" && insee != "75056" {
 		return parisArrondissementFromINSEE(insee)
 	}
 	return parisArrondissementFromZip(zip)
@@ -599,6 +615,9 @@ func twoDigitKey(n int) string {
 // perimeter one: 69001..69009 are the Lyon arrondissements and 69100 is
 // Villeurbanne. Empty for anything else.
 func lyonINSEE(insee, zip string) string {
+	if insee == "69123" {
+		return lyonArrondissementFromZip(zip)
+	}
 	if insee != "" {
 		if insee == "69266" || arrondissementNumber(insee, "6938", 9) > 0 {
 			return insee
@@ -611,7 +630,12 @@ func lyonINSEE(insee, zip string) string {
 	if zip == "69100" {
 		return "69266"
 	}
-	// 69001..69009 → 69381..69389.
+	return lyonArrondissementFromZip(zip)
+}
+
+// lyonArrondissementFromZip maps 69001..69009 to Lyon arrondissement INSEE
+// codes 69381..69389, or "" for any other postal code.
+func lyonArrondissementFromZip(zip string) string {
 	if n := arrondissementNumber(zip, "6900", 9); n > 0 {
 		return fmt.Sprintf("6938%d", n)
 	}

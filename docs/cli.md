@@ -169,7 +169,7 @@ dpedist         v1
 dvf             v9
 dvfagg          v7
 education       v1
-encadrement     v13
+encadrement     v14
 filoiris        v1
 filosofi        v1
 georisques      v3
