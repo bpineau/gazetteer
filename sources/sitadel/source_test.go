@@ -15,8 +15,17 @@ func TestQueryInsufficientInputs(t *testing.T) {
 	}
 }
 
+func mustNewIndex(t *testing.T, meta Meta, communes map[string]Entry) *Index {
+	t.Helper()
+	idx, err := newIndex(meta, communes)
+	if err != nil {
+		t.Fatalf("newIndex: %v", err)
+	}
+	return idx
+}
+
 func TestQueryNoMatchEmpty(t *testing.T) {
-	idx := &Index{Meta: Meta{DataMillesime: "2026-06"}, Communes: map[string]Entry{}}
+	idx := mustNewIndex(t, Meta{DataMillesime: "2026-06"}, nil)
 	r, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{INSEE: "12345"})
 	if err != nil {
 		t.Fatalf("unexpected err: %v", err)
@@ -31,17 +40,14 @@ func TestQueryNoMatchEmpty(t *testing.T) {
 
 func TestQueryProjection(t *testing.T) {
 	// 2020..2025, Started blank for 2025 (provisional), like a real commune in the provisional millésime.
-	idx := &Index{
-		Meta: Meta{DataMillesime: "2026-06"},
-		Communes: map[string]Entry{
-			"93066": {
-				YearStart: 2020,
-				Auth:      []int{10, 12, 20, 5, 3, 6},
-				Started:   []int{8, 9, 15, 30, 71, missing},
-				CollAuth:  []int{6, 8, 14, 4, 2, 5},
-			},
+	idx := mustNewIndex(t, Meta{DataMillesime: "2026-06"}, map[string]Entry{
+		"93066": {
+			YearStart: 2020,
+			Auth:      []int{10, 12, 20, 5, 3, 6},
+			Started:   []int{8, 9, 15, 30, 71, missing},
+			CollAuth:  []int{6, 8, 14, 4, 2, 5},
 		},
-	}
+	})
 	r, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{INSEE: "93066"})
 	if err != nil {
 		t.Fatalf("unexpected err: %v", err)
@@ -79,11 +85,9 @@ func TestQueryProjection(t *testing.T) {
 }
 
 func TestQueryFoldsArrondissement(t *testing.T) {
-	idx := &Index{
-		Communes: map[string]Entry{
-			"75056": {YearStart: 2024, Auth: []int{3924}, Started: []int{1298}, CollAuth: []int{3800}},
-		},
-	}
+	idx := mustNewIndex(t, Meta{}, map[string]Entry{
+		"75056": {YearStart: 2024, Auth: []int{3924}, Started: []int{1298}, CollAuth: []int{3800}},
+	})
 	// A Paris arrondissement INSEE must fold to 75056 and hit.
 	r, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{INSEE: "75118"})
 	if err != nil {
@@ -103,5 +107,21 @@ func TestEmptyEntryIsEmpty(t *testing.T) {
 	r := project(Entry{YearStart: 2024, Auth: []int{0}, Started: []int{missing}, CollAuth: []int{0}})
 	if !r.IsEmpty() {
 		t.Errorf("zero-authorised entry should project to IsEmpty")
+	}
+}
+
+func TestDecodeSeries_CorruptReturnsError(t *testing.T) {
+	t.Parallel()
+	for name, data := range map[string]string{
+		"empty":          "",
+		"truncated":      "\x02\x02",
+		"trailing_bytes": "\x01\x02\x02\x02\xff",
+	} {
+		if _, err := decodeSeries(sitadelRow{YearStart: 2020, Data: data}); err == nil {
+			t.Errorf("%s: decodeSeries = nil error, want error", name)
+		}
+	}
+	if _, err := newIndex(Meta{}, map[string]Entry{"750560": {YearStart: 2020, Auth: []int{1}, Started: []int{1}, CollAuth: []int{1}}}); err == nil {
+		t.Error("newIndex(6-byte key) = nil error, want error")
 	}
 }

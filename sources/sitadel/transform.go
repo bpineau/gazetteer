@@ -195,28 +195,26 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		return fmt.Errorf("sitadel: CSV has %d rows, DIDO metadata of millésime %s says %d: the millésime changed mid-download, refresh again", rows, meta.Millesime, meta.Rows)
 	}
 
-	idx := Index{
-		Meta: Meta{
-			Source:        metaSource,
-			DataMillesime: meta.Millesime,
-			Note:          metaNote,
-		},
-		Communes: map[string]Entry{},
+	outMeta := Meta{
+		Source:        metaSource,
+		DataMillesime: meta.Millesime,
+		Note:          metaNote,
 	}
+	communesOut := map[string]Entry{}
 	for code, a := range byCommune {
 		e, ok := buildEntry(a)
 		if !ok {
 			continue // no non-zero authorised data
 		}
-		idx.Communes[code] = e
+		communesOut[code] = e
 	}
-	if len(idx.Communes) == 0 {
+	if len(communesOut) == 0 {
 		return errors.New("sitadel: transform produced no communes")
 	}
-	idx.Meta.RowCountCommunes = len(idx.Communes)
+	outMeta.RowCountCommunes = len(communesOut)
 
-	if err := dataset.WriteGzJSON(dst, idx); err != nil {
-		return fmt.Errorf("sitadel: encode json: %w", err)
+	if err := encodeTable(dst, outMeta, communesOut); err != nil {
+		return fmt.Errorf("sitadel: encode fixtab: %w", err)
 	}
 	return nil
 }
@@ -276,8 +274,8 @@ func yearSpan(a *acc) []int {
 	return out
 }
 
-// validate gates publication: the rebuilt (gzipped) artifact must gunzip,
-// parse and be non-empty.
+// validate gates publication: the rebuilt fixtab artifact must open, be
+// non-empty, and decode cleanly for every commune.
 func validate(r io.Reader) error {
 	idx, err := parseIndex(r)
 	if err != nil {
@@ -285,6 +283,11 @@ func validate(r io.Reader) error {
 	}
 	if idx.Count() == 0 {
 		return errors.New("sitadel: validated artifact has no communes")
+	}
+	for i := range idx.rows.Len() {
+		if _, err := decodeSeries(idx.rows.At(i)); err != nil {
+			return fmt.Errorf("sitadel: row %s: %w", idx.rows.Key(i), err)
+		}
 	}
 	return nil
 }

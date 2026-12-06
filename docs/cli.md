@@ -187,7 +187,7 @@ qpv             v4
 rnc             v4
 rpls            v1
 sensible        v3
-sitadel         v1
+sitadel         v2
 taxefonciere    v3
 vacance         v1
 zonageabc       v1

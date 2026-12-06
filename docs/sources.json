@@ -574,7 +574,7 @@
   },
   {
     "name": "sitadel",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "Per-commune housing-construction dynamics from SDES Sitadel: dwellings authorised (permits) + started, latest year, 5-year mean, collectif share and the per-year authorised series.",
     "inputs": [
