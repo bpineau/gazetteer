@@ -18,7 +18,11 @@ const Name = "iris"
 // v2 refuses coordinates coarser than a street (Listing.CoordPrecision
 // municipality or locality) with ErrInsufficientInputs: a commune centre's
 // IRIS is the mairie's, and v1 reported it at ConfidenceHigh as the address's.
-const sourceVersion = 2
+//
+// v3 reads the renamed upstream "type_iris" property (keeping "typ_iris" as
+// fallback) and refreshes the embedded Île-de-France IRIS contours (5,264 ->
+// 5,265 IRIS, including the Pierrefitte-sur-Seine / Saint-Denis merger).
+const sourceVersion = 3
 
 // Version exposes sourceVersion so callers that wrap the Source can mirror it.
 const Version = sourceVersion

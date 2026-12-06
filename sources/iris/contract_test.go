@@ -79,8 +79,17 @@ func TestValidate(t *testing.T) {
 		t.Error("a geometry-less row must fail validation")
 	}
 
-	// A fully plausible artifact passes.
+	// An artifact where every IRIS has an empty Typ must fail (catches an
+	// upstream schema rename like typ_iris -> type_iris).
 	rows[7].Polygons = rows[0].Polygons
+	if err := validate(bytes.NewReader(table(t, processed{Iris: rows}))); err == nil {
+		t.Error("artifact with no type_iris/typ_iris values must fail validation")
+	}
+
+	// A fully plausible artifact passes.
+	for i := range rows {
+		rows[i].Typ = "H"
+	}
 	if err := validate(bytes.NewReader(table(t, processed{Iris: rows}))); err != nil {
 		t.Errorf("plausible artifact must validate, got %v", err)
 	}

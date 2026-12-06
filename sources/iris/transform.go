@@ -38,6 +38,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 			Properties struct {
 				CodeIRIS string `json:"code_iris"`
 				NomIRIS  string `json:"nom_iris"`
+				TypeIRIS string `json:"type_iris"`
 				TypIRIS  string `json:"typ_iris"`
 			} `json:"properties"`
 			Geometry struct {
@@ -63,7 +64,11 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		if len(polys) == 0 {
 			continue
 		}
-		out = append(out, irisRow{Code: code, Nom: f.Properties.NomIRIS, Typ: f.Properties.TypIRIS, Polygons: polys})
+		typ := f.Properties.TypeIRIS
+		if typ == "" {
+			typ = f.Properties.TypIRIS
+		}
+		out = append(out, irisRow{Code: code, Nom: f.Properties.NomIRIS, Typ: typ, Polygons: polys})
 	}
 	if len(out) == 0 {
 		return errors.New("iris: transform produced no features")
@@ -84,10 +89,17 @@ func validate(r io.Reader) error {
 	if n := idx.Count(); n < 4000 {
 		return fmt.Errorf("iris: only %d IRIS, want ≥ 4000", n)
 	}
+	typed := 0
 	for code, c := range idx.cells.All() {
 		if len(geoindex.Encoded(c.G).MultiPolygon()) == 0 {
 			return fmt.Errorf("iris: %q has no geometry", code)
 		}
+		if c.Typ != "" {
+			typed++
+		}
+	}
+	if typed == 0 {
+		return errors.New("iris: no IRIS carries a type_iris/typ_iris value (upstream schema renamed?)")
 	}
 	return nil
 }

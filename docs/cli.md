@@ -175,7 +175,7 @@ filosofi        v1
 georisques      v3
 gpe             v3
 ips_ecoles      v1
-iris            v2
+iris            v3
 links           v3
 locservice      v2
 logiris         v1
