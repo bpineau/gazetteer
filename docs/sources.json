@@ -1,7 +1,7 @@
 [
   {
     "name": "ademe",
-    "version": 5,
+    "version": 6,
     "default": true,
     "summary": "DPE (energy performance certificate) at the address — class, GES, dwelling attrs.",
     "inputs": [

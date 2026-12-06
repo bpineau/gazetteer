@@ -39,7 +39,12 @@ const Name = "ademe"
 //     carries is a no-match (SkipReasonNumberNotFound). v4 fell back to
 //     the full-text top hit, another address's DPE (possibly on another
 //     street of the zip), at ConfidenceMedium whenever it had a label.
-const sourceVersion = 5
+//   - v6: streetKey applies streetTypeAbbrev only to the leading voie-type
+//     token (preventing "Rue Ste Anne" -> "rue sente anne"), expands St/Ste
+//     in proper names, strips separated bis/ter/quater suffixes and spaced
+//     house-number ranges ("80 - 82"), and splits apostrophes and hyphens
+//     before stopword filtering.
+const sourceVersion = 6
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.

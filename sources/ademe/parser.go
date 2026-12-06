@@ -181,6 +181,23 @@ var streetTypeAbbrev = map[string]string{
 	"cite": "cite",
 }
 
+// streetNameAbbrev canonicalises common proper-name abbreviations that appear
+// AFTER the leading voie-type word (so "Rue Ste Anne" matches "Rue Sainte
+// Anne" instead of turning "ste" into "sente").
+var streetNameAbbrev = map[string]string{
+	"st":  "saint",
+	"ste": "sainte",
+}
+
+// houseNumberSuffixes are French repetition tokens that can follow a leading
+// house number as a separate word ("8 bis Rue X" vs "8b Rue X").
+var houseNumberSuffixes = map[string]bool{
+	"bis":       true,
+	"ter":       true,
+	"quater":    true,
+	"quinquies": true,
+}
+
 // streetStopwords are French articles / prepositions dropped from a
 // street signature so "rue des petites ecuries" and "rue de petites
 // ecuries" (rare upstream variants) still compare equal. The type word
@@ -192,47 +209,68 @@ var streetStopwords = map[string]bool{
 }
 
 // streetKey normalises an address into a comparable street signature:
-// lowercased + accent-folded, the leading house-number token dropped,
-// everything from the first 5-digit postal-code token onward dropped
-// (removing "75010 Paris"), French article/preposition stopwords
-// dropped, and the leading voie-type word canonicalised via
-// streetTypeAbbrev (but kept — it is the discriminator). The remaining
-// name tokens are kept in order.
+// lowercased + accent-folded, apostrophes split before stopword filtering,
+// the leading house-number block dropped (including spaced ranges like
+// "80 - 82" and separate "bis"/"ter"/"quater" tokens), everything from the
+// first 5-digit postal-code token onward dropped (removing "75010 Paris"),
+// French article/preposition stopwords dropped, and the leading voie-type
+// word canonicalised via streetTypeAbbrev (applied only at position 0, never
+// to proper-name tokens such as "Ste" in "Rue Ste Anne"). The remaining name
+// tokens are kept in order.
 //
-//	"8 Rue des Petites Ecuries 75010 Paris"  → "rue petites ecuries"
-//	"8 Cour des Petites Ecuries 75010 Paris" → "cour petites ecuries"
-//	"12 av. de la République"                → "avenue republique"
+//	"8 Rue des Petites Ecuries 75010 Paris"  -> "rue petites ecuries"
+//	"8 Cour des Petites Ecuries 75010 Paris" -> "cour petites ecuries"
+//	"12 av. de la Republique"                -> "avenue republique"
 //
 // Returns "" when no usable street tokens remain (caller treats that as
 // "unknown", not a mismatch).
 func streetKey(addr string) string {
-	folded := frnorm.NormaliseSpace(strings.ToLower(frnorm.StripAccents(addr)))
+	folded := strings.ToLower(frnorm.StripAccents(addr))
+	folded = strings.NewReplacer("'", " ", "\u2019", " ").Replace(folded)
+	folded = frnorm.NormaliseSpace(folded)
 	if folded == "" {
 		return ""
 	}
 	rawTokens := strings.Fields(folded)
+	// Strip a leading house-number block (e.g. "8", "8b", "8 bis", "80-82",
+	// "80 - 82"), but never consume a leading 5-digit postal code.
+	if len(rawTokens) > 0 && !fraddr.IsFrPostalCode(rawTokens[0]) && startsWithDigit(rawTokens[0]) {
+		idx := 1
+		for idx < len(rawTokens) {
+			tok := rawTokens[idx]
+			if (tok == "-" || tok == "/" || tok == ",") && idx+1 < len(rawTokens) && startsWithDigit(rawTokens[idx+1]) {
+				idx += 2
+				continue
+			}
+			if houseNumberSuffixes[strings.Trim(tok, ".,;:")] {
+				idx++
+				continue
+			}
+			break
+		}
+		rawTokens = rawTokens[idx:]
+	}
+
 	out := make([]string, 0, len(rawTokens))
-	for i, tok := range rawTokens {
+	for _, tok := range rawTokens {
 		// Drop everything from the first 5-digit postal code onward.
 		if fraddr.IsFrPostalCode(tok) {
 			break
 		}
-		// Drop a leading house-number token (with optional bis/ter/
-		// letter suffix, e.g. "8", "8b", "80-82").
-		if i == 0 && startsWithDigit(tok) {
-			continue
+		for _, sub := range strings.Split(tok, "-") {
+			sub = strings.Trim(sub, ".,;:")
+			if sub == "" || streetStopwords[sub] {
+				continue
+			}
+			if len(out) == 0 {
+				if canon, ok := streetTypeAbbrev[sub]; ok {
+					sub = canon
+				}
+			} else if canon, ok := streetNameAbbrev[sub]; ok {
+				sub = canon
+			}
+			out = append(out, sub)
 		}
-		tok = strings.Trim(tok, ".,;:")
-		if tok == "" {
-			continue
-		}
-		if streetStopwords[tok] {
-			continue
-		}
-		if canon, ok := streetTypeAbbrev[tok]; ok {
-			tok = canon
-		}
-		out = append(out, tok)
 	}
 	return strings.Join(out, " ")
 }
