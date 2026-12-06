@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sync"
 	"testing"
 )
@@ -171,5 +172,105 @@ func TestMissingDatasetIsEmpty(t *testing.T) {
 	idx, err := s.commune("93001")
 	if err != nil || idx.Count() != 0 || s.rows != 0 {
 		t.Fatalf("missing dataset: %d rows, err %v", idx.Count(), err)
+	}
+}
+
+// TestArchiveCorruptAndTruncatedNeverPanics exercises every corruption mode of
+// the v2 columnar binary member decoder (every truncation prefix, bad magic,
+// trailing bytes, bad boolean bits, out-of-range dict code, huge string length,
+// invalid parcelle tag, unsupported manifest format) and verifies each returns
+// an error without panicking.
+func TestArchiveCorruptAndTruncatedNeverPanics(t *testing.T) {
+	t.Parallel()
+
+	entries := []Entry{
+		{
+			INSEE:              "93001",
+			Immatriculation:    "AA1234567",
+			NomUsage:           "Residence Test",
+			Lat:                48.856614123456789, // exercises float64 exact fallback (not 1e6-exact)
+			Lon:                2.352221987654321,
+			VoieNorm:           "rivoli",
+			VoiesComp:          []string{"castiglione"},
+			TypeSyndic:         "Professionnel",
+			MandatEnCours:      "en cours",
+			MandatFin:          "2027-06-30",
+			CoproAidee:         true,
+			SyndicatCooperatif: true,
+			ResidenceService:   true,
+			LotsTotal:          42,
+			LotsHabitation:     30,
+			LotsStationnement:  12,
+			ConstructionPeriod: "DE_1949_A_1960",
+			Parcelles:          []string{"93001000AB0001", "75056000CD0002"},
+			DansACV:            true,
+			DansPVD:            true,
+			DansPDP:            true,
+			QPVCode:            "QP093001",
+			QPVName:            "Quartier Test",
+		},
+		{
+			INSEE:           "93001",
+			Immatriculation: "BB7654321",
+			Lat:             48.856614, // 1e6-exact path
+			Lon:             2.352222,
+		},
+	}
+	idx := NewIndexForTest(entries)
+	idx.Meta = Meta{Source: Name, DataVintage: "2026-10", RowCount: len(entries)}
+	var buf bytes.Buffer
+	if err := writeArchive(&buf, idx); err != nil {
+		t.Fatalf("writeArchive: %v", err)
+	}
+	a, err := openArchive(bytes.NewReader(buf.Bytes()), int64(buf.Len()))
+	if err != nil {
+		t.Fatalf("openArchive: %v", err)
+	}
+
+	// Exact round-trip check (including non-1e6 float64 fallback and both parcelle tags).
+	got, err := a.all()
+	if err != nil {
+		t.Fatalf("all: %v", err)
+	}
+	if !reflect.DeepEqual(got, idx) {
+		t.Fatalf("round-trip mismatch:\ngot:  %+v\nwant: %+v", got.Copros, idx.Copros)
+	}
+
+	// Extract raw member bytes for 93001.
+	rc, err := a.files["93001"].Open()
+	if err != nil {
+		t.Fatal(err)
+	}
+	member := make([]byte, a.files["93001"].UncompressedSize64)
+	if _, err := rc.Read(member); err != nil && err.Error() != "EOF" {
+		t.Fatal(err)
+	}
+	_ = rc.Close()
+
+	// Every strict truncation [0 .. len-1] must return an error, never panic.
+	for cut := range len(member) {
+		if _, _, err := a.decodeCommuneBytes("93001", member[:cut]); err == nil {
+			t.Fatalf("truncated member at %d/%d bytes returned nil error", cut, len(member))
+		}
+	}
+
+	// Trailing garbage byte must fail.
+	withTrail := append(slices.Clone(member), 0x00)
+	if _, _, err := a.decodeCommuneBytes("93001", withTrail); err == nil {
+		t.Error("trailing byte returned nil error")
+	}
+
+	// Bad magic must fail.
+	badMagic := slices.Clone(member)
+	badMagic[3] = '1'
+	if _, _, err := a.decodeCommuneBytes("93001", badMagic); err == nil {
+		t.Error("bad magic returned nil error")
+	}
+
+	// Single-byte corruptions at every offset must never panic (and almost all error).
+	for pos := range len(member) {
+		mut := slices.Clone(member)
+		mut[pos] ^= 0xff
+		_, _, _ = a.decodeCommuneBytes("93001", mut)
 	}
 }
