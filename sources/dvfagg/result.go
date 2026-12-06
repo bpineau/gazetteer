@@ -30,8 +30,12 @@ const Name = "dvfagg"
 //     (`gazetteer refresh --go-embed-update dvfagg`).
 //   - v6: Result.DataThrough states the last month the aggregate covers,
 //     and a Listing.AsOf before its end gets an empty Result: v5 answered
-//     a 2000-01-01 valuation with 2022-2024 sales.
-const Version = 6
+//     a 2000-01-01 valuation with 2023-2025 sales.
+//   - v7: Vintage moves from 2024-12 to 2025-12 to match the embedded
+//     2023-2025 aggregate, so embedded Result.DataThrough now reports
+//     2025-12 and Listing.AsOf in 2025 gets an empty Result instead of
+//     reading 2025 sales.
+const Version = 7
 
 // Result is the per-commune DVF price aggregate, in EUR/m², 3-year window.
 // Built at refresh time from single-lot apartment sales; see transform.go.

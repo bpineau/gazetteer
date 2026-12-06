@@ -27,10 +27,11 @@ func newSet() dataset.Set {
 		Raw:       rawFiles(),
 		Transform: transform,
 		Validate:  validate,
-		// The embedded aggregate covers DVF through 2024 (the refresh window
-		// bumped to 2023-2025 in code, pending a re-refresh — see transform.go).
-		// geo-dvf publishes a full year annually.
-		Vintage:               "2024-12",
+		// The embedded aggregate covers geo-dvf 2023-2025 sales (built before
+		// the v5 distinct-locals rule, which applies at the next refresh).
+		// geo-dvf publishes a full year annually; update Vintage on every
+		// refresh together with years in transform.go.
+		Vintage:               "2025-12",
 		ExpectedCadenceMonths: 12,
 	}
 }
