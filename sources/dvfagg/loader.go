@@ -127,9 +127,10 @@ func (idx *Index) Codes() []string {
 	if idx == nil || idx.rows == nil {
 		return nil
 	}
-	out := make([]string, 0, idx.rows.Len())
-	for k := range idx.rows.All() {
-		out = append(out, k)
+	n := idx.rows.Len()
+	out := make([]string, n)
+	for i := range n {
+		out[i] = idx.rows.Key(i)
 	}
 	return out
 }
