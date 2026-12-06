@@ -155,7 +155,7 @@ List every Source registered with the library plus its version:
 ```bash
 $ gazetteer sources list
 ademe           v6
-anct            v1
+anct            v2
 bdnb            v4  (opt-in via --source)
 bpe             v2
 cadastre        v2

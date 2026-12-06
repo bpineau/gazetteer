@@ -19,7 +19,9 @@ const Name = "anct"
 //   - v1: initial release. Merges three data.gouv.fr ANCT datasets
 //     (Action Cœur de Ville, Petites Villes de Demain, Opérations de
 //     Revitalisation de Territoire) into a single per-commune lookup.
-const sourceVersion = 1
+//   - v2: refreshes embedded ANCT extract (22 newly signed ORT conventions,
+//     2,385 -> 2,391 communes).
+const sourceVersion = 2
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.

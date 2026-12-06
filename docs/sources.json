@@ -16,7 +16,7 @@
   },
   {
     "name": "anct",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "ANCT programmes — Action Cœur de Ville / Petites Villes de Demain / ORT (Denormandie).",
     "inputs": [
