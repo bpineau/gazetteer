@@ -172,7 +172,7 @@ education       v1
 encadrement     v13
 filoiris        v1
 filosofi        v1
-georisques      v2
+georisques      v3
 gpe             v3
 ips_ecoles      v1
 iris            v2

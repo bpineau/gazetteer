@@ -23,7 +23,10 @@ const Name = "georisques"
 // rapport-risque is a point reading (flood zones, clay shrink-swell, mining
 // cavities, nearby industrial sites): at a commune centre it described the
 // mairie's plot, and v1 reported that as the address's.
-const sourceVersion = 2
+//
+// v3 returns a zero-value appraisal.HazardReport when Result.IsEmpty() (Skipped)
+// so an unmatched response never inflates appraisal.HazardProfile confidence.
+const sourceVersion = 3
 
 // MinCoordPrecision is the coarsest geocoder granularity this Source asks
 // the rapport-risque for. A street centroid is a neighbourhood reading; a

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/bpineau/gazetteer/appraisal"
+	"github.com/bpineau/gazetteer/gazetteer"
 )
 
 // Compile-time check: *Result satisfies appraisal.HazardReporter.
@@ -98,5 +99,36 @@ func TestResult_HazardReportDeterministicOrder(t *testing.T) {
 	want := []string{"feu_foret", "inondation", "remontee_nappe", "seisme"}
 	if !reflect.DeepEqual(first, want) {
 		t.Errorf("NaturalRisks = %v, want %v (sorted)", first, want)
+	}
+}
+
+type stubHazard struct{ report appraisal.HazardReport }
+
+func (s stubHazard) HazardReport() appraisal.HazardReport { return s.report }
+
+func TestResult_HazardReportSkippedIsZero(t *testing.T) {
+	t.Parallel()
+
+	skipped := &Result{Skipped: true, SkipReason: SkipReasonNoMatch, Confidence: ConfidenceLow}
+	if got := skipped.HazardReport(); got.Confidence != appraisal.ConfidenceLow || len(got.NaturalRisks) != 0 || len(got.IndustrialRisks) != 0 {
+		t.Fatalf("skipped HazardReport() = %+v, want zero value", got)
+	}
+
+	// Paired with one Medium contributor, a skipped georisques Result must not
+	// count as a second contributor (which would lift Confidence from Low to Medium).
+	dossier := gazetteer.Dossier{
+		Results: map[string]gazetteer.Result{
+			"catnat": {Name: "catnat", Status: gazetteer.StatusOK, Data: stubHazard{
+				report: appraisal.HazardReport{NaturalRisks: []string{"inondation"}, Confidence: appraisal.ConfidenceMedium},
+			}},
+			Name: {Name: Name, Status: gazetteer.StatusOKEmpty, Data: skipped},
+		},
+	}
+	prof := appraisal.HazardProfile(dossier)
+	if prof.Confidence != appraisal.ConfidenceLow {
+		t.Errorf("HazardProfile.Confidence = %v, want Low (only 1 real contributor)", prof.Confidence)
+	}
+	if len(prof.Inputs) != 2 {
+		t.Errorf("HazardProfile.Inputs = %+v, want 2 attribution entries", prof.Inputs)
 	}
 }

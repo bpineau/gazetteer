@@ -171,7 +171,7 @@ func (r *Result) IsEmpty() bool {
 // High here (the per-source Confidence string still carries the BRGM
 // calibration for any other consumer that cares).
 func (r *Result) HazardReport() appraisal.HazardReport {
-	if r == nil {
+	if r.IsEmpty() {
 		return appraisal.HazardReport{}
 	}
 	natural := make([]string, 0, len(r.Naturels))

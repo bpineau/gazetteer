@@ -320,7 +320,7 @@
   },
   {
     "name": "georisques",
-    "version": 2,
+    "version": 3,
     "default": true,
     "summary": "Natural + technological hazards (flood, soil, industrial) at the coordinates.",
     "inputs": [
