@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"maps"
 	"strings"
 
 	"github.com/bpineau/gazetteer/dataset"
@@ -25,13 +26,17 @@ const Name = "oll"
 // rents, and v2 answered a house with them, which appraisal.RentValue then
 // blended into the house's rent next to carteloyers' house typology.
 //
-// v4 refreshes 11 agglomerations from the 2024 survey to the 2025 survey and
-// fixes multi-zone communes: when Listing.IRIS is present and matches an IRIS
-// in the observatory zonage, its exact zone is used; otherwise a multi-zone
-// commune falls back to the agglomeration-level rent cell (with lowered
-// confidence and Evidence.MultiZone / MultiZoneIDs populated) instead of
-// picking an arbitrary zone from the first CSV row. Mono-zone communes are
-// unchanged.
+// v4 refreshes 11 agglomerations from the 2024 survey to the 2025 survey,
+// filters out Zone_complementaire sub-partitions when building the agglo-wide
+// relet/all ratio donor (which shifts observed_recent_median_eur_per_m2 by
+// -0.98% to -3.48% on 110 mono-zone communes in Alpes-Maritimes and Nancy
+// while keeping all observed medians unchanged), and fixes multi-zone communes:
+// when Listing.IRIS is present and matches an IRIS in the observatory zonage,
+// its exact zone is used; otherwise a multi-zone commune computes an
+// IRIS-weighted average over only the zones it covers (with weights
+// renormalized across zones carrying the requested rooms bucket, lowered
+// confidence, and Evidence.MultiZone / MultiZoneIDs / MultiZoneWeights
+// populated) instead of picking an arbitrary zone from the first CSV row.
 const sourceVersion = 4
 
 // Version exposes sourceVersion so callers that wrap the Source can mirror it.
@@ -108,7 +113,8 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 	ref, cell, ok := idx.LookupWithIRIS(insee, iris, pieces)
 	if !ok && pieces != 0 {
 		// No observed cell for this rooms bucket -> fall back to the all-sizes
-		// median at the same granularity (IRIS zone, commune zone, or agglo).
+		// median at the same granularity (IRIS zone, commune zone, or weighted
+		// multi-zone blend).
 		ref, cell, ok = idx.LookupWithIRIS(insee, iris, 0)
 		pieces = 0
 	}
@@ -126,7 +132,8 @@ func (s *Source) Query(ctx context.Context, l gazetteer.Listing) (any, error) {
 		ev.ZoneID = ""
 		ev.MultiZone = true
 		ev.MultiZoneIDs = append([]string(nil), ref.multiZones...)
-		ev.Note = "multi-zone commune without IRIS; agglo-level rent used"
+		ev.MultiZoneWeights = maps.Clone(ref.usedWeights)
+		ev.Note = "multi-zone commune without IRIS; IRIS-weighted average of covered zone cells (weighted average of zone medians, not a true commune median)"
 	}
 	if !ok {
 		// Commune outside the perimeter (ref empty) or no observed cell at all.

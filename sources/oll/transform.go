@@ -104,8 +104,8 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 
 // parseAgglo builds one aggloData from its ZIP archive bytes. It keeps every
 // rent zone referenced by the zonage (both mono-zone communes and multi-zone
-// communes/IRIS rows) plus agglo-wide cells (Zone == "") used as fallbacks for
-// multi-zone communes queried without an IRIS.
+// communes/IRIS rows). Agglo-wide cells (Zone == "") are used only inside
+// parseRents as relet/all ratio donors and are never emitted into the artifact.
 func parseAgglo(spec aggloSpec, zipBytes []byte) (*aggloData, error) {
 	zr, err := zip.NewReader(bytes.NewReader(zipBytes), int64(len(zipBytes)))
 	if err != nil {
@@ -144,16 +144,12 @@ func parseAgglo(spec aggloSpec, zipBytes []byte) (*aggloData, error) {
 		}
 	}
 	pruned := make([]rentRow, 0, len(rents))
-	hasZoneCell := false
 	for _, r := range rents {
-		if r.Zone == "" || zoneSet[r.Zone] {
+		if zoneSet[r.Zone] {
 			pruned = append(pruned, r)
-			if r.Zone != "" {
-				hasZoneCell = true
-			}
 		}
 	}
-	if len(zones) == 0 || !hasZoneCell {
+	if len(zones) == 0 || len(pruned) == 0 {
 		return nil, nil // incompatible / empty - skip this agglo
 	}
 	return &aggloData{

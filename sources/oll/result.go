@@ -25,29 +25,38 @@ type Result struct {
 	// ObservedMedianEURPerM2 is the observed median rent, €/m²/month, HORS
 	// CHARGES (OLL's headline indicator is the loyer de base hors charges;
 	// see RentEstimate for why this matches encadrement). Zero when no cell
-	// matched.
+	// matched. When Evidence.MultiZone is true (commune spanning multiple OLL
+	// zones queried without a matching IRIS), this is an IRIS-weighted average
+	// of the covered zones' medians - a proxy, not a true commune-wide median.
 	ObservedMedianEURPerM2 float64 `json:"observed_median_eur_per_m2"`
 
 	// ObservedRecentMedianEURPerM2 is the "emménagés récents" (leases signed <1
-	// an ago) median €/m²/month HC — the relet level a landlord actually re-lets
+	// an ago) median €/m²/month HC - the relet level a landlord actually re-lets
 	// at, above the all-tenancies median (which is dragged down by long-standing
 	// under-indexed leases). Observed where OLL publishes a relet cell, else
 	// derived from the zone/agglo relet-to-all ratio (see parseRents). Zero when
 	// no relet signal is available. RentEstimate prefers this over the
-	// all-tenancies median.
+	// all-tenancies median. When Evidence.MultiZone is true, this is an
+	// IRIS-weighted average of the covered zones' relet medians - a proxy, not
+	// a true commune-wide median.
 	ObservedRecentMedianEURPerM2 float64 `json:"observed_recent_median_eur_per_m2,omitempty"`
 
 	// ObservedQ1EURPerM2 / ObservedQ3EURPerM2 are the first and third quartiles
-	// of the same cell — the inter-quartile band around the median.
+	// of the same cell (€/m²/month HC) - the inter-quartile band around the
+	// median. When Evidence.MultiZone is true, these are IRIS-weighted averages
+	// of the covered zones' quartiles, not true commune-wide quartiles.
 	ObservedQ1EURPerM2 float64 `json:"observed_q1_eur_per_m2,omitempty"`
 	ObservedQ3EURPerM2 float64 `json:"observed_q3_eur_per_m2,omitempty"`
 
-	// AvgSurfaceM2 is the mean surface of the dwellings in the cell — useful to
-	// sanity-check the rooms bucket. Zero when unknown.
+	// AvgSurfaceM2 is the mean surface (m²) of the dwellings in the cell -
+	// useful to sanity-check the rooms bucket. Zero when unknown. When
+	// Evidence.MultiZone is true, this is the IRIS-weighted average across the
+	// covered zones.
 	AvgSurfaceM2 float64 `json:"avg_surface_m2,omitempty"`
 
 	// SampleSize is the number of observed leases behind the cell
-	// (nombre_observations). Drives Confidence.
+	// (nombre_observations). When Evidence.MultiZone is true, this is the sum
+	// of observations across the contributing zones. Drives Confidence.
 	SampleSize int `json:"sample_size"`
 
 	// Zone is the OLL zone label the listing resolved to ("Zone 5"). Empty when
@@ -84,17 +93,23 @@ type Evidence struct {
 	AggloCode string `json:"agglo_code,omitempty"`
 
 	// ZoneID is the resolved zone number inside the agglomeration (e.g. "5"),
-	// or empty when an agglo-level fallback was used for a multi-zone commune.
+	// or empty when a multi-zone weighted average was computed without an IRIS.
 	ZoneID string `json:"zone_id,omitempty"`
 
 	// MultiZone is true when the commune spans multiple OLL zones and no
-	// matching Listing.IRIS was available, so the Result comes from the
-	// agglo-level cell with lowered confidence.
+	// matching Listing.IRIS was available, so the Result is an IRIS-weighted
+	// average of the commune's covered zones with lowered confidence.
 	MultiZone bool `json:"multi_zone,omitempty"`
 
-	// MultiZoneIDs lists the OLL zone IDs spanning the commune when MultiZone
+	// MultiZoneIDs lists all OLL zone IDs spanning the commune when MultiZone
 	// is true (e.g. ["1", "2", "3"] for Tours).
 	MultiZoneIDs []string `json:"multi_zone_ids,omitempty"`
+
+	// MultiZoneWeights maps each contributing zone ID to its normalized weight
+	// (in (0, 1], summing to 1) when MultiZone is true. Weights are proportional
+	// to the commune's IRIS row count in each zone that has a cell for the
+	// resolved rooms bucket.
+	MultiZoneWeights map[string]float64 `json:"multi_zone_weights,omitempty"`
 
 	// Note carries a human-readable explanation when a fallback was applied.
 	Note string `json:"note,omitempty"`
@@ -131,8 +146,8 @@ func (r *Result) RentEstimate() appraisal.RentEstimate {
 		basis = "relet"
 	}
 	scope := "z" + r.Evidence.ZoneID
-	if r.Evidence.ZoneID == "" {
-		scope = "agglo"
+	if r.Evidence.MultiZone || r.Evidence.ZoneID == "" {
+		scope = "zones"
 	}
 	return appraisal.RentEstimate{
 		EurPerM2Cents: int64(math.Round(median * 100)),
@@ -142,7 +157,7 @@ func (r *Result) RentEstimate() appraisal.RentEstimate {
 }
 
 // lowerConfidence downgrades a confidence tier by one step (used when a
-// multi-zone commune falls back to the agglomeration-level cell).
+// multi-zone commune is blended across its covered zones without an IRIS).
 func lowerConfidence(c string) string {
 	switch c {
 	case ConfidenceHigh:
