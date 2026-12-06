@@ -76,7 +76,9 @@ func TestNoTypographicPunctuation(t *testing.T) {
 }
 
 func isCheckedFile(slashRel, name string) bool {
-	if name == "Makefile" || strings.HasPrefix(slashRel, ".githooks/") {
+	if name == "Makefile" || name == ".gitignore" ||
+		strings.HasPrefix(slashRel, ".githooks/") ||
+		strings.HasPrefix(slashRel, ".github/") {
 		return true
 	}
 	switch filepath.Ext(name) {

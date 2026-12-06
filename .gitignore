@@ -12,11 +12,11 @@
 # Claude Code per-project workspace (worktrees, agent outputs, etc.)
 /.claude/
 
-# Local convenience wrapper around `make` — per-developer, never shared.
+# Local convenience wrapper around `make` - per-developer, never shared.
 /run.sh
 NOTES-BEN.txt
 
-# Local runtime secrets (sourced by serve launcher) — never commit.
+# Local runtime secrets (sourced by serve launcher) - never commit.
 *.env
 .env*
 
