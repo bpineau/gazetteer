@@ -136,8 +136,9 @@ type RateWindowOptions struct {
 	MinSamples int
 
 	// TripMinAbsoluteErrors is the absolute-error fallback used while
-	// the window holds fewer than MinSamples requests. Defaults to 10.
-	// Set to 0 to disable the fallback (only the ratio rule fires).
+	// the window holds fewer than MinSamples requests. Zero selects the
+	// default (10); set to a negative value (e.g. -1) to disable the
+	// fallback so only the ratio rule fires.
 	TripMinAbsoluteErrors int
 
 	// ResetErrorRatio is the error-rate threshold below which the
@@ -198,10 +199,10 @@ func NewRateWindow(opts RateWindowOptions) *RateWindow {
 	if opts.MinSamples <= 0 {
 		opts.MinSamples = 20
 	}
-	if opts.TripMinAbsoluteErrors < 0 {
-		opts.TripMinAbsoluteErrors = 0
-	}
-	if opts.TripMinAbsoluteErrors == 0 && opts.MinSamples > 0 {
+	switch {
+	case opts.TripMinAbsoluteErrors < 0:
+		opts.TripMinAbsoluteErrors = 0 // disabled
+	case opts.TripMinAbsoluteErrors == 0:
 		opts.TripMinAbsoluteErrors = 10
 	}
 	if opts.ResetErrorRatio <= 0 || opts.ResetErrorRatio > 1 {
@@ -295,8 +296,8 @@ func (r *RateWindow) Observe(err error) {
 	if !tripped {
 		fire := false
 		switch {
-		case total >= int64(r.minSamples) && ratio > r.tripRatio:
-			fire = true
+		case total >= int64(r.minSamples):
+			fire = ratio > r.tripRatio
 		case r.minAbsErrors > 0 && totalErr >= int64(r.minAbsErrors):
 			fire = true
 		}

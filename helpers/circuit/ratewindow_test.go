@@ -49,7 +49,7 @@ func TestRateWindow_TripsOnRatioAboveThreshold(t *testing.T) {
 		BucketCount:           10,
 		TripErrorRatio:        0.50,
 		MinSamples:            20,
-		TripMinAbsoluteErrors: 100, // disable absolute fallback for this test.
+		TripMinAbsoluteErrors: -1, // disable absolute fallback for this test.
 		Flag:                  flag,
 		Now:                   now,
 	})
@@ -83,7 +83,7 @@ func TestRateWindow_DoesNotTripAtThirtyPercent(t *testing.T) {
 		BucketCount:           10,
 		TripErrorRatio:        0.50,
 		MinSamples:            20,
-		TripMinAbsoluteErrors: 100,
+		TripMinAbsoluteErrors: -1,
 		Flag:                  flag,
 		Now:                   now,
 	})
@@ -292,7 +292,7 @@ func TestRateWindow_BucketsRollOff(t *testing.T) {
 		BucketCount:           10,
 		TripErrorRatio:        0.50,
 		MinSamples:            1000, // high so only old errors could trip via ratio.
-		TripMinAbsoluteErrors: 1000, // disable absolute fallback entirely.
+		TripMinAbsoluteErrors: -1,   // disable absolute fallback entirely.
 		Flag:                  flag,
 		Now:                   now,
 	})
@@ -354,7 +354,7 @@ func TestHTTPFetcher_RateWindow_TripsOnSlowBurn(t *testing.T) {
 		BucketCount:           10,
 		TripErrorRatio:        0.50,
 		MinSamples:            20,
-		TripMinAbsoluteErrors: 1000, // disable absolute fallback; force ratio path.
+		TripMinAbsoluteErrors: -1, // disable absolute fallback; force ratio path.
 		Flag:                  flag,
 		Now:                   now,
 	})
@@ -379,5 +379,58 @@ func TestHTTPFetcher_RateWindow_TripsOnSlowBurn(t *testing.T) {
 	if !flag.Load() {
 		ok, e, ratio := rw.Snapshot()
 		t.Fatalf("rate-window breaker did NOT trip on slow-burn pattern: ok=%d err=%d ratio=%.2f", ok, e, ratio)
+	}
+}
+
+// Once total >= MinSamples, the ratio rule governs exclusively: 10 errors out
+// of 1000 requests (1%) must NOT trip even though totalErr == TripMinAbsoluteErrors.
+func TestRateWindow_AbsoluteFallbackDoesNotFireAboveMinSamples(t *testing.T) {
+	ResetCircuitTripCountersForTest()
+	ResetCircuitStateRegistryForTest()
+	t.Cleanup(ResetCircuitTripCountersForTest)
+	t.Cleanup(ResetCircuitStateRegistryForTest)
+
+	now, _ := fakeClock(time.Unix(1_700_000_000, 0).UTC())
+	flag := &atomic.Bool{}
+	rw := NewRateWindow(RateWindowOptions{
+		Source: "rwlarge",
+		Flag:   flag,
+		Now:    now,
+	})
+	for range 990 {
+		rw.Observe(nil)
+	}
+	for range 10 {
+		rw.Observe(context.DeadlineExceeded)
+	}
+	if flag.Load() {
+		ok, e, ratio := rw.Snapshot()
+		t.Fatalf("flag tripped at 1%% error rate above MinSamples (ok=%d err=%d ratio=%.4f)", ok, e, ratio)
+	}
+}
+
+// Negative TripMinAbsoluteErrors explicitly disables the absolute-error
+// fallback (matching httpx.MaxRetries convention), whereas 0 selects the
+// default (10).
+func TestRateWindow_NegativeMinAbsErrorsDisablesFallback(t *testing.T) {
+	ResetCircuitTripCountersForTest()
+	ResetCircuitStateRegistryForTest()
+	t.Cleanup(ResetCircuitTripCountersForTest)
+	t.Cleanup(ResetCircuitStateRegistryForTest)
+
+	now, _ := fakeClock(time.Unix(1_700_000_000, 0).UTC())
+	flag := &atomic.Bool{}
+	rw := NewRateWindow(RateWindowOptions{
+		Source:                "rwnoabs",
+		MinSamples:            20,
+		TripMinAbsoluteErrors: -1,
+		Flag:                  flag,
+		Now:                   now,
+	})
+	for range 15 {
+		rw.Observe(context.DeadlineExceeded)
+	}
+	if flag.Load() {
+		t.Fatal("flag tripped below MinSamples with TripMinAbsoluteErrors=-1")
 	}
 }
