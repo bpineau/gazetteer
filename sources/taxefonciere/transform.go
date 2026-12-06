@@ -108,8 +108,11 @@ func transformV1(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 		m := stats.Median(vls)
 		idx.Communes[insee] = roundDecimals(m, v1RoundDecimal)
 		// The dept-median fallback is computed from the unrounded commune
-		// medians (then rounded once), matching the committed artifact.
-		byDept[v1DeptKey(insee)] = append(byDept[v1DeptKey(insee)], m)
+		// medians (then rounded once), keyed by deptFromInsee so LookupV1
+		// resolves Corsica (2A/2B) and DOM (971..976) identically.
+		if dept := deptFromInsee(insee); dept != "" {
+			byDept[dept] = append(byDept[dept], m)
+		}
 	}
 	for dept, ms := range byDept {
 		idx.DeptFallback[dept] = roundDecimals(stats.Median(ms), v1RoundDecimal)
@@ -270,22 +273,6 @@ func buildINSEE(dept string, code int) string {
 		dept = strings.Repeat("0", 2-len(dept)) + dept
 	}
 	return fmt.Sprintf("%s%03d", dept, code)
-}
-
-// v1DeptKey is the V1 dept-fallback grouping key: Corsica communes
-// (2A.../2B...) group under the 3-char prefix (matching the committed V1
-// snapshot), every other commune under its 2-char prefix (so the DOM
-// 971.../972... all fold into "97").
-func v1DeptKey(insee string) string {
-	if strings.HasPrefix(insee, "2A") || strings.HasPrefix(insee, "2B") {
-		if len(insee) >= 3 {
-			return insee[:3]
-		}
-	}
-	if len(insee) >= 2 {
-		return insee[:2]
-	}
-	return insee
 }
 
 // arrondissementAliases maps each Paris/Lyon/Marseille arrondissement

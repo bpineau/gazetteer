@@ -220,3 +220,73 @@ func TestQuery_V1FallbackCarriesNoEstimate(t *testing.T) {
 		t.Errorf("V1 fallback: used %v, VL %v, path %q; want true, 90, v1_commune", res.UsedV1Fallback, res.VLEURPerM2, res.Evidence.PathUsed)
 	}
 }
+
+// TestQuery_V2ExcludedTFPBFallsBackToDept pins that a commune whose voted TFPB
+// rate was excluded by transformV2 (taux_global_tfb > 100%, stored as 0 in the
+// V2 table while retaining its TEOM) falls back to the department median TFPB
+// at ConfidenceMedium instead of returning 0 EUR/year at ConfidenceHigh.
+func TestQuery_V2ExcludedTFPBFallsBackToDept(t *testing.T) {
+	t.Parallel()
+	surf := 60.0
+	for _, insee := range []string{"11360", "11369"} {
+		t.Run(insee, func(t *testing.T) {
+			res, err := Query(context.Background(), Options{}, gazetteer.Listing{
+				INSEE:     insee,
+				SurfaceM2: &surf,
+			})
+			if err != nil {
+				t.Fatalf("Query(%s): %v", insee, err)
+			}
+			if !res.UsedDeptFallback {
+				t.Errorf("UsedDeptFallback = false, want true")
+			}
+			if res.Confidence != ConfidenceMedium {
+				t.Errorf("Confidence = %q, want %q", res.Confidence, ConfidenceMedium)
+			}
+			if res.Evidence.PathUsed != "v2_dept" {
+				t.Errorf("PathUsed = %q, want v2_dept", res.Evidence.PathUsed)
+			}
+			if res.TauxTFPBApplied <= 0 || res.EstimatedEURPerYear <= 0 {
+				t.Errorf("TauxTFPBApplied = %v, EstimatedEURPerYear = %v; want > 0 (dept fallback)",
+					res.TauxTFPBApplied, res.EstimatedEURPerYear)
+			}
+			if res.TauxTEOMApplied != 17.1 {
+				t.Errorf("TauxTEOMApplied = %v, want 17.1 (commune TEOM preserved)", res.TauxTEOMApplied)
+			}
+		})
+	}
+
+	// When neither commune nor department has a positive TFPB rate, V2 must
+	// not publish a 0 EUR/year estimate at ConfidenceHigh.
+	meta := V2Meta{VLCTariffEURPerM2: 90, VLCAbattement: 0.5}
+	idx := &Index{
+		V1: &V1Index{},
+		V2: NewV2Index(meta,
+			map[string]V2Entry{"11360": {TEOMPct: 17.1}},
+			map[string]V2Entry{"11": {TEOMPct: 17.1}},
+		),
+	}
+	res, err := Query(context.Background(), Options{Index: idx}, gazetteer.Listing{INSEE: "11360", SurfaceM2: &surf})
+	if err != nil {
+		t.Fatalf("Query(no-tfpb): %v", err)
+	}
+	if !res.IsEmpty() || res.Confidence != ConfidenceNone {
+		t.Errorf("no-tfpb: IsEmpty=%v Confidence=%q, want true / ConfidenceNone", res.IsEmpty(), res.Confidence)
+	}
+}
+
+// TestV1EmbeddedDeptFallbackCorsicaAndDOM pins that V1 dept fallback keys match
+// deptFromInsee for Corsica (2A/2B) and DOM (971..976).
+func TestV1EmbeddedDeptFallbackCorsicaAndDOM(t *testing.T) {
+	t.Parallel()
+	idx, err := Load("")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	for _, insee := range []string{"2A999", "2B999", "97199", "97499"} {
+		vl, fb, ok := idx.V1.LookupV1(insee)
+		if !ok || !fb || vl <= 0 {
+			t.Errorf("LookupV1(%s) = (%v, fb=%v, ok=%v), want >0, true, true", insee, vl, fb, ok)
+		}
+	}
+}

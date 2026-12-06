@@ -313,7 +313,11 @@ func (idx *V1Index) LookupV1(insee string) (vl float64, usedFallback bool, ok bo
 	return 0, false, false
 }
 
-// LookupV2 returns the (TFPB, TEOM) couple for the commune.
+// LookupV2 returns the (TFPB, TEOM) couple for the commune, falling back
+// to the department median when the commune is missing or carries no usable
+// TFPB rate (TFPBPct <= 0, e.g. dropped above tfpbMaxPct). On a partial
+// commune hit (TEOM present, TFPB absent), the commune's own TEOM is
+// preserved alongside the department median TFPB and usedFallback is true.
 func (idx *V2Index) LookupV2(insee string) (entry V2Entry, usedFallback bool, ok bool) {
 	if idx == nil {
 		return V2Entry{}, false, false
@@ -322,14 +326,21 @@ func (idx *V2Index) LookupV2(insee string) (entry V2Entry, usedFallback bool, ok
 	if insee == "" {
 		return V2Entry{}, false, false
 	}
+	var communeTEOM float64
 	if v, hit := idx.communes.Lookup(insee); hit {
-		return v, false, true
+		if v.TFPBPct > 0 {
+			return v, false, true
+		}
+		communeTEOM = v.TEOMPct
 	}
 	dept := deptFromInsee(insee)
 	if dept == "" {
 		return V2Entry{}, false, false
 	}
-	if v, hit := idx.DeptFallback[dept]; hit {
+	if v, hit := idx.DeptFallback[dept]; hit && v.TFPBPct > 0 {
+		if communeTEOM > 0 {
+			v.TEOMPct = communeTEOM
+		}
 		return v, true, true
 	}
 	return V2Entry{}, false, false
@@ -368,7 +379,7 @@ func (idx *V2Index) CountDeptsV2() int {
 }
 
 // deptFromInsee extracts the dept code from an INSEE commune code.
-// Corsica uses 2A / 2B (3-char dept). DOM-TOM use 3-digit (971..976).
+// Corsica uses 2A / 2B (2-char dept). DOM-TOM use 3-digit (971..976).
 // Métropole uses 2-digit (01..95).
 func deptFromInsee(insee string) string {
 	if len(insee) < 2 {

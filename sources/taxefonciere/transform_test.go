@@ -77,13 +77,13 @@ func TestTransformV1_Golden(t *testing.T) {
 	}
 
 	// dept_fallback = median of commune medians, rounded to 3 decimals
-	// (round-half-to-even). Corsica groups under the 3-char prefix, DOM folds
-	// into "97".
+	// (round-half-to-even), keyed by deptFromInsee (2A/2B for Corsica,
+	// 3-digit 971..976 for DOM).
 	wantDept := map[string]float64{
 		"62":  2.777, // median(2.555,3.0) = 2.7775 -> 2.777 (half-to-even)
 		"01":  2.13,
-		"2A0": 2.515,
-		"97":  3.5,
+		"2A":  2.515,
+		"971": 3.5,
 	}
 	if len(idx.DeptFallback) != len(wantDept) {
 		t.Fatalf("dept_fallback = %d, want %d", len(idx.DeptFallback), len(wantDept))
@@ -99,6 +99,31 @@ func TestTransformV1_Golden(t *testing.T) {
 	}
 	if idx.Meta.Unit != v1MetaUnit {
 		t.Errorf("meta.unit = %q, want %q", idx.Meta.Unit, v1MetaUnit)
+	}
+}
+
+func TestTransformV1_DeptFallbackMatchesLookupV1(t *testing.T) {
+	t.Parallel()
+	var buf bytes.Buffer
+	if err := transformV1(context.Background(), fixtureRawSet{"testdata/taxe_fonciere_tarifs_sample.json"}, &buf); err != nil {
+		t.Fatalf("transformV1: %v", err)
+	}
+	v1, err := parseV1(buf.String())
+	if err != nil {
+		t.Fatalf("parseV1: %v", err)
+	}
+	cases := []struct {
+		insee string
+		want  float64
+	}{
+		{"2A999", 2.515},
+		{"97199", 3.5},
+	}
+	for _, c := range cases {
+		got, fb, ok := v1.LookupV1(c.insee)
+		if !ok || !fb || !closeEnough(got, c.want) {
+			t.Errorf("LookupV1(%s) = (%v, fb=%v, ok=%v), want (%v, true, true)", c.insee, got, fb, ok, c.want)
+		}
 	}
 }
 

@@ -23,7 +23,13 @@ const Name = "taxefonciere"
 // The V1 artifact holds a valeur locative tariff, a tax base before rate
 // and abattement; the branch now reports that tariff in VLEURPerM2 with no
 // estimate (IsEmpty, ConfidenceNone).
-const sourceVersion = 2
+//
+// v3: LookupV2 falls back to the department median TFPB (ConfidenceMedium,
+// preserving the commune's TEOM if present) when a commune row has TFPBPct <= 0
+// (e.g. rates above tfpbMaxPct dropped by transformV2) instead of returning
+// 0 EUR/year at ConfidenceHigh; transformV1 and the embedded V1 table now key
+// DeptFallback with deptFromInsee (2A/2B, 971..976) to match LookupV1.
+const sourceVersion = 3
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.
