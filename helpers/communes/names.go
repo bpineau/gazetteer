@@ -15,7 +15,7 @@ import (
 type nameIndex struct {
 	names string   // normalized names, packed in entry order
 	ends  []uint32 // ends[i] is the end of entry i's name in names
-	rows  []int32  // entry i is t.rows[rows[i]]
+	rows  []int32  // entry i is row rows[i] of the table
 }
 
 // buildNameIndex indexes every row with a non-empty normalized name.

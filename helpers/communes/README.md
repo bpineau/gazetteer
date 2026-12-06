@@ -69,7 +69,7 @@ directly with a hand-crafted slice.
 |--------|---------|
 | `Default() (*Table, error)` | Singleton opened in place from the embedded `france.fxt`. |
 | `MustDefault() *Table` | Same, panics on open error. |
-| `NewTable(rows []Commune) *Table` | Build a table from an explicit slice. |
+| `NewTable(rows []Commune) (*Table, error)` | Build a fixtab-backed table from an explicit slice. |
 | `ResolveArrondissement(insee, zip string) (string, bool)` | Resolve Paris/Lyon/Marseille parent code via arrondissement zip. |
 | `(*Table).Lookup(insee string) (Commune, bool)` | Direct INSEE lookup. |
 | `(*Table).Neighbors(insee string, radiusKm float64) []string` | Haversine sweep over the whole table, département boundaries included. |

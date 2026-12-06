@@ -2,6 +2,7 @@ package communes
 
 import (
 	"bytes"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -218,5 +219,103 @@ func TestEncodeFranceCSV_Errors(t *testing.T) {
 	}
 	if _, ok := tbl.Lookup("00001"); ok {
 		t.Error("bad lon row should have been dropped")
+	}
+}
+
+// TestNewTable_LastDuplicateINSEEWins verifies that NewTable keeps the last
+// row when an INSEE code appears multiple times, returns rows sorted by INSEE,
+// and handles an empty slice cleanly.
+func TestNewTable_LastDuplicateINSEEWins(t *testing.T) {
+	t.Parallel()
+
+	empty, err := NewTable(nil)
+	if err != nil {
+		t.Fatalf("NewTable(nil): %v", err)
+	}
+	if got := empty.All(); len(got) != 0 {
+		t.Errorf("empty.All() = %v, want empty", got)
+	}
+	if _, ok := empty.Lookup("75056"); ok {
+		t.Error("empty.Lookup unexpectedly found 75056")
+	}
+	if got := empty.NearestDept(48.85, 2.35); got != "" {
+		t.Errorf("empty.NearestDept = %q, want empty", got)
+	}
+
+	tbl, err := NewTable([]Commune{
+		{INSEE: "93048", Dept: "93", Lon: 2.44, Lat: 48.86, Name: "Old Montreuil"},
+		{INSEE: "75056", Dept: "75", Lon: 2.35, Lat: 48.85, Name: "Paris"},
+		{INSEE: "93048", Dept: "93", Lon: 2.441, Lat: 48.862, Name: "Montreuil"},
+	})
+	if err != nil {
+		t.Fatalf("NewTable: %v", err)
+	}
+	got, ok := tbl.Lookup("93048")
+	if !ok || got.Name != "Montreuil" || got.Lat != 48.862 {
+		t.Fatalf("Lookup(93048) = (%+v, %v), want last row Montreuil", got, ok)
+	}
+	all := tbl.All()
+	if len(all) != 2 || all[0].INSEE != "75056" || all[1].INSEE != "93048" {
+		t.Errorf("All() = %+v, want [75056, 93048] sorted by INSEE", all)
+	}
+}
+
+// TestNewTable_InvalidKeyReturnsError verifies that NewTable returns an error
+// (never panics) on keys rejected by fixtab (empty, >5 bytes, or containing NUL).
+func TestNewTable_InvalidKeyReturnsError(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name  string
+		insee string
+	}{
+		{"empty", ""},
+		{"too_long", "750560"},
+		{"nul_byte", "75\x0056"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			if _, err := NewTable([]Commune{{INSEE: tc.insee, Dept: "75", Name: "X"}}); err == nil {
+				t.Errorf("NewTable(%q) = nil error, want error", tc.insee)
+			}
+		})
+	}
+}
+
+// TestSameDepartment_AllDepartmentsMatchAll checks that SameDepartment (which
+// uses fixtab.Table.Prefix(dept)) matches a full filter of All() on Dept for
+// one commune of every department in the embedded table, including 2A, 2B,
+// 971-978, and 98x.
+func TestSameDepartment_AllDepartmentsMatchAll(t *testing.T) {
+	t.Parallel()
+
+	tbl, err := Default()
+	if err != nil {
+		t.Fatalf("Default: %v", err)
+	}
+	all := tbl.All()
+	byDept := make(map[string][]string, 110)
+	sample := make(map[string]string, 110)
+	for _, c := range all {
+		byDept[c.Dept] = append(byDept[c.Dept], c.INSEE)
+		if _, ok := sample[c.Dept]; !ok {
+			sample[c.Dept] = c.INSEE
+		}
+	}
+	if len(byDept) < 100 {
+		t.Fatalf("expected >= 100 departments, got %d", len(byDept))
+	}
+	for _, must := range []string{"2A", "2B", "75", "971", "972", "973", "974", "976"} {
+		if _, ok := byDept[must]; !ok {
+			t.Errorf("embedded table missing department %q", must)
+		}
+	}
+	for dept, want := range byDept {
+		got := tbl.SameDepartment(sample[dept])
+		if !slices.Equal(got, want) {
+			t.Errorf("dept %s (sample %s): SameDepartment len=%d, All-filtered len=%d",
+				dept, sample[dept], len(got), len(want))
+		}
 	}
 }

@@ -48,13 +48,10 @@ func MustDefault() *Table {
 	return t
 }
 
-func openFxt(data string) (*Table, error) {
+func openTableFxt(data string) (*Table, error) {
 	ft, err := fixtab.Open(data)
 	if err != nil {
 		return nil, fmt.Errorf("communes: open france.fxt: %w", err)
-	}
-	if ft.Len() == 0 {
-		return nil, errors.New("communes: empty france.fxt")
 	}
 	colDept, ok1 := ft.Column("Dept")
 	colLon, ok2 := ft.Column("Lon")
@@ -70,6 +67,17 @@ func openFxt(data string) (*Table, error) {
 		colLat:  colLat,
 		colName: colName,
 	}, nil
+}
+
+func openFxt(data string) (*Table, error) {
+	t, err := openTableFxt(data)
+	if err != nil {
+		return nil, err
+	}
+	if t.fxt.Len() == 0 {
+		return nil, errors.New("communes: empty france.fxt")
+	}
+	return t, nil
 }
 
 // encodeFranceCSV converts a france.csv stream (header `insee,dept,lon,lat,name`)
