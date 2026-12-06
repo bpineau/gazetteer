@@ -181,9 +181,16 @@ func parseIndexStream(r io.Reader, depts []string) (*Index, error) {
 		default:
 			var skip json.RawMessage
 			if err := dec.Decode(&skip); err != nil {
-				return nil, fmt.Errorf("%s: skip %v: %w", key, key, err)
+				return nil, fmt.Errorf("%s: skip %v: %w", Name, key, err)
 			}
 		}
+	}
+	if err := expectDelim(dec, '}'); err != nil {
+		return nil, fmt.Errorf("%s: parse json end: %w", Name, err)
+	}
+	// Drain any remaining bytes so gzip.Reader checks the trailing CRC32/ISIZE.
+	if _, err := io.Copy(io.Discard, zr); err != nil {
+		return nil, fmt.Errorf("%s: gunzip: %w", Name, err)
 	}
 	idx.buildLookups()
 	return idx, nil

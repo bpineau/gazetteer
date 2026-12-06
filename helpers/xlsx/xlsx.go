@@ -10,6 +10,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // MaxPartSize caps the uncompressed size of any single ZIP member the
@@ -39,12 +40,12 @@ var ErrNoSheet = errors.New("xlsx: no such sheet")
 // Workbook is a read-only view of one .xlsx file: its sheet names and the
 // cell grid of each. Open it with Open or OpenBytes.
 type Workbook struct {
-	zr     *zip.Reader
-	parts  map[string]*zip.File
-	sheets []sheetRef
-	sst    []string
-	sstOK  bool
-	sstErr error
+	zr      *zip.Reader
+	parts   map[string]*zip.File
+	sheets  []sheetRef
+	sstOnce sync.Once
+	sst     []string
+	sstErr  error
 }
 
 type sheetRef struct {
@@ -136,7 +137,12 @@ type cappedReader struct {
 
 func (c *cappedReader) Read(p []byte) (int, error) {
 	if c.left <= 0 {
-		return 0, fmt.Errorf("xlsx: part %q exceeds the %d byte cap", c.part, MaxPartSize)
+		var probe [1]byte
+		n, err := c.ReadCloser.Read(probe[:])
+		if n > 0 {
+			return 0, fmt.Errorf("xlsx: part %q exceeds the %d byte cap", c.part, MaxPartSize)
+		}
+		return 0, err
 	}
 	if int64(len(p)) > c.left {
 		p = p[:c.left]
@@ -226,23 +232,21 @@ func (w *Workbook) readRels(part string) (map[string]string, error) {
 	return out, nil
 }
 
-// loadSharedStrings parses xl/sharedStrings.xml once. A workbook with no
-// shared-string table (inline strings only) is fine.
+// loadSharedStrings parses xl/sharedStrings.xml once (concurrency-safe). A
+// workbook with no shared-string table (inline strings only) is fine.
 func (w *Workbook) loadSharedStrings() error {
-	if w.sstOK {
-		return w.sstErr
-	}
-	w.sstOK = true
-	if _, ok := w.parts["xl/sharedStrings.xml"]; !ok {
-		return nil
-	}
-	rc, err := w.open("xl/sharedStrings.xml")
-	if err != nil {
-		w.sstErr = err
-		return err
-	}
-	defer func() { _ = rc.Close() }()
-	w.sst, w.sstErr = parseSharedStrings(rc)
+	w.sstOnce.Do(func() {
+		if _, ok := w.parts["xl/sharedStrings.xml"]; !ok {
+			return
+		}
+		rc, err := w.open("xl/sharedStrings.xml")
+		if err != nil {
+			w.sstErr = err
+			return
+		}
+		defer func() { _ = rc.Close() }()
+		w.sst, w.sstErr = parseSharedStrings(rc)
+	})
 	return w.sstErr
 }
 

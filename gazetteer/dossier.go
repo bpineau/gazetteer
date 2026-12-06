@@ -1,6 +1,7 @@
 package gazetteer
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -115,13 +116,13 @@ func (d *Dossier) UnmarshalJSON(b []byte) error {
 		if r.Err != "" {
 			out.Err = fmt.Errorf("%s", r.Err)
 		}
-		if len(r.Evidence) > 0 {
+		if len(r.Evidence) > 0 && !bytes.Equal(bytes.TrimSpace(r.Evidence), []byte("null")) {
 			// No factory exists for Evidence types; preserve the raw
 			// JSON so audit data survives the round-trip (see the
 			// Result.Evidence doc for the typed-access caveat).
 			out.Evidence = r.Evidence
 		}
-		if len(r.Data) > 0 {
+		if len(r.Data) > 0 && !bytes.Equal(bytes.TrimSpace(r.Data), []byte("null")) {
 			if factory := Lookup(r.Name); factory != nil {
 				val := factory()
 				if err := json.Unmarshal(r.Data, val); err != nil {

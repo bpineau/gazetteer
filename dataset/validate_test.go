@@ -16,6 +16,16 @@ func gzipOf(s string) io.Reader {
 	return &buf
 }
 
+func gzipCorruptCRC(s string) io.Reader {
+	var buf bytes.Buffer
+	zw := gzip.NewWriter(&buf)
+	_, _ = zw.Write([]byte(s))
+	_ = zw.Close()
+	b := buf.Bytes()
+	b[len(b)-5] ^= 0xff // flip CRC32 byte in gzip trailer
+	return bytes.NewReader(b)
+}
+
 func TestValidateProcessed(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -32,6 +42,8 @@ func TestValidateProcessed(t *testing.T) {
 		{"csv_ok", "x.csv", strings.NewReader("a;b;c\n1;2;3\n"), true},
 		{"csv_empty", "x.csv", strings.NewReader(``), false},
 		{"gz_json_ok", "x.json.gz", gzipOf(`{"a":1}`), true},
+		{"gz_csv_ok", "x.csv.gz", gzipOf("a;b\n1;2\n3;4\n"), true},
+		{"gz_csv_corrupt_crc", "x.csv.gz", gzipCorruptCRC("a;b\n1;2\n3;4\n"), false},
 		{"plain_nonempty", "x.dat", strings.NewReader("anything"), true},
 		{"plain_empty", "x.dat", strings.NewReader(``), false},
 	}

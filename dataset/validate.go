@@ -31,7 +31,15 @@ func validateProcessed(name string, r io.Reader) error {
 		}
 		defer func() { _ = zr.Close() }()
 		inner := strings.TrimSuffix(name, ".gz")
-		return validateProcessed(inner, zr)
+		if err := validateProcessed(inner, zr); err != nil {
+			return err
+		}
+		// Drain to EOF so gzip.Reader verifies the CRC32/ISIZE trailer even
+		// when inner validation stops early (e.g. .csv.gz after row 1).
+		if _, err := io.Copy(io.Discard, zr); err != nil {
+			return fmt.Errorf("gzip: %w", err)
+		}
+		return nil
 	case strings.HasSuffix(name, ".json"):
 		dec := json.NewDecoder(r)
 		var v json.RawMessage

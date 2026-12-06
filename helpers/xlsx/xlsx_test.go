@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -316,5 +318,49 @@ func TestRows_DimensionBounds(t *testing.T) {
 	}
 	if _, err := wb.Rows("S"); err != nil {
 		t.Errorf("XFD1048576: %v", err)
+	}
+}
+
+func TestRows_ConcurrentSafe(t *testing.T) {
+	t.Parallel()
+	wb, err := OpenBytes(publisherWorkbook(t))
+	if err != nil {
+		t.Fatalf("OpenBytes: %v", err)
+	}
+	var wg sync.WaitGroup
+	errs := make(chan error, 16)
+	for i := range 8 {
+		sheet := "txcho_ze"
+		if i%2 == 1 {
+			sheet = "Documentation"
+		}
+		wg.Go(func() {
+			rows, err := wb.Rows(sheet)
+			if err != nil {
+				errs <- err
+				return
+			}
+			if len(rows) == 0 {
+				errs <- fmt.Errorf("empty rows for %s", sheet)
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+}
+
+func TestCappedReader_ExactLimitSucceedsAndOverFails(t *testing.T) {
+	t.Parallel()
+	exact := &cappedReader{ReadCloser: io.NopCloser(strings.NewReader("12345")), left: 5, part: "exact"}
+	got, err := io.ReadAll(exact)
+	if err != nil || string(got) != "12345" {
+		t.Fatalf("exact cap: got (%q, %v), want (\"12345\", nil)", got, err)
+	}
+	over := &cappedReader{ReadCloser: io.NopCloser(strings.NewReader("123456")), left: 5, part: "over"}
+	if _, err := io.ReadAll(over); err == nil {
+		t.Fatal("over cap: got nil error, want cap exceeded error")
 	}
 }

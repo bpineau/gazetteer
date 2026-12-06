@@ -2,10 +2,12 @@ package rnc
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"os"
 	"os/exec"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/bpineau/gazetteer/dataset"
@@ -63,6 +65,30 @@ func TestParseIndexStream_DeptFilter(t *testing.T) {
 		if len(idf.ByInsee[insee]) != 1 {
 			t.Errorf("in-scope INSEE %s missing from filtered index", insee)
 		}
+	}
+}
+
+func TestParseIndexStream_CorruptGzipCRCAndSkipErrorPrefix(t *testing.T) {
+	t.Parallel()
+	// 1) Corrupt gzip CRC32 trailer must be rejected after JSON decode.
+	raw := gzIndex(t, []Entry{{Immatriculation: "AA1", INSEE: "75056"}})
+	corrupt := append([]byte(nil), raw...)
+	corrupt[len(corrupt)-5] ^= 0xff
+	if _, err := parseIndexStream(bytes.NewReader(corrupt), nil); err == nil {
+		t.Fatal("parseIndexStream accepted corrupt gzip CRC trailer")
+	}
+
+	// 2) Unknown top-level field with malformed value must report "rnc: skip <key>".
+	var buf bytes.Buffer
+	zw := gzip.NewWriter(&buf)
+	_, _ = zw.Write([]byte(`{"extra": bad}`))
+	_ = zw.Close()
+	_, err := parseIndexStream(bytes.NewReader(buf.Bytes()), nil)
+	if err == nil {
+		t.Fatal("expected parse error on malformed unknown field")
+	}
+	if !strings.HasPrefix(err.Error(), "rnc: skip extra:") {
+		t.Errorf("err = %q, want prefix %q", err.Error(), "rnc: skip extra:")
 	}
 }
 

@@ -207,3 +207,21 @@ func TestDossier_JSONRoundtrip_RegisteredNameJSONErrorSurfaces(t *testing.T) {
 		t.Errorf("error %q should mention the source name", err)
 	}
 }
+
+func TestDossier_JSONRoundtrip_NullDataLeavesNil(t *testing.T) {
+	const name = "test:dossier:nulldata"
+	registerForTest(t, name, func() any { return &dossierTestPayload{} })
+
+	js := `{"results":{"` + name + `":{"name":"` + name + `","version":1,"status":"failed_transient","data":null,"evidence":null}}}`
+	var d Dossier
+	if err := json.Unmarshal([]byte(js), &d); err != nil {
+		t.Fatalf("Unmarshal: %v", err)
+	}
+	r := d.Results[name]
+	if r.Data != nil {
+		t.Errorf("Data for explicit JSON null = %#v, want nil", r.Data)
+	}
+	if r.Evidence != nil {
+		t.Errorf("Evidence for explicit JSON null = %#v, want nil", r.Evidence)
+	}
+}

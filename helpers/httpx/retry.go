@@ -35,8 +35,14 @@ func newRetryTransport(next http.RoundTripper, r resolved) *retryTransport {
 // from a fresh reader. This is necessary because http.Request.Body is a
 // one-shot io.ReadCloser.
 func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	ctx := req.Context()
+	maxAttempts := t.resolved.maxRetries + 1
+	if !replayable(req) {
+		maxAttempts = 1
+	}
+
 	var bodyBytes []byte
-	if req.Body != nil && req.Body != http.NoBody {
+	if maxAttempts > 1 && req.Body != nil && req.Body != http.NoBody {
 		var err error
 		bodyBytes, err = io.ReadAll(req.Body)
 		_ = req.Body.Close()
@@ -56,11 +62,6 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		}
 	}
 
-	ctx := req.Context()
-	maxAttempts := t.resolved.maxRetries + 1
-	if !replayable(req) {
-		maxAttempts = 1
-	}
 	var lastErr error
 
 	for attempt := range maxAttempts {
@@ -71,20 +72,28 @@ func (t *retryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 
 		resp, err := t.next.RoundTrip(reqCopy)
 
-		// Decide retry vs return.
+		// Decide retry vs return. Never retry once the caller's context is
+		// already cancelled or past its deadline.
 		retry, retryAfter, reason := t.shouldRetry(resp, err)
-		if !retry {
-			// Either success or a non-retryable error: return as-is.
-			// On error, we wrap transport errors here for clarity.
+		if !retry || ctx.Err() != nil {
+			// Either success, a non-retryable error, or caller ctx done.
 			if err != nil {
 				return nil, &ErrTransport{URL: req.URL.String(), Err: err}
+			}
+			if ctx.Err() != nil && retry {
+				if resp != nil {
+					_ = resp.Body.Close()
+				}
+				return nil, ctx.Err()
 			}
 			return resp, nil
 		}
 
-		// Retryable: drain+close any partial response so we can reuse the conn.
+		// Retryable: drain a bounded prefix so small error bodies reuse the
+		// keep-alive connection without reading an unbounded response into
+		// /dev/null.
 		if resp != nil {
-			_, _ = io.Copy(io.Discard, resp.Body)
+			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 			_ = resp.Body.Close()
 		}
 

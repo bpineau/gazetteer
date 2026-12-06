@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/bpineau/gazetteer/gazetteer"
 	"github.com/bpineau/gazetteer/sources/ademe"
@@ -104,12 +105,28 @@ func unwrap(s string) string {
 }
 
 // truncate cuts s to at most max runes and appends an ellipsis when
-// truncated. Operates on bytes (good enough for ASCII status text).
+// truncated. Safe for multi-byte UTF-8 and non-positive bounds.
 func truncate(s string, max int) string {
-	if len(s) <= max {
+	if max <= 0 {
+		return ""
+	}
+	if utf8.RuneCountInString(s) <= max {
 		return s
 	}
-	return s[:max-1] + "…"
+	if max == 1 {
+		return "…"
+	}
+	var b strings.Builder
+	n := 0
+	for _, r := range s {
+		if n == max-1 {
+			break
+		}
+		b.WriteRune(r)
+		n++
+	}
+	b.WriteString("…")
+	return b.String()
 }
 
 // sourceRenderer projects a Source's typed payload into a compact

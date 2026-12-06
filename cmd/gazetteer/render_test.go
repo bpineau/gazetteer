@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/bpineau/gazetteer/gazetteer"
 	"github.com/bpineau/gazetteer/sources/carteloyers"
@@ -167,8 +168,24 @@ func TestTruncate(t *testing.T) {
 	}
 	long := strings.Repeat("a", 20)
 	got := truncate(long, 10)
-	if len(got) > 10+len("…")-1 || !strings.HasSuffix(got, "…") {
-		t.Errorf("truncate(long, 10) = %q, want 9 bytes + ellipsis", got)
+	if utf8.RuneCountInString(got) != 10 || !strings.HasSuffix(got, "…") {
+		t.Errorf("truncate(long, 10) = %q, want 9 runes + ellipsis", got)
+	}
+	// Multi-byte UTF-8 accents must not be sliced mid-rune.
+	if got := truncate("ééééé", 4); got != "ééé…" || !utf8.ValidString(got) {
+		t.Errorf("truncate(ééééé, 4) = %q (valid=%v), want %q", got, utf8.ValidString(got), "ééé…")
+	}
+	if got := truncate("café", 4); got != "café" {
+		t.Errorf("truncate(café, 4) = %q, want %q", got, "café")
+	}
+	if got := truncate("abcdef", 1); got != "…" {
+		t.Errorf("truncate(abcdef, 1) = %q, want ellipsis", got)
+	}
+	if got := truncate("abcdef", 0); got != "" {
+		t.Errorf("truncate(abcdef, 0) = %q, want empty", got)
+	}
+	if got := truncate("abcdef", -3); got != "" {
+		t.Errorf("truncate(abcdef, -3) = %q, want empty", got)
 	}
 }
 
