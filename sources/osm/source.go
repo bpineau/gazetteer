@@ -268,7 +268,10 @@ func (s *Source) liveNearest(ctx context.Context, lat, lon float64) (st *Station
 	if err != nil {
 		return nil, 0, 0, 0, err
 	}
-	tmp := &Catalog{Stations: stations}
+	tmp, err := NewCatalog(time.Time{}, "", stations)
+	if err != nil {
+		return nil, 0, 0, 0, fmt.Errorf("osm: index live stations: %w", err)
+	}
 	st, hav, walk := tmp.NearestStationWithinMeters(lat, lon, MaxNearestStationMeters)
 	return st, hav, walk, len(stations), nil
 }

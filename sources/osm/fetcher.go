@@ -315,7 +315,7 @@ func (f *HTTPOverpassFetcher) queryOne(ctx context.Context, endpoint, ql string)
 //   - After the loop, the merged station count is validated against
 //     MinExpectedStations. Below the floor the function returns an
 //     error WITHOUT producing a catalog, so the caller (which gates
-//     SaveCatalog on a non-nil result) never overwrites a healthy
+//     publication on a non-nil result) never overwrites a healthy
 //     on-disk snapshot with a degraded one.
 //
 // Deduplication: the same OSM node can appear in adjacent-department
@@ -444,16 +444,11 @@ func RefreshCatalogFromOverpassByDepts(ctx context.Context, fetcher OverpassFetc
 	if len(merged) < MinExpectedStations {
 		// The refresh ran without a hard transport error but produced
 		// far fewer stations than a healthy France-wide query yields.
-		// Return an error so the caller does NOT call SaveCatalog —
-		// keeping the previous on-disk snapshot intact.
+		// Return an error so the caller does NOT publish a degraded snapshot,
+		// keeping the previous on-disk catalog intact.
 		return nil, fmt.Errorf("osm: refresh below threshold (got=%d min=%d failed=%d empty=%d)",
 			len(merged), MinExpectedStations, failed, emptyResp)
 	}
 
-	return &Catalog{
-		SchemaVersion: CatalogSchemaVersion,
-		FetchedAt:     time.Now().UTC(),
-		BBox:          FranceMetropolitanBBox,
-		Stations:      merged,
-	}, nil
+	return NewCatalog(time.Now().UTC(), FranceMetropolitanBBox, merged)
 }

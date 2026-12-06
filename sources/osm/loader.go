@@ -125,12 +125,9 @@ func parseCatalogFxt(data string) (*Catalog, error) {
 	}, nil
 }
 
-// encodeCatalogFxt writes cat as a latitude-sorted fixtab table.
-func encodeCatalogFxt(dst io.Writer, cat *Catalog) error {
-	if cat == nil {
-		return errors.New("osm: encode nil catalog")
-	}
-	sorted := slices.Clone(cat.Stations)
+// encodeStationsFxt writes stations and metadata as a latitude-sorted fixtab table.
+func encodeStationsFxt(dst io.Writer, meta catalogMeta, stations []Station) error {
+	sorted := slices.Clone(stations)
 	slices.SortFunc(sorted, func(a, b Station) int {
 		return cmp.Or(
 			cmp.Compare(a.Lat, b.Lat),
@@ -151,15 +148,27 @@ func encodeCatalogFxt(dst io.Writer, cat *Catalog) error {
 			Lines:   strings.Join(st.Lines, "|"),
 		}
 	}
-	metaBytes, err := json.Marshal(catalogMeta{
-		SchemaVersion: cat.SchemaVersion,
-		FetchedAt:     cat.FetchedAt,
-		BBox:          cat.BBox,
-	})
+	metaBytes, err := json.Marshal(meta)
 	if err != nil {
 		return fmt.Errorf("osm: marshal catalog meta: %w", err)
 	}
 	return fixtab.EncodeRows(dst, 6, string(metaBytes), rows)
+}
+
+// encodeCatalogFxt writes cat as a latitude-sorted fixtab table.
+func encodeCatalogFxt(dst io.Writer, cat *Catalog) error {
+	if cat == nil {
+		return errors.New("osm: encode nil catalog")
+	}
+	stations := make([]Station, cat.Len())
+	for i := range stations {
+		stations[i] = cat.At(i)
+	}
+	return encodeStationsFxt(dst, catalogMeta{
+		SchemaVersion: cat.SchemaVersion,
+		FetchedAt:     cat.FetchedAt,
+		BBox:          cat.BBox,
+	}, stations)
 }
 
 // transform rebuilds the catalog from a live Overpass refresh (one query per

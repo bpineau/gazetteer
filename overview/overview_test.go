@@ -2,6 +2,7 @@ package overview
 
 import (
 	"slices"
+	"sort"
 	"strings"
 	"testing"
 
@@ -167,8 +168,9 @@ func TestBuild_NoDeptFilter(t *testing.T) {
 }
 
 // TestTransitLinesNear_BinarySearchMatchesLinear verifies that the latitude
-// binary search over the fixtab-backed osm.Catalog produces the exact same
-// TransitLines slice as a full linear scan across all 9,090 DVF communes.
+// binary search over the fixtab-backed osm.Catalog (ForEachNear) produces the
+// exact same TransitLines slice as a raw linear scan over At(i) across all
+// 9,090 DVF communes.
 func TestTransitLinesNear_BinarySearchMatchesLinear(t *testing.T) {
 	t.Parallel()
 
@@ -180,7 +182,47 @@ func TestTransitLinesNear_BinarySearchMatchesLinear(t *testing.T) {
 	for i := range stations {
 		stations[i] = fxtCat.At(i)
 	}
-	linearCat := &osm.Catalog{Stations: stations}
+	linearTransitLines := func(lat, lon float64) []string {
+		if lat == 0 && lon == 0 {
+			return nil
+		}
+		type entry struct {
+			label string
+			order int
+		}
+		seen := make(map[string]struct{}, 8)
+		var entries []entry
+		for i := range stations {
+			st := &stations[i]
+			if osm.HaversineMeters(lat, lon, st.Lat, st.Lon) > transitRadiusM {
+				continue
+			}
+			for _, ref := range st.Lines {
+				lbl := osm.LineLabel(st.Type, ref)
+				if _, dup := seen[lbl]; !dup {
+					seen[lbl] = struct{}{}
+					entries = append(entries, entry{lbl, transitLabelOrder(lbl, st.Type)})
+				}
+			}
+		}
+		if len(entries) == 0 {
+			return nil
+		}
+		sort.Slice(entries, func(i, j int) bool {
+			if entries[i].order != entries[j].order {
+				return entries[i].order < entries[j].order
+			}
+			return entries[i].label < entries[j].label
+		})
+		if len(entries) > maxTransitLines {
+			entries = entries[:maxTransitLines]
+		}
+		out := make([]string, len(entries))
+		for i, e := range entries {
+			out[i] = e.label
+		}
+		return out
+	}
 
 	dvf, err := dvfagg.Load("")
 	if err != nil {
@@ -198,7 +240,7 @@ func TestTransitLinesNear_BinarySearchMatchesLinear(t *testing.T) {
 			continue
 		}
 		got := transitLinesNear(fxtCat, c.Lat, c.Lon)
-		want := transitLinesNear(linearCat, c.Lat, c.Lon)
+		want := linearTransitLines(c.Lat, c.Lon)
 		if !slices.Equal(got, want) {
 			if mismatches < 10 {
 				t.Errorf("%s: fxt=%v, linear=%v", insee, got, want)

@@ -24,13 +24,9 @@ func encodeTestCatalog(t *testing.T, cat *Catalog) []byte {
 
 func TestParseCatalogFxt(t *testing.T) {
 	t.Parallel()
-	good := encodeTestCatalog(t, &Catalog{
-		SchemaVersion: CatalogSchemaVersion,
-		BBox:          "france",
-		Stations: []Station{
-			{OSMType: "node", OSMID: 1, Lat: 48.838, Lon: 2.282, Name: "Lourmel", Type: TransitTypeMetro, Lines: []string{"8"}},
-		},
-	})
+	good := encodeTestCatalog(t, mustNewCatalog(t, time.Time{}, "france", []Station{
+		{OSMType: "node", OSMID: 1, Lat: 48.838, Lon: 2.282, Name: "Lourmel", Type: TransitTypeMetro, Lines: []string{"8"}},
+	}))
 
 	cases := []struct {
 		name    string
@@ -63,11 +59,10 @@ func TestParseCatalogFxt(t *testing.T) {
 
 func TestValidateCatalog(t *testing.T) {
 	t.Parallel()
-	empty := encodeTestCatalog(t, &Catalog{SchemaVersion: CatalogSchemaVersion})
-	populated := encodeTestCatalog(t, &Catalog{
-		SchemaVersion: CatalogSchemaVersion,
-		Stations:      []Station{{OSMID: 1, Lat: 48.85, Lon: 2.35, Name: "x", Type: TransitTypeMetro}},
-	})
+	empty := encodeTestCatalog(t, mustNewCatalog(t, time.Time{}, "", nil))
+	populated := encodeTestCatalog(t, mustNewCatalog(t, time.Time{}, "", []Station{
+		{OSMID: 1, Lat: 48.85, Lon: 2.35, Name: "x", Type: TransitTypeMetro},
+	}))
 	cases := []struct {
 		name    string
 		body    []byte

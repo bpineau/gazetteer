@@ -130,8 +130,8 @@ func TestRefreshCatalogFromOverpassByDepts_MergesAndDedups(t *testing.T) {
 	if time.Since(cat.FetchedAt) > time.Minute || cat.FetchedAt.Location() != time.UTC {
 		t.Errorf("FetchedAt = %v, want a fresh UTC stamp", cat.FetchedAt)
 	}
-	if len(cat.Stations) != len(want) {
-		t.Errorf("stations = %d, want %d (the second department is all duplicates)", len(cat.Stations), len(want))
+	if cat.Len() != len(want) {
+		t.Errorf("stations = %d, want %d (the second department is all duplicates)", cat.Len(), len(want))
 	}
 	// One stations query + one routes query per department.
 	if got := stub.callCount(); got != 4 {
@@ -216,7 +216,7 @@ func TestRefreshCatalogFromOverpassByDepts_Failures(t *testing.T) {
 				if err != nil {
 					t.Fatalf("refresh = %v, want nil (the stations leg succeeded)", err)
 				}
-				if cat == nil || len(cat.Stations) == 0 {
+				if cat == nil || cat.Len() == 0 {
 					t.Fatal("want a populated catalog despite the routes-leg failure")
 				}
 			default:
@@ -224,10 +224,10 @@ func TestRefreshCatalogFromOverpassByDepts_Failures(t *testing.T) {
 					t.Fatalf("refresh = %v, want an error containing %q", err, c.wantErr)
 				}
 				// A refresh that failed its own checks must NOT hand back a
-				// catalog: the caller gates SaveCatalog on a non-nil result
+				// catalog: the caller gates publication on a non-nil result
 				// and would otherwise overwrite a healthy snapshot.
 				if cat != nil {
-					t.Errorf("failed refresh returned a catalog (%d stations), want nil", len(cat.Stations))
+					t.Errorf("failed refresh returned a catalog (%d stations), want nil", cat.Len())
 				}
 			}
 			for _, want := range c.wantLogs {

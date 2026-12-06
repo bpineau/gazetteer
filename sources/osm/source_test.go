@@ -32,12 +32,7 @@ func newTestCatalog(t *testing.T) *Catalog {
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
-	return &Catalog{
-		SchemaVersion: CatalogSchemaVersion,
-		FetchedAt:     time.Date(2026, 5, 17, 12, 0, 0, 0, time.UTC),
-		BBox:          FranceMetropolitanBBox,
-		Stations:      stations,
-	}
+	return mustNewCatalog(t, time.Date(2026, 5, 17, 12, 0, 0, 0, time.UTC), FranceMetropolitanBBox, stations)
 }
 
 func ptrF64(v float64) *float64 { return &v }

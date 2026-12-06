@@ -1,10 +1,7 @@
 package osm
 
 import (
-	"os"
-	"path/filepath"
 	"reflect"
-	"strings"
 	"testing"
 )
 
@@ -308,41 +305,5 @@ func TestResult_IsEmptyNil(t *testing.T) {
 	}
 	if (&Result{SampleSize: 1}).IsEmpty() {
 		t.Error("a picked station must not report empty")
-	}
-}
-
-// TestLoadCatalog_UnreadableFile covers the two hard failures LoadCatalog
-// does surface (as opposed to the misses it reports as nil, nil).
-func TestLoadCatalog_UnreadableFile(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-	bad := filepath.Join(dir, "broken.json")
-	if err := os.WriteFile(bad, []byte("{not json"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := LoadCatalog(bad); err == nil || !strings.Contains(err.Error(), "parse catalog") {
-		t.Errorf("LoadCatalog(garbage) = %v, want a parse error", err)
-	}
-	// A directory where a file is expected is a read error, not a miss.
-	if _, err := LoadCatalog(dir); err == nil {
-		t.Error("LoadCatalog(directory) = nil error, want a read error")
-	}
-}
-
-// TestSaveCatalog_MkdirFailure: the parent directory is created on demand,
-// so a FILE sitting where that directory should go must be reported.
-func TestSaveCatalog_MkdirFailure(t *testing.T) {
-	t.Parallel()
-	dir := t.TempDir()
-	blocker := filepath.Join(dir, "osm")
-	if err := os.WriteFile(blocker, []byte("not a directory"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	err := SaveCatalog(filepath.Join(blocker, "transit_stations.json"), &Catalog{
-		SchemaVersion: CatalogSchemaVersion,
-		Stations:      []Station{{OSMID: 1, Name: "x"}},
-	})
-	if err == nil || !strings.Contains(err.Error(), "mkdir") {
-		t.Errorf("SaveCatalog under a file = %v, want a mkdir error", err)
 	}
 }
