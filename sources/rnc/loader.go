@@ -23,7 +23,10 @@ const Name = "rnc"
 // v3: the geo match needs house-number coordinates (MinGeoMatchPrecision).
 // A street centroid or a commune centre used to pick the nearest copro within
 // 60 m as the listing's own building, at medium or high confidence.
-const Version = 3
+// v4: normVoie and voieMatches fold case, French accents and hyphens on both
+// sides of the street comparison so mixed-case / accented BAN addresses agree
+// with archive VoieNorm and VoiesComp rows.
+const Version = 4
 
 // set binds the embedded artifact to the datadir/refresh pipeline. Refresh
 // downloads the upstream daily CSV and rebuilds the commune archive via

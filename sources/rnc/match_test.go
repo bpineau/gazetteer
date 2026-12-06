@@ -82,3 +82,47 @@ func TestMatch_CoarsePointTakesNoGeoMatch(t *testing.T) {
 		t.Errorf("house-number precision: got %+v %q, want the geo match", e, m)
 	}
 }
+
+func TestMatch_CaseAccentAndHyphenInsensitive(t *testing.T) {
+	t.Parallel()
+	// Reproduce rows as stored in an already-built archive (mixed case,
+	// accents, hyphens, and abbreviated leading "r").
+	idx := NewIndexForTest([]Entry{
+		{Immatriculation: "AA1", INSEE: "75102", Lat: 48.8705, Lon: 2.3370, VoieNorm: "de Gramont"},
+		{Immatriculation: "AA2", INSEE: "75101", Lat: 48.8608, Lon: 2.3454, VoieNorm: "Saint-Honoré"},
+		{Immatriculation: "AA3", INSEE: "75101", Lat: 48.8594, Lon: 2.3477, VoieNorm: "r saint-denis"},
+		{Immatriculation: "AA4", INSEE: "75101", Lat: 48.8640, Lon: 2.3473, VoieNorm: "autre", VoiesComp: []string{"Mauconseil"}},
+	})
+
+	cases := []struct {
+		name  string
+		insee string
+		lat   float64
+		lon   float64
+		addr  string
+		want  string
+	}{
+		// Godoc example: "20 r de gramont" vs "Rue de Gramont".
+		{"godoc example", "75102", 48.87052, 2.33702, "20 r de gramont", "AA1"},
+		{"accented and hyphenated", "75101", 48.86081, 2.34541, "45 rue saint honore", "AA2"},
+		{"ban mixed case vs archive lowercase r", "75101", 48.85941, 2.34771, "17 Rue Saint-Denis", "AA3"},
+		{"complementary street case fold", "75101", 48.86401, 2.34731, "27 rue mauconseil", "AA4"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			e, m, c, _ := idx.match(gazetteer.Listing{
+				INSEE:          tc.insee,
+				Lat:            f64(tc.lat),
+				Lon:            f64(tc.lon),
+				Address:        tc.addr,
+				CoordPrecision: banx.PrecisionHouseNumber,
+			})
+			if e == nil || e.Immatriculation != tc.want {
+				t.Fatalf("got %+v, want %s", e, tc.want)
+			}
+			if m != MatchGeoVoie || c != ConfidenceHigh {
+				t.Errorf("m=%q c=%q, want geo_voie/high", m, c)
+			}
+		})
+	}
+}

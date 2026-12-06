@@ -6,6 +6,7 @@ import (
 	"github.com/bpineau/gazetteer/gazetteer"
 	"github.com/bpineau/gazetteer/helpers/banx"
 	"github.com/bpineau/gazetteer/helpers/fraddr"
+	"github.com/bpineau/gazetteer/helpers/frnorm"
 	"github.com/bpineau/gazetteer/helpers/geodist"
 )
 
@@ -26,11 +27,24 @@ const (
 const MinGeoMatchPrecision = banx.PrecisionHouseNumber
 
 // normVoie reduces a raw address to its canonical street tokens (street-type
-// markers like "rue"/"avenue" stripped, house number dropped). The SAME
-// function is applied to both the upstream copro address (in transform) and
-// the query address (here), so "20 r de gramont" and "Rue de Gramont" agree.
+// markers like "rue"/"avenue" stripped, house number dropped, lowercased,
+// accents folded, hyphens turned into spaces). The SAME function is applied to
+// both the upstream copro address (in transform) and the query address (here),
+// so "20 r de gramont" and "Rue de Gramont" agree.
 func normVoie(addr string) string {
-	return strings.Join(fraddr.Parse(addr).StreetTokens, " ")
+	return foldVoie(strings.Join(fraddr.Parse(addr).StreetTokens, " "))
+}
+
+// foldVoie folds case, French accents and hyphens so comparisons work both on
+// newly-transformed rows and against already-built archives carrying mixed-case
+// or accented VoieNorm / VoiesComp values.
+func foldVoie(s string) string {
+	if s == "" {
+		return ""
+	}
+	s = strings.ToLower(frnorm.StripAccents(s))
+	s = strings.ReplaceAll(s, "-", " ")
+	return strings.Join(strings.Fields(s), " ")
 }
 
 // match returns the best copro for the listing within its commune, with the
@@ -88,11 +102,11 @@ func voieMatches(voie string, e *Entry) bool {
 	if voie == "" {
 		return false
 	}
-	if e.VoieNorm != "" && (strings.Contains(e.VoieNorm, voie) || strings.Contains(voie, e.VoieNorm)) {
+	if vn := foldVoie(e.VoieNorm); vn != "" && (strings.Contains(vn, voie) || strings.Contains(voie, vn)) {
 		return true
 	}
 	for _, vc := range e.VoiesComp {
-		if vc != "" && (strings.Contains(vc, voie) || strings.Contains(voie, vc)) {
+		if v := foldVoie(vc); v != "" && (strings.Contains(v, voie) || strings.Contains(voie, v)) {
 			return true
 		}
 	}
