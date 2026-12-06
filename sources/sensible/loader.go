@@ -193,11 +193,10 @@ func (idx *Index) ZonesForCommune(insee string) []Zone {
 	return out
 }
 
-// expand grows a bbox by m metres on every side (planar approximation at the
-// query latitude — same convention as geoindex's prefilter).
+// expand grows a bbox by m metres on every side using the same meridional
+// scale as geopoly.BoundaryDistanceM (single source of truth).
 func expand(b geopoly.BBox, m, atLat float64) geopoly.BBox {
-	const mPerDegLat = 111_320.0
-	dLat := m / mPerDegLat
+	dLat := m / geopoly.MetersPerDegreeLat
 	dLon := dLat
 	if c := math.Cos(atLat * math.Pi / 180); c > 0.1 {
 		dLon = dLat / c

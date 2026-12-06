@@ -96,6 +96,9 @@ func WeightsWith(profile string, overrides map[string]float64) (map[string]float
 		if _, ok := DefaultWeights[k]; !ok {
 			return nil, fmt.Errorf("zonescore: unknown axis %q in overrides", k)
 		}
+		if err := validateWeight(k, v); err != nil {
+			return nil, err
+		}
 		out[k] = v
 	}
 	return out, nil

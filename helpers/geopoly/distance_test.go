@@ -11,8 +11,8 @@ import (
 // and every distance assertion below would be reading whichever side happened
 // to be nearer.
 func metricSquare(lat0, lon0, halfM float64) Ring {
-	dLat := halfM / metersPerDegreeLat
-	dLon := halfM / (metersPerDegreeLat * math.Cos(lat0*math.Pi/180))
+	dLat := halfM / MetersPerDegreeLat
+	dLon := halfM / (MetersPerDegreeLat * math.Cos(lat0*math.Pi/180))
 	return Ring{
 		{Lon: lon0 - dLon, Lat: lat0 - dLat},
 		{Lon: lon0 + dLon, Lat: lat0 - dLat},
@@ -29,8 +29,8 @@ func TestBoundaryDistanceM_EdgeNotVertex(t *testing.T) {
 	t.Parallel()
 	const lat, lon = 48.0, 2.0
 	// A horizontal edge 4 km long, centred on the query longitude, 100 m south.
-	halfLonDeg := 2000.0 / (metersPerDegreeLat * math.Cos(lat*math.Pi/180))
-	south := lat - 100.0/metersPerDegreeLat
+	halfLonDeg := 2000.0 / (MetersPerDegreeLat * math.Cos(lat*math.Pi/180))
+	south := lat - 100.0/MetersPerDegreeLat
 	r := Ring{
 		{Lon: lon - halfLonDeg, Lat: south},
 		{Lon: lon + halfLonDeg, Lat: south},
@@ -48,8 +48,8 @@ func TestBoundaryDistanceM_Geometry(t *testing.T) {
 	t.Parallel()
 	const lat, lon = 48.8566, 2.3522
 	const half = 500.0 // a 1 km square, centre to edge
-	dLat := half / metersPerDegreeLat
-	mPerLon := metersPerDegreeLat * math.Cos(lat*math.Pi/180)
+	dLat := half / MetersPerDegreeLat
+	mPerLon := MetersPerDegreeLat * math.Cos(lat*math.Pi/180)
 	dLon := half / mPerLon
 	r := metricSquare(lat, lon, half)
 
@@ -62,12 +62,12 @@ func TestBoundaryDistanceM_Geometry(t *testing.T) {
 		t.Errorf("on the edge: %.1f m, want ~0", got)
 	}
 	// A point 200 m outside the northern edge.
-	if got := r.BoundaryDistanceM(lat+dLat+200/metersPerDegreeLat, lon); math.Abs(got-200) > 2 {
+	if got := r.BoundaryDistanceM(lat+dLat+200/MetersPerDegreeLat, lon); math.Abs(got-200) > 2 {
 		t.Errorf("200 m north: %.1f m, want ~200", got)
 	}
 	// Beyond a corner, the distance is to the corner itself: 300 m north and
 	// 300 m east of the NE vertex is 300*sqrt(2) away.
-	got := r.BoundaryDistanceM(lat+dLat+300/metersPerDegreeLat, lon+dLon+300/mPerLon)
+	got := r.BoundaryDistanceM(lat+dLat+300/MetersPerDegreeLat, lon+dLon+300/mPerLon)
 	if want := 300 * math.Sqrt2; math.Abs(got-want) > 3 {
 		t.Errorf("past the corner: %.1f m, want ~%.1f", got, want)
 	}
@@ -95,7 +95,7 @@ func TestBoundaryDistanceM_HolesAndMembers(t *testing.T) {
 	}
 	// The nearest member wins.
 	far := metricSquare(lat+0.5, lon, 200)
-	near := metricSquare(lat, lon+2000/(metersPerDegreeLat*math.Cos(lat*math.Pi/180)), 200)
+	near := metricSquare(lat, lon+2000/(MetersPerDegreeLat*math.Cos(lat*math.Pi/180)), 200)
 	mp := MultiPolygon{Polygon{far}, Polygon{near}}
 	if got := mp.BoundaryDistanceM(lat, lon); math.Abs(got-1800) > 5 {
 		t.Errorf("nearest member: %.1f m, want ~1800", got)
@@ -123,7 +123,7 @@ func TestBoundaryDistanceM_OverseasLatitudes(t *testing.T) {
 			if got := r.BoundaryDistanceM(c.lat, c.lon); math.Abs(got-500) > 5 {
 				t.Errorf("centre: %.1f m, want ~500", got)
 			}
-			mPerLon := metersPerDegreeLat * math.Cos(c.lat*math.Pi/180)
+			mPerLon := MetersPerDegreeLat * math.Cos(c.lat*math.Pi/180)
 			east := c.lon + (500+300)/mPerLon
 			if got := r.BoundaryDistanceM(c.lat, east); math.Abs(got-300) > 5 {
 				t.Errorf("300 m east of the edge: %.1f m, want ~300", got)

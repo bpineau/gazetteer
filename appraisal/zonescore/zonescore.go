@@ -1,6 +1,9 @@
 package zonescore
 
 import (
+	"fmt"
+	"math"
+
 	"github.com/bpineau/gazetteer/appraisal"
 	"github.com/bpineau/gazetteer/gazetteer"
 	"github.com/bpineau/gazetteer/helpers/stats"
@@ -35,7 +38,35 @@ type Options struct {
 	// not in the map gets weight 0 (excluded). This makes a partial map an
 	// intentional "score only these axes" profile rather than a surprise
 	// 6-axis blend. Leave nil to use DefaultWeights.
+	//
+	// Every weight must be finite and >= 0; call Validate (or build Weights
+	// with WeightsWith) to catch invalid inputs explicitly.
 	Weights map[string]float64
+}
+
+// Validate checks that every entry in Options.Weights names a known axis and
+// carries a finite, non-negative weight. Nil Weights (the default) is valid.
+func (o Options) Validate() error {
+	for k, v := range o.Weights {
+		if _, ok := DefaultWeights[k]; !ok {
+			return fmt.Errorf("zonescore: unknown axis %q in weights", k)
+		}
+		if err := validateWeight(k, v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateWeight(axis string, w float64) error {
+	if math.IsNaN(w) || math.IsInf(w, 0) || w < 0 {
+		return fmt.Errorf("zonescore: invalid weight %v for axis %q: must be finite and >= 0", w, axis)
+	}
+	return nil
+}
+
+func isValidPositiveWeight(w float64) bool {
+	return w > 0 && !math.IsInf(w, 1)
 }
 
 // Axis is one scored dimension of the composite.
@@ -119,7 +150,7 @@ func Compute(d gazetteer.Dossier, opts ...Options) Score {
 			Name: spec.name, Value: stats.Round(r.value, 1), Weight: w,
 			Present: r.present, Reason: r.reason, Sources: r.sources,
 		})
-		if r.present && w > 0 {
+		if r.present && isValidPositiveWeight(w) {
 			sumW += w
 			sumWV += w * clamp01to100(r.value)
 			presentW += w
@@ -154,7 +185,9 @@ func weightFor(name string, o Options) float64 {
 func totalWeight(o Options) float64 {
 	var t float64
 	for _, spec := range axisSpecs {
-		t += weightFor(spec.name, o)
+		if w := weightFor(spec.name, o); isValidPositiveWeight(w) {
+			t += w
+		}
 	}
 	return t
 }

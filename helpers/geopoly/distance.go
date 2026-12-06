@@ -15,10 +15,11 @@ import "math"
 // So the distance below is measured to the nearest EDGE, which is the only
 // reading that matches what a perimeter means.
 
-// metersPerDegreeLat is the meridional distance of one degree of latitude.
-// Constant enough (110.57 km at the equator, 111.69 at the pole) that the
-// spherical mean serves every use here.
-const metersPerDegreeLat = 111_132.0
+// MetersPerDegreeLat is the meridional distance of one degree of latitude in
+// metres. Constant enough (110.57 km at the equator, 111.69 at the pole) that
+// the spherical mean serves every planar projection and degree-space prefilter
+// in this repository.
+const MetersPerDegreeLat = 111_132.0
 
 // BoundaryDistanceM returns the distance in metres from (lat, lon) to the
 // nearest point of the ring's boundary, treating the ring as implicitly
@@ -26,7 +27,7 @@ const metersPerDegreeLat = 111_132.0
 // A ring of fewer than 2 points has no boundary and returns +Inf.
 //
 // Distances are computed on a local equirectangular projection centred on the
-// query point: one degree of latitude is metersPerDegreeLat and one degree of
+// query point: one degree of latitude is MetersPerDegreeLat and one degree of
 // longitude that scaled by cos(lat). Over the few kilometres these lookups
 // span, that is accurate to well under a metre, and unlike a haversine per
 // vertex it costs no trigonometry per edge.
@@ -38,7 +39,7 @@ func (r Ring) BoundaryDistanceM(lat, lon float64) float64 {
 	if len(r) < 2 {
 		return math.Inf(1)
 	}
-	mPerLon := metersPerDegreeLat * math.Cos(lat*math.Pi/180)
+	mPerLon := MetersPerDegreeLat * math.Cos(lat*math.Pi/180)
 	// Near the poles the longitude scale collapses and the projection stops
 	// being meaningful; no French territory is there, and the floor keeps the
 	// arithmetic finite for anything that is.
@@ -46,7 +47,7 @@ func (r Ring) BoundaryDistanceM(lat, lon float64) float64 {
 		mPerLon = 1
 	}
 	x := func(p Point) float64 { return (p.Lon - lon) * mPerLon }
-	y := func(p Point) float64 { return (p.Lat - lat) * metersPerDegreeLat }
+	y := func(p Point) float64 { return (p.Lat - lat) * MetersPerDegreeLat }
 
 	best := math.Inf(1)
 	j := len(r) - 1

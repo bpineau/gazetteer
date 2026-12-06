@@ -27,7 +27,10 @@ const Name = "sensible"
 //     (0, 0) coordinate (the "unset" sentinel, which v1 measured from,
 //     answering "no sensitive zone nearby") and one coarser than
 //     MinCoordPrecision.
-const sourceVersion = 2
+//   - v3: expand() shares geopoly.MetersPerDegreeLat (111_132 m/deg) with
+//     BoundaryDistanceM instead of its own 111_320 m/deg constant, fixing a
+//     0.17% prefilter mismatch that silently dropped points at 399.3..400.0 m.
+const sourceVersion = 3
 
 // Version exposes sourceVersion so callers can mirror it.
 const Version = sourceVersion

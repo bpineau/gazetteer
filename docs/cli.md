@@ -186,7 +186,7 @@ osm_transit     v5
 qpv             v4
 rnc             v4
 rpls            v1
-sensible        v2
+sensible        v3
 sitadel         v1
 taxefonciere    v3
 vacance         v1

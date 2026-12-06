@@ -1,6 +1,7 @@
 package appraisal
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -137,7 +138,7 @@ func TestPricePerM2_DefaultWeightsByName(t *testing.T) {
 
 	got := PricePerM2(d)
 	wantF := (float64(5_000_00)*1.0 + float64(6_000_00)*0.9) / 1.9
-	want := int64(wantF)
+	want := int64(math.Round(wantF))
 	if got.EurPerM2Cents != want {
 		t.Errorf("EurPerM2Cents = %d, want %d (default weights MA=1.0/dvf=0.9)", got.EurPerM2Cents, want)
 	}
@@ -159,7 +160,7 @@ func TestPricePerM2_UnknownSourceUsesDefaultWeight(t *testing.T) {
 
 	got := PricePerM2(d)
 	wantF := (float64(5_000_00)*0.9 + float64(9_000_00)*0.4) / 1.3
-	want := int64(wantF)
+	want := int64(math.Round(wantF))
 	if got.EurPerM2Cents != want {
 		t.Errorf("EurPerM2Cents = %d, want %d (default-weight fallback)", got.EurPerM2Cents, want)
 	}
@@ -373,7 +374,7 @@ func TestPricePerM2_CustomWeightsOverrideDefaults(t *testing.T) {
 	got := PricePerM2(d, opts)
 	// (5000*2 + 6000*1) / 3 = 16000/3 ≈ 5333.33
 	wantF := (float64(5_000_00)*2.0 + float64(6_000_00)*1.0) / 3.0
-	want := int64(wantF)
+	want := int64(math.Round(wantF))
 	if got.EurPerM2Cents != want {
 		t.Errorf("EurPerM2Cents = %d, want %d (custom weights override defaults)", got.EurPerM2Cents, want)
 	}

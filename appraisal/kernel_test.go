@@ -49,3 +49,19 @@ func TestRentValue_InvalidWeightsAreExcluded(t *testing.T) {
 		t.Errorf("all weights zero: %d cents, want 0", got.EurPerM2Cents)
 	}
 }
+
+func TestSynthesizeCents_RoundsToNearestCent(t *testing.T) {
+	t.Parallel()
+	// (100*1 + 101*2) / 3 = 100.666... -> rounds to 101, not truncated to 100.
+	got, _, _, ok := synthesizeCents(
+		[]float64{100, 101},
+		[]float64{1, 2},
+		[]Confidence{ConfidenceHigh, ConfidenceHigh},
+		[]string{"a", "b"},
+		2,
+		3.5,
+	)
+	if !ok || got != 101 {
+		t.Errorf("synthesizeCents = (%d, %v), want (101, true)", got, ok)
+	}
+}

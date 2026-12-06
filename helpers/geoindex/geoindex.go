@@ -235,11 +235,6 @@ func (idx *Index[T]) ResolveWhere(lat, lon float64, keep func(T) bool) (T, bool)
 	return zero, false
 }
 
-// metersPerDegreeLat is the mean length of one degree of latitude. Used
-// for the conservative degree-space pre-reject in Nearest (with a slack
-// factor absorbing the small real-world variation, 110.57–111.69 km).
-const metersPerDegreeLat = 111_320.0
-
 // Nearest returns the payload of the feature whose BOUNDARY is closest to
 // (lat, lon), that distance in metres, and ok=true — considering only features
 // whose boundary is within maxMeters. ok is false when none qualifies.
@@ -270,7 +265,7 @@ func (idx *Index[T]) Nearest(lat, lon, maxMeters float64) (T, float64, bool) {
 	// Degree-space expansion of maxMeters, with 10 % slack so the
 	// approximation can only over-accept (the exact metric test below
 	// still decides), never wrongly reject.
-	dLat := maxMeters / metersPerDegreeLat * 1.1
+	dLat := maxMeters / geopoly.MetersPerDegreeLat * 1.1
 	dLon := dLat / math.Max(math.Cos(lat*math.Pi/180), 0.01)
 	bestDist := maxMeters
 	found := false

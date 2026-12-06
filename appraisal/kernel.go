@@ -105,5 +105,5 @@ func synthesizeCents(vals, weights []float64, confs []Confidence, datasets []str
 			conf = ConfidenceMedium
 		}
 	}
-	return int64(sumWV / sumW), why, conf, true
+	return int64(math.Round(sumWV / sumW)), why, conf, true
 }

@@ -1,8 +1,10 @@
 package zonescore
 
 import (
+	"math"
 	"testing"
 
+	"github.com/bpineau/gazetteer/appraisal"
 	"github.com/bpineau/gazetteer/sources/dvf"
 	"github.com/bpineau/gazetteer/sources/oll"
 	gzosm "github.com/bpineau/gazetteer/sources/osm"
@@ -87,5 +89,54 @@ func TestWeightsWith(t *testing.T) {
 	}
 	if _, err := WeightsWith("", map[string]float64{"securite_typo": 1}); err == nil {
 		t.Error("unknown axis must error")
+	}
+
+	// Negative, NaN, and infinite weights must fail validation.
+	for _, bad := range []float64{-0.1, math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if _, err := WeightsWith("", map[string]float64{AxisSecurite: bad}); err == nil {
+			t.Errorf("WeightsWith(securite=%v) returned nil error, want validation error", bad)
+		}
+	}
+}
+
+func TestCompute_InvalidWeightsGuard(t *testing.T) {
+	t.Parallel()
+	d := dossier(
+		okResult(dvf.Name, &dvf.Result{ValueEURPerM2Cents: new(int64(400000)), SampleSize: 10}),
+		okResult(oll.Name, &oll.Result{ObservedMedianEURPerM2: 18, SampleSize: 100, Confidence: "high"}),
+		okResult(gzosm.Name, &gzosm.Result{NearestTransitWalkMin: 4, NearestTransitType: "metro", NearestTransitName: "X"}),
+	)
+	// +Inf weight must not poison Composite with NaN.
+	sInf := Compute(d, Options{Weights: map[string]float64{AxisRendement: math.Inf(1), AxisAcces: 1}})
+	if math.IsNaN(sInf.Composite) || math.IsInf(sInf.Composite, 0) {
+		t.Errorf("Compute(+Inf weight): Composite = %v, want finite", sInf.Composite)
+	}
+	// Negative weight on an absent axis must not deflate totalWeight and
+	// inflate coverage to High.
+	sNeg := Compute(d, Options{Weights: map[string]float64{
+		AxisRendement:   0.5,
+		AxisTension:     0.5,
+		AxisSolvabilite: -0.5,
+	}})
+	if sNeg.Confidence == appraisal.ConfidenceHigh {
+		t.Errorf("Compute(negative weight): Confidence = High, negative weight deflated denominator")
+	}
+}
+
+func TestOptionsValidate(t *testing.T) {
+	t.Parallel()
+	if err := (Options{}).Validate(); err != nil {
+		t.Errorf("zero Options.Validate() = %v, want nil", err)
+	}
+	if err := (Options{Weights: map[string]float64{AxisRendement: 0.5, AxisAcces: 0}}).Validate(); err != nil {
+		t.Errorf("valid Options.Validate() = %v, want nil", err)
+	}
+	if err := (Options{Weights: map[string]float64{"bogus": 0.5}}).Validate(); err == nil {
+		t.Error("unknown axis in Options.Validate() returned nil, want error")
+	}
+	for _, bad := range []float64{-0.01, math.NaN(), math.Inf(1), math.Inf(-1)} {
+		if err := (Options{Weights: map[string]float64{AxisRendement: bad}}).Validate(); err == nil {
+			t.Errorf("Options.Validate(weight=%v) returned nil, want error", bad)
+		}
 	}
 }
