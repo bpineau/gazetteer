@@ -562,9 +562,19 @@ func TestPrintListing(t *testing.T) {
 	var buf bytes.Buffer
 	printListing(&buf, gazetteer.Listing{
 		Address: "1 Rue de Rivoli 75001 Paris", City: "Paris", Zip: "75001",
-		INSEE: "75101", Lat: &lat, Lon: &lon,
+		INSEE: "75101", IRIS: "751010101", Lat: &lat, Lon: &lon,
+		CoordPrecision: "housenumber", GeocodeScore: 0.92,
 	})
-	for _, want := range []string{"address  1 Rue de Rivoli", "city     Paris", "zip      75001", "insee    75101", "lat,lon  48.856164,2.351548"} {
+	for _, want := range []string{
+		"address    1 Rue de Rivoli",
+		"city       Paris",
+		"zip        75001",
+		"insee      75101",
+		"iris       751010101",
+		"lat,lon    48.856164,2.351548",
+		"precision  housenumber",
+		"score      0.92",
+	} {
 		if !strings.Contains(buf.String(), want) {
 			t.Errorf("listing output missing %q:\n%s", want, buf.String())
 		}
@@ -572,7 +582,7 @@ func TestPrintListing(t *testing.T) {
 
 	buf.Reset()
 	printListing(&buf, gazetteer.Listing{Address: "somewhere"})
-	if got := strings.TrimSpace(buf.String()); got != "address  somewhere" {
+	if got := strings.TrimSpace(buf.String()); got != "address    somewhere" {
 		t.Errorf("bare listing = %q, want the address line alone", got)
 	}
 }

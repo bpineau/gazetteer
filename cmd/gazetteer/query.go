@@ -226,31 +226,40 @@ func splitCSV(s string) []string {
 func printDossierSummary(out io.Writer, d gazetteer.Dossier) {
 	fmt.Fprintln(out, "listing:")
 	if l := d.Listing; l.Address != "" {
-		fmt.Fprintf(out, "  address  %s\n", l.Address)
+		fmt.Fprintf(out, "  address    %s\n", l.Address)
 	}
 	if d.Listing.City != "" {
-		fmt.Fprintf(out, "  city     %s\n", d.Listing.City)
+		fmt.Fprintf(out, "  city       %s\n", d.Listing.City)
 	}
 	if d.Listing.Zip != "" {
-		fmt.Fprintf(out, "  postcode %s\n", d.Listing.Zip)
+		fmt.Fprintf(out, "  postcode   %s\n", d.Listing.Zip)
 	}
 	if d.Listing.INSEE != "" {
-		fmt.Fprintf(out, "  insee    %s\n", d.Listing.INSEE)
+		fmt.Fprintf(out, "  insee      %s\n", d.Listing.INSEE)
+	}
+	if d.Listing.IRIS != "" {
+		fmt.Fprintf(out, "  iris       %s\n", d.Listing.IRIS)
 	}
 	if lat, lon, ok := d.Listing.Coords(); ok {
-		fmt.Fprintf(out, "  lat,lon  %.6f,%.6f\n", lat, lon)
+		fmt.Fprintf(out, "  lat,lon    %.6f,%.6f\n", lat, lon)
+	}
+	if d.Listing.CoordPrecision != "" {
+		fmt.Fprintf(out, "  precision  %s\n", d.Listing.CoordPrecision)
+	}
+	if d.Listing.GeocodeScore > 0 {
+		fmt.Fprintf(out, "  score      %.2f\n", d.Listing.GeocodeScore)
 	}
 	if d.Listing.PropertyType != "" {
-		fmt.Fprintf(out, "  type     %s\n", d.Listing.PropertyType)
+		fmt.Fprintf(out, "  type       %s\n", d.Listing.PropertyType)
 	}
 	if d.Listing.SurfaceM2 != nil {
-		fmt.Fprintf(out, "  surface  %.0f m²\n", *d.Listing.SurfaceM2)
+		fmt.Fprintf(out, "  surface    %.0f m²\n", *d.Listing.SurfaceM2)
 	}
 	if d.Listing.Rooms != nil {
-		fmt.Fprintf(out, "  rooms    %d\n", *d.Listing.Rooms)
+		fmt.Fprintf(out, "  rooms      %d\n", *d.Listing.Rooms)
 	}
 	if d.Listing.BuildYear != nil {
-		fmt.Fprintf(out, "  built    %d\n", *d.Listing.BuildYear)
+		fmt.Fprintf(out, "  built      %d\n", *d.Listing.BuildYear)
 	}
 	fmt.Fprintln(out)
 

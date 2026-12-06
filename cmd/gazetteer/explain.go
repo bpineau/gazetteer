@@ -3,10 +3,12 @@ package main
 import (
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/bpineau/gazetteer/gazetteer"
+	"github.com/bpineau/gazetteer/sources/iris"
 )
 
 // inputTokenPresent is the canonical input vocabulary: one predicate per
@@ -33,7 +35,7 @@ func printDiagnosis(w io.Writer, d gazetteer.Dossier) {
 
 	fmt.Fprintln(w, "Listing (after normalisation):")
 	for _, c := range listingFields(l) {
-		fmt.Fprintf(w, "  %-14s %s\n", c.label+":", c.value)
+		fmt.Fprintf(w, "  %-16s %s\n", c.label+":", c.value)
 	}
 	fmt.Fprintln(w)
 
@@ -43,7 +45,7 @@ func printDiagnosis(w io.Writer, d gazetteer.Dossier) {
 	}
 	sort.Strings(names)
 
-	var ok, empty, failed int
+	var ok, empty, skipped, failed int
 	fmt.Fprintln(w, "Per-source diagnosis:")
 	for _, name := range names {
 		r := d.Results[name]
@@ -54,6 +56,13 @@ func printDiagnosis(w io.Writer, d gazetteer.Dossier) {
 		case r.IsEmpty() || r.Status == gazetteer.StatusOKEmpty:
 			empty++
 			fmt.Fprintf(w, "  %-18s empty   — %s\n", name, emptyVerdict(name, l))
+		case r.Status == gazetteer.StatusSkippedPrereq:
+			skipped++
+			reason := string(r.Status)
+			if r.Err != nil {
+				reason = truncate(unwrap(r.Err.Error()), 120)
+			}
+			fmt.Fprintf(w, "  %-18s %-7s — %s\n", name, abbreviateStatus(r.Status), reason)
 		default:
 			failed++
 			reason := string(r.Status)
@@ -63,11 +72,12 @@ func printDiagnosis(w io.Writer, d gazetteer.Dossier) {
 			fmt.Fprintf(w, "  %-18s %-7s — %s\n", name, abbreviateStatus(r.Status), reason)
 		}
 	}
-	fmt.Fprintf(w, "\n%d source(s) returned data, %d empty, %d failed.\n", ok, empty, failed)
+	fmt.Fprintf(w, "\n%d source(s) returned data, %d empty, %d skipped, %d failed.\n", ok, empty, skipped, failed)
 }
 
-// emptyVerdict produces the one-line cause for an empty source: the missing
-// required inputs if any, else "inputs present → no data for this address".
+// emptyVerdict produces the one-line cause for an empty source: missing
+// required inputs, insufficient coordinate precision, or "inputs present ->
+// no data for this address".
 func emptyVerdict(name string, l gazetteer.Listing) string {
 	desc, ok := sourceDescriptors[name]
 	if !ok {
@@ -75,7 +85,14 @@ func emptyVerdict(name string, l gazetteer.Listing) string {
 	}
 	missing := missingInputs(desc.Inputs, l)
 	if len(missing) > 0 {
-		return fmt.Sprintf("Listing is missing %s, which this source needs (inputs: %v)", strings.Join(missing, " + "), desc.Inputs)
+		msg := fmt.Sprintf("Listing is missing %s, which this source needs (inputs: %v)", strings.Join(missing, " + "), desc.Inputs)
+		if slices.Contains(missing, "Listing.IRIS") && l.CoordPrecision.CoarserThan(iris.MinCoordPrecision) {
+			msg += fmt.Sprintf("; IRIS resolution requires coordinates at %s precision or finer (got %s)", iris.MinCoordPrecision, l.CoordPrecision)
+		}
+		return msg
+	}
+	if desc.MinCoordPrecision != "" && l.CoordPrecision.CoarserThan(desc.MinCoordPrecision) {
+		return fmt.Sprintf("coordinates are %s, coarser than this source's %s floor", l.CoordPrecision, desc.MinCoordPrecision)
 	}
 	cov := desc.Coverage
 	if cov == "" {
@@ -127,10 +144,16 @@ func listingFields(l gazetteer.Listing) []labelValue {
 	if lat, lon, ok := l.Coords(); ok {
 		latlon = fmt.Sprintf("%.5f,%.5f", lat, lon)
 	}
+	score := "—"
+	if l.GeocodeScore > 0 {
+		score = fmt.Sprintf("%.2f", l.GeocodeScore)
+	}
 	return []labelValue{
 		{"address", orDash(l.Address)},
 		{"INSEE", orDash(l.INSEE)},
 		{"lat/lon", latlon},
+		{"coord_precision", orDash(string(l.CoordPrecision))},
+		{"geocode_score", score},
 		{"Listing.IRIS", orDash(l.IRIS)},
 		{"surface", orDashF(l.SurfaceM2)},
 		{"rooms", orDashI(l.Rooms)},

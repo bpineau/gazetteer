@@ -64,17 +64,26 @@ func runNormalize(ctx context.Context, args []string, w streams) error {
 // Kept package-local so query / appraise can reuse it when they print
 // the resolved listing as part of their header.
 func printListing(out io.Writer, l gazetteer.Listing) {
-	fmt.Fprintf(out, "address  %s\n", l.Address)
+	fmt.Fprintf(out, "address    %s\n", l.Address)
 	if l.City != "" {
-		fmt.Fprintf(out, "city     %s\n", l.City)
+		fmt.Fprintf(out, "city       %s\n", l.City)
 	}
 	if l.Zip != "" {
-		fmt.Fprintf(out, "zip      %s\n", l.Zip)
+		fmt.Fprintf(out, "zip        %s\n", l.Zip)
 	}
 	if l.INSEE != "" {
-		fmt.Fprintf(out, "insee    %s\n", l.INSEE)
+		fmt.Fprintf(out, "insee      %s\n", l.INSEE)
+	}
+	if l.IRIS != "" {
+		fmt.Fprintf(out, "iris       %s\n", l.IRIS)
 	}
 	if lat, lon, ok := l.Coords(); ok {
-		fmt.Fprintf(out, "lat,lon  %.6f,%.6f\n", lat, lon)
+		fmt.Fprintf(out, "lat,lon    %.6f,%.6f\n", lat, lon)
+	}
+	if l.CoordPrecision != "" {
+		fmt.Fprintf(out, "precision  %s\n", l.CoordPrecision)
+	}
+	if l.GeocodeScore > 0 {
+		fmt.Fprintf(out, "score      %.2f\n", l.GeocodeScore)
 	}
 }

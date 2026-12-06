@@ -70,6 +70,7 @@
       "lat/lon"
     ],
     "coverage": "national (live API)",
+    "min_coord_precision": "street",
     "result_schema": {
       "parcels": null
     }
@@ -139,6 +140,7 @@
     ],
     "coverage": "Île-de-France",
     "batch": true,
+    "min_coord_precision": "street",
     "result_schema": {
       "nearest_m": 0,
       "within_500m": 0,
@@ -330,6 +332,7 @@
     "feeds": [
       "appraisal.HazardProfile"
     ],
+    "min_coord_precision": "street",
     "result_schema": {
       "summary": {
         "naturels_present_count": 0,
@@ -349,6 +352,7 @@
     ],
     "coverage": "Île-de-France",
     "batch": true,
+    "min_coord_precision": "street",
     "result_schema": {
       "within_1500m": 0,
       "within_3000m": 0
@@ -379,6 +383,7 @@
     ],
     "coverage": "Île-de-France",
     "batch": true,
+    "min_coord_precision": "street",
     "result_schema": {}
   },
   {
@@ -461,6 +466,7 @@
       "zonescore: accès (livability)"
     ],
     "batch": true,
+    "min_coord_precision": "street",
     "result_schema": {
       "nuisance_count": 0,
       "point_noir": false
@@ -499,6 +505,7 @@
       "zonescore: accès (transit walk)"
     ],
     "batch": true,
+    "min_coord_precision": "street",
     "result_schema": {
       "nearest_transit_name": "",
       "nearest_transit_type": "",
@@ -519,6 +526,7 @@
     ],
     "coverage": "France métropole + outre-mer (≈1660 QPV 2024 polygons, WGS84)",
     "batch": true,
+    "min_coord_precision": "street",
     "result_schema": {
       "has_qpv": false,
       "confidence": ""
@@ -538,6 +546,7 @@
       "buyer due-diligence: copropriété context + fragility triage (fiche only)"
     ],
     "batch": true,
+    "min_coord_precision": "housenumber",
     "result_schema": {
       "attention": false,
       "confidence": ""
@@ -568,6 +577,7 @@
     ],
     "coverage": "France (QRR national, ORCOD-IN Île-de-France)",
     "batch": true,
+    "min_coord_precision": "street",
     "result_schema": {
       "sensitive": false
     }

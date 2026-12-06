@@ -105,7 +105,8 @@ func TestPrintDossierSummary(t *testing.T) {
 	d := gazetteer.Dossier{
 		Listing: gazetteer.Listing{
 			Address: "12 rue X", City: "Montreuil", Zip: "93100",
-			INSEE: "93048", Lat: &lat, Lon: &lon,
+			INSEE: "93048", IRIS: "930480101", Lat: &lat, Lon: &lon,
+			CoordPrecision: "street", GeocodeScore: 0.87,
 			PropertyType: gazetteer.PropertyApartment, SurfaceM2: &surface,
 		},
 		Results: map[string]gazetteer.Result{
@@ -119,7 +120,7 @@ func TestPrintDossierSummary(t *testing.T) {
 	out := buf.String()
 
 	for _, want := range []string{
-		"12 rue X", "93048", "48.856600,2.352200", "45 m²",
+		"12 rue X", "93048", "930480101", "48.856600,2.352200", "street", "0.87", "45 m²",
 		"dvf", "oll", "transient", "upstream unavailable",
 	} {
 		if !strings.Contains(out, want) {
@@ -255,7 +256,7 @@ func TestExplainFlagFeedsBothSubcommands(t *testing.T) {
 	explained := buf.String()
 	for _, want := range []string{
 		"Listing (after normalisation)", "Per-source diagnosis",
-		"no data for this address", "1 source(s) returned data, 1 empty, 0 failed",
+		"no data for this address", "1 source(s) returned data, 1 empty, 0 skipped, 0 failed",
 	} {
 		if !strings.Contains(explained, want) {
 			t.Errorf("explain output missing %q:\n%s", want, explained)

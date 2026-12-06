@@ -8,6 +8,17 @@ import (
 	"strings"
 
 	"github.com/bpineau/gazetteer/gazetteer"
+	"github.com/bpineau/gazetteer/helpers/banx"
+	"github.com/bpineau/gazetteer/sources/cadastre"
+	"github.com/bpineau/gazetteer/sources/cdsr"
+	"github.com/bpineau/gazetteer/sources/georisques"
+	"github.com/bpineau/gazetteer/sources/gpe"
+	"github.com/bpineau/gazetteer/sources/iris"
+	"github.com/bpineau/gazetteer/sources/nuisances"
+	gzosm "github.com/bpineau/gazetteer/sources/osm"
+	"github.com/bpineau/gazetteer/sources/qpv"
+	"github.com/bpineau/gazetteer/sources/rnc"
+	"github.com/bpineau/gazetteer/sources/sensible"
 )
 
 // sourceDescriptor is the curated, machine-readable description of a Source:
@@ -38,6 +49,11 @@ type sourceDescriptor struct {
 	// e.g. dvfagg.Load(dir).Lookup(insee)) that skips the Listing/Query
 	// machinery — for whole-territory screening. See docs/helpers.md.
 	Batch bool `json:"batch,omitempty"`
+
+	// MinCoordPrecision is the coarsest geocoder granularity the source accepts
+	// for coordinate-based lookups (wired to the source's exported constant).
+	// Empty for commune-keyed sources that ignore CoordPrecision.
+	MinCoordPrecision banx.Precision `json:"min_coord_precision,omitempty"`
 }
 
 // inputClause is one typed requirement on the Listing: satisfied when ANY
@@ -157,10 +173,12 @@ var sourceDescriptors = map[string]sourceDescriptor{
 		Feeds: []string{"zonescore: tension (commune vacancy, fallback for logiris)"},
 	},
 	"rnc": {
-		Batch:   true,
-		Summary: "Copropriété context from the Registre National d'Immatriculation (syndic type, mandate status, lots, construction period, cadastral parcelles, QPV, ANAH-aided, ACV/PVD programme perimeters). Low-confidence 'à vérifier' triage hint (governance vacuum, non-pro syndic on a large copro, large+old+QPV fragile archetype); NO hard distress flag — financials/procedures/arrêtés are redacted upstream.",
-		Inputs:  []inputClause{need("INSEE"), optional("improves unit matching", "lat/lon", "address")}, Coverage: "national",
-		Feeds: []string{"buyer due-diligence: copropriété context + fragility triage (fiche only)"},
+		Batch:             true,
+		Summary:           "Copropriété context from the Registre National d'Immatriculation (syndic type, mandate status, lots, construction period, cadastral parcelles, QPV, ANAH-aided, ACV/PVD programme perimeters). Low-confidence 'à vérifier' triage hint (governance vacuum, non-pro syndic on a large copro, large+old+QPV fragile archetype); NO hard distress flag — financials/procedures/arrêtés are redacted upstream.",
+		Inputs:            []inputClause{need("INSEE"), optional("improves unit matching", "lat/lon", "address")},
+		Coverage:          "national",
+		Feeds:             []string{"buyer due-diligence: copropriété context + fragility triage (fiche only)"},
+		MinCoordPrecision: rnc.MinGeoMatchPrecision,
 	},
 	"lovac": {
 		Batch:   true,
@@ -168,26 +186,34 @@ var sourceDescriptors = map[string]sourceDescriptor{
 		Inputs:  []inputClause{need("INSEE")}, Coverage: "national",
 	},
 	"nuisances": {
-		Batch:   true,
-		Summary: "IDF cumulative environmental-nuisance grid (noise + air, 500 m cells), tier + point-noir.",
-		Inputs:  []inputClause{need("lat/lon")}, Coverage: "Île-de-France",
-		Feeds: []string{"zonescore: accès (livability)"},
+		Batch:             true,
+		Summary:           "IDF cumulative environmental-nuisance grid (noise + air, 500 m cells), tier + point-noir.",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "Île-de-France",
+		Feeds:             []string{"zonescore: accès (livability)"},
+		MinCoordPrecision: nuisances.MinCoordPrecision,
 	},
 	"osm_transit": {
-		Batch:   true,
-		Summary: "Walking distance to the nearest métro / RER / tram / Transilien station.",
-		Inputs:  []inputClause{need("lat/lon")}, Coverage: "national (embedded catalog + live Overpass fallback)",
-		Feeds: []string{"zonescore: accès (transit walk)"},
+		Batch:             true,
+		Summary:           "Walking distance to the nearest métro / RER / tram / Transilien station.",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "national (embedded catalog + live Overpass fallback)",
+		Feeds:             []string{"zonescore: accès (transit walk)"},
+		MinCoordPrecision: gzosm.MinCoordPrecision,
 	},
 	"gpe": {
-		Batch:   true,
-		Summary: "Nearest FUTURE Grand Paris Express station + line + distance (informational, not scored).",
-		Inputs:  []inputClause{need("lat/lon")}, Coverage: "Île-de-France",
+		Batch:             true,
+		Summary:           "Nearest FUTURE Grand Paris Express station + line + distance (informational, not scored).",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "Île-de-France",
+		MinCoordPrecision: gpe.MinCoordPrecision,
 	},
 	"georisques": {
-		Summary: "Natural + technological hazards (flood, soil, industrial) at the coordinates.",
-		Inputs:  []inputClause{need("lat/lon")}, Coverage: "national (live API)",
-		Feeds: []string{"appraisal.HazardProfile"},
+		Summary:           "Natural + technological hazards (flood, soil, industrial) at the coordinates.",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "national (live API)",
+		Feeds:             []string{"appraisal.HazardProfile"},
+		MinCoordPrecision: georisques.MinCoordPrecision,
 	},
 	"catnat": {
 		Batch:   true,
@@ -196,18 +222,24 @@ var sourceDescriptors = map[string]sourceDescriptor{
 		Feeds: []string{"appraisal.HazardProfile"},
 	},
 	"cdsr": {
-		Batch:   true,
-		Summary: "Nearby region-flagged distressed condominiums (IDF copro-difficulty signal).",
-		Inputs:  []inputClause{need("lat/lon")}, Coverage: "Île-de-France",
+		Batch:             true,
+		Summary:           "Nearby region-flagged distressed condominiums (IDF copro-difficulty signal).",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "Île-de-France",
+		MinCoordPrecision: cdsr.MinCoordPrecision,
 	},
 	"cadastre": {
-		Summary: "Cadastral parcel id + contenance + viewer link (optional bâti emprise).",
-		Inputs:  []inputClause{need("lat/lon")}, Coverage: "national (live API)",
+		Summary:           "Cadastral parcel id + contenance + viewer link (optional bâti emprise).",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "national (live API)",
+		MinCoordPrecision: cadastre.DefaultMinCoordPrecision,
 	},
 	"iris": {
-		Batch:   true,
-		Summary: "INSEE IRIS code/name/type at the address; also resolves Listing.IRIS for downstream sources.",
-		Inputs:  []inputClause{need("lat/lon")}, Coverage: "Île-de-France",
+		Batch:             true,
+		Summary:           "INSEE IRIS code/name/type at the address; also resolves Listing.IRIS for downstream sources.",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "Île-de-France",
+		MinCoordPrecision: iris.MinCoordPrecision,
 	},
 	"ademe": {
 		Summary: "DPE (energy performance certificate) at the address — class, GES, dwelling attrs.",
@@ -241,7 +273,9 @@ var sourceDescriptors = map[string]sourceDescriptor{
 			"perimeters: the 62 QRR police-priority zones (official polygons, far more selective " +
 			"than QPV), the 4 ORCOD-IN copropriétés dégradées (décrets) and a small documented " +
 			"curated overlay (e.g. Les 4000, NPNRU). Informational, not scored.",
-		Inputs: []inputClause{need("lat/lon")}, Coverage: "France (QRR national, ORCOD-IN Île-de-France)",
+		Inputs:            []inputClause{need("lat/lon")},
+		Coverage:          "France (QRR national, ORCOD-IN Île-de-France)",
+		MinCoordPrecision: sensible.MinCoordPrecision,
 	},
 	"rpls": {
 		Batch:   true,
@@ -259,7 +293,9 @@ var sourceDescriptors = map[string]sourceDescriptor{
 		Summary: "With coordinates, answers via point-in-polygon whether THIS address is inside " +
 			"a Quartier Prioritaire (QPV 2024 contours). Without coordinates, falls back to the " +
 			"commune-level QPV list (lower confidence).",
-		Inputs: []inputClause{need("INSEE"), optional("polygon containment + nearest-QPV hint", "lat/lon")}, Coverage: "France métropole + outre-mer (≈1660 QPV 2024 polygons, WGS84)",
+		Inputs:            []inputClause{need("INSEE"), optional("polygon containment + nearest-QPV hint", "lat/lon")},
+		Coverage:          "France métropole + outre-mer (≈1660 QPV 2024 polygons, WGS84)",
+		MinCoordPrecision: qpv.MinCoordPrecision,
 	},
 	"anct": {
 		Batch:   true,
@@ -292,13 +328,14 @@ type catalogEntry struct {
 	// Default reports whether a default CLI run (no --source flag)
 	// includes this source. CLI policy ONLY: factory.NewDefault wires
 	// every source regardless (prune with factory.Options.Exclude).
-	Default      bool            `json:"default"`
-	Summary      string          `json:"summary"`
-	Inputs       []inputClause   `json:"inputs"`
-	Coverage     string          `json:"coverage"`
-	Feeds        []string        `json:"feeds,omitempty"`
-	Batch        bool            `json:"batch,omitempty"`
-	ResultSchema json.RawMessage `json:"result_schema"`
+	Default           bool            `json:"default"`
+	Summary           string          `json:"summary"`
+	Inputs            []inputClause   `json:"inputs"`
+	Coverage          string          `json:"coverage"`
+	Feeds             []string        `json:"feeds,omitempty"`
+	Batch             bool            `json:"batch,omitempty"`
+	MinCoordPrecision banx.Precision  `json:"min_coord_precision,omitempty"`
+	ResultSchema      json.RawMessage `json:"result_schema"`
 }
 
 // buildCatalog assembles the full catalog: every registered source, in name
@@ -321,12 +358,13 @@ func buildCatalog() []catalogEntry {
 	for _, name := range names {
 		desc := sourceDescriptors[name]
 		e := catalogEntry{
-			Name:     name,
-			Summary:  desc.Summary,
-			Inputs:   desc.Inputs,
-			Coverage: desc.Coverage,
-			Feeds:    desc.Feeds,
-			Batch:    desc.Batch,
+			Name:              name,
+			Summary:           desc.Summary,
+			Inputs:            desc.Inputs,
+			Coverage:          desc.Coverage,
+			Feeds:             desc.Feeds,
+			Batch:             desc.Batch,
+			MinCoordPrecision: desc.MinCoordPrecision,
 		}
 		if f, ok := byName[name]; ok {
 			e.Default = f.Default
