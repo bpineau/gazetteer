@@ -137,3 +137,29 @@ func TestRawURLsServeTheLatestMillesime(t *testing.T) {
 		}
 	}
 }
+
+// TestTransformDropsYearsBeforeMinYear verifies that pre-minYear rows are
+// excluded from the embedded series while still counting toward the DIDO
+// metadata row-count check.
+func TestTransformDropsYearsBeforeMinYear(t *testing.T) {
+	t.Parallel()
+	csv := "ANNEE;COMM;TYPE_LGT;LOG_AUT;LOG_COM\n" +
+		"2012;93066;Tous Logements;999;888\n" +
+		"2013;93066;Tous Logements;10;5\n"
+	meta := `{"millesime":"2026-11","rows":2}`
+	var buf bytes.Buffer
+	if err := transform(context.Background(), rawSetStub{rawName: []byte(csv), rawMetaName: []byte(meta)}, &buf); err != nil {
+		t.Fatalf("transform: %v", err)
+	}
+	idx, err := parseIndex(&buf)
+	if err != nil {
+		t.Fatalf("parseIndex: %v", err)
+	}
+	e, ok := idx.Lookup("93066")
+	if !ok {
+		t.Fatal("93066 missing")
+	}
+	if e.YearStart != minYear || len(e.Auth) != 1 || e.Auth[0] != 10 {
+		t.Errorf("93066 = %+v, want YearStart=%d Auth=[10]", e, minYear)
+	}
+}

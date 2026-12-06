@@ -84,6 +84,11 @@ const (
 	colCom   = "LOG_COM"
 )
 
+// minYear bounds the embedded historical window to 2013 onward, preserving the
+// 2013..latest AuthorizedSeries shape and keeping sitadel.fxt well under the
+// ~3 MiB per-dataset embed budget even when DIDO backfills earlier years.
+const minYear = 2013
+
 // TYPE_LGT values we read.
 const (
 	typeTous      = "Tous Logements"
@@ -166,7 +171,7 @@ func transform(_ context.Context, raw dataset.RawSet, dst io.Writer) error {
 			continue
 		}
 		year, ok := parseYear(rec[yearC])
-		if !ok {
+		if !ok || year < minYear {
 			continue
 		}
 		typ := strings.TrimSpace(rec[typeC])

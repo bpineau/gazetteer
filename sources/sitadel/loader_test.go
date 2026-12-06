@@ -39,8 +39,8 @@ func TestEmbeddedArtifact(t *testing.T) {
 	if r.StartedLatestYear != 2024 || r.StartedLatest != 440 {
 		t.Errorf("93066 StartedLatest=%d (%d), want 440 (2024)", r.StartedLatest, r.StartedLatestYear)
 	}
-	if len(r.AuthorizedSeries) == 0 {
-		t.Errorf("93066 expected a non-empty authorized series")
+	if len(r.AuthorizedSeries) == 0 || r.SeriesStartYear != minYear {
+		t.Errorf("93066 SeriesStartYear=%d len=%d, want start %d", r.SeriesStartYear, len(r.AuthorizedSeries), minYear)
 	}
 
 	// Paris (folds 75118 -> 75056) must resolve via the aggregate row.
