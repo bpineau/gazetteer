@@ -98,7 +98,7 @@
   },
   {
     "name": "cartofriches",
-    "version": 1,
+    "version": 2,
     "default": true,
     "summary": "Cerema brownfield (friches) inventory aggregated per commune.",
     "inputs": [

@@ -19,7 +19,9 @@ const Name = "cartofriches"
 // History:
 //   - v1: initial release. Embeds the Cerema Cartofriches national
 //     inventory aggregated per commune.
-const sourceVersion = 1
+//   - v2: refreshes Cerema Cartofriches inventory (10,268 -> 10,258 communes,
+//     36,241 -> 36,238 sites).
+const sourceVersion = 2
 
 // Version exposes sourceVersion so callers that wrap the Source can
 // mirror it without reaching into the package internals.

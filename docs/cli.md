@@ -160,7 +160,7 @@ bdnb            v4  (opt-in via --source)
 bpe             v2
 cadastre        v2
 carteloyers     v1
-cartofriches    v1
+cartofriches    v2
 catnat          v2
 cdsr            v2
 chomage         v1
